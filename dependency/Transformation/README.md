@@ -57,10 +57,29 @@ properties:
   {name} : {template} | {value_expression}
 ```
 
+Exemple simple :
+```
+type: object
+properties:
+  property1 : $.path.to.data
+  property2 : $.path.to.data2
+```
+
+Lorsque la liste des propriétés est fournie par une sélection, la structure `templateProperties`
+permet de fournir les expressions pour les noms et d'y faire correspondre les expressions
+pour les valeurs correspondantes.
+
 ```
 type: object
 templateProperties:
   {name_expression} : {template} | {value_expression}
+```
+
+Exemple simple :
+```
+type: object
+templateProperties:
+  $.path.to.names : $.path.to.data
 ```
 
 
@@ -73,45 +92,47 @@ instruction `items`:
 
 ```
 type: array
-items: {values_expression}
+items: {template} | {value_expression}
 ```
+
+L'instruction `items` peut contenir une expression simple qui va fournir les valeurs
+du tableau. Elle peut aussi contenir un modèle pour transformer les valeurs
+sélectionnées.
+
+
+Exemple simple :
+```
+type: array
+items: $.path.to.items
+```
+
+Exemple avec transformation en objet:
+```
+type: array
+items: 
+  select: $.path.to.items
+  type: object
+  properties :
+    ...
+```
+
+La structure `templateItems` permet de définir une collection d'expressions dont chacune
+va fournir une valeur pour le tableau résultant :
 
 ```
 type: array
-templateItems: [value_expression, value_expression...]
+templateItems: [value_expression1, value_expression2...]
 ```
 
-Exemples
---------
+## Langage de requête
 
-### Objet simple
 
-Le modèle suivant va prodire un objet comportant 2 propriétés issues des données
-sources de type objet, mais en modifiant les noms :
-
+Sélectionner dans un tableau d'objets "pets" le nom des animaux de l'espèce "dog":
 ```
-type: object
-properties:
-  targetPropertyName1: $.sourceValueExpression1
-  targetPropertyName2: $.sourceValueExpression2
+$.pets[?(@.kind=="dog")].name
 ```
 
-### Objet avec propriétés nommées dynamiquement
-
-Le modèle suivant va prodire un objet comportant 2 propriétés dont **le nom et 
-les valeurs** sont fournies par des expressions:
-
+Sélectionner dans le contexte donné une propriété de l'objet en cours (dans une boucle par exemple) :
 ```
-type: object
-templateProperties:
-  $.sourceNameExpression1: $.sourceValueExpression1
-  $.sourceNameExpression2: $.sourceValueExpression2
+@.name
 ```
-
-### Tableau de valeurs de propriété d'objet
-
-```
-type: array
-items: @.sourcePropertyNameExpression
-```
-
