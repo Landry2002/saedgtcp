@@ -1015,14 +1015,10 @@ class ArchiveTransfer extends abstractMessage
 
                 $archive->originatorOwnerOrgId = $originatorOrg->ownerOrgId;
 
-                $mapping = $this->getInputTranformationRules($archive, $namespace);
+                $mapping = $this->getInputTranformationRules($archive, $namespace, 'inputs');
                 if ($mapping) {
-                    $this->applyTransformationRules($archive->descriptionObject, $mapping, $archive);
+                    $result = $this->applyTransformationRules($archive->descriptionObject, $mapping);
                 }
-
-                var_dump($mapping);
-                var_dump($archive);
-                exit;
 
                 if (!empty($archive->archiveUnitProfile)) {
                     $this->archiveController->completeArchivalProfileCodes($archive);
@@ -1104,31 +1100,6 @@ class ArchiveTransfer extends abstractMessage
         $replyMessage = $archiveTransferReplyController->send($message, $archives, "000");
 
         return (string) $replyMessage->messageId;
-    }
-
-    protected function getInputTranformationRules($archive, $namespace) {
-        if (empty($archive->archivalProfileReference)) {
-            return;
-        }
-
-        $mappingFile = $this->profilesDirectory.DIRECTORY_SEPARATOR.$archive->archivalProfileReference.'.json';
-        if (!is_file($mappingFile)) {
-            return;
-        }
-
-        $mapping = json_decode(file_get_contents($mappingFile));
-        if (!isset($mapping->inputs->{$namespace})) {
-            return;
-        }
-
-        return $mapping->inputs->{$namespace};
-    }
-
-    protected function applyTransformationRules($archiveDescription, $rules, $archive)
-    {
-        $transformationProcessor = \laabs::newService('dependency/Transformation/Processor');
-
-        return $transformationProcessor->transform($archiveDescription, $rules, $archive);
     }
 
     protected function generateId($archive)

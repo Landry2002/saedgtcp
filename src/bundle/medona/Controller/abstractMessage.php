@@ -127,4 +127,29 @@ abstract class abstractMessage extends message
             false
         );
     }
+
+    protected function applyTransformationRules($archiveDescription, $rules)
+    {
+        $transformationProcessor = \laabs::newService('dependency/Transformation/Processor', $rules);
+
+        return $transformationProcessor->transform($archiveDescription);
+    }
+
+    protected function getTranformationRules($archive, $namespace, $mode) {
+        if (empty($archive->archivalProfileReference)) {
+            return;
+        }
+
+        $mappingFile = $this->profilesDirectory.DIRECTORY_SEPARATOR.$archive->archivalProfileReference.'.json';
+        if (!is_file($mappingFile)) {
+            return;
+        }
+
+        $mapping = json_decode(file_get_contents($mappingFile));
+        if (!isset($mapping->{$mode}->{$namespace})) {
+            return;
+        }
+
+        return $mapping->{$mode}->{$namespace};
+    }
 }

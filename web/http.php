@@ -22,39 +22,6 @@
 require_once('../core/laabs.php');
 
 laabs::init();
-
-$seda2ArchiveTransferController = \laabs::newController('seda2/ArchiveTransfer');
-$medonaArchiveTransferController = \laabs::newController('medona/ArchiveTransfer');
-$sdo = \laabs::newService('dependency/sdo/Factory');
-
-
-$rules = json_decode(file_get_contents('../data/maarchRM/profiles/facture.json'))->inputs->seda2_2;
-$processor = \laabs::newService('dependency/transformation/Processor', $rules);
-
-
-$message = $sdo->read('medona/message', 'MaarchRMAP_r32y2f-idih-pic1vz');
-$medonaArchiveTransferController->loadData($message);
-
-$res = $seda2ArchiveTransferController->process($message);
-
-$res0 = $res[0]['archive_1'];
-$res0->archivalProfileReference = 'facture';
-$res0->descriptionObject->keyword[1] = clone $res0->descriptionObject->keyword[0];
-$res0->descriptionObject->keyword[1]->keywordContent = "TEST";
-$res0->descriptionObject->keyword[1]->keywordType = "name";
-
-
-$jsonPath = \laabs::newService('dependency/json/Jsonpath', $res0->descriptionObject);
-var_dump($jsonPath->query("$.keyword.*.keywordContent"));
-
-var_dump($processor->transform($res0->descriptionObject));
-exit;
-
-
-var_dump($archiveUnit);
-
-
-exit;
 switch (true) {
     // OpenAPI and other utils
     case (pathinfo($_SERVER['SCRIPT_NAME'], PATHINFO_FILENAME) == 'openapi'):
