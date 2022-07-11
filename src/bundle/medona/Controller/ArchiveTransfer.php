@@ -1015,7 +1015,7 @@ class ArchiveTransfer extends abstractMessage
 
                 $archive->originatorOwnerOrgId = $originatorOrg->ownerOrgId;
 
-                $mapping = $this->getInputTranformationRules($archive, $namespace, 'inputs');
+                $mapping = $this->getTranformationRules($archive, $namespace, 'inputs');
                 if ($mapping) {
                     $result = $this->applyTransformationRules($archive->descriptionObject, $mapping);
                 }

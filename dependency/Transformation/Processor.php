@@ -63,6 +63,8 @@ class Processor
     {
         if ($this->isExpression($instruction)) {
             return $this->processValue($instruction, $context);
+        } elseif (is_string($instruction)) {
+            return $instruction;
         }
 
         return $this->processTemplate($instruction, $context);
