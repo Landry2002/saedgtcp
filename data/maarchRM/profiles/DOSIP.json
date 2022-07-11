@@ -1,0 +1,25 @@
+{
+    "outputs": {
+        "seda2": {
+            "type": "object",
+            "properties": {
+                "addressee": {
+                    "type": "array",
+                    "templateItems": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "identifier": "$.empid",
+                                "fullName": "$.fullname",
+                                "role": {
+                                    "type": "array",
+                                    "templateItems": ["bénéficiaire"]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
