@@ -64,10 +64,10 @@ class Service
     /**
      * Returns the service methods
      * @param int $filter
-     * 
+     *
      * @return array An array of Method objects declared for the service
      */
-    public function getMethods($filter=null)
+    public function getMethods($filter = null): array
     {
         if (empty($this->methods)) {
 
@@ -90,12 +90,10 @@ class Service
     /**
      * Get a service method declaration from its name
      * @param string $name The name of the method
-     * 
-     * @return object The Method object
-     * 
+     *
      * @throws Exception if the method is not declared by the service
      */
-    public function getMethod($name)
+    public function getMethod($name): \ReflectionMethod
     {
         if (!$this->hasMethod($name)) {
             throw new \core\Exception("Undefined method '$this->container/$this->component/$name'");
@@ -112,12 +110,10 @@ class Service
 
     /**
      * Get a service construction method declaration from its name
-     * 
-     * @return object The construction method object
-     * 
+     *
      * @throws Exception if the method is not declared by the service
      */
-    public function getConstructor()
+    public function getConstructor(): ?\ReflectionMethod
     {
         if (($constructor = parent::getConstructor()) && $constructor->isPublic()) {
             return $this->getMethod($constructor->name);
@@ -163,10 +159,10 @@ class Service
     /**
      * Instantiate the service object for the service declaration
      * @param array $passedArgs An indexed or associative array of arguments to be passed to the service
-     * 
+     *
      * @return object The service object
      */
-    public function newInstance($passedArgs = null, ...$args)
+    public function newInstance($passedArgs = null, ...$args): object
     {
         // Get construction method
         if ($this->hasConstructor()) {

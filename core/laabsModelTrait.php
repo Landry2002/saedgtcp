@@ -910,13 +910,15 @@ trait laabsModelTrait
 
     /**
      * Checks if a type name is scalar
-     * @param string $type The name of the type
      *
      * @return bool
      */
     public static function isScalarType($type)
     {
-        return in_array(strtolower($type), self::$scalarTypes);
+        // var_dump($type);
+        // var_dump($type->getName());
+        $typeName = $type->getName() ?? null;
+        return in_array(strtolower($typeName), self::$scalarTypes);
     }
 
     /**

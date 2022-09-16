@@ -34,10 +34,8 @@ class Observer
 
     /**
      * Getter for component name
-     * 
-     * @return string The value of the property
      */
-    public function getName() 
+    public function getName(): string
     {
         return $this->component;
     }
