@@ -131,7 +131,7 @@ function implode($glue, array $array, $noEmpty = true)
  *
  * @return string The base name
  */
-function basename($name, $suffix = null)
+function basename($name, $suffix = "")
 {
     if (LAABS_NS_SEPARATOR == DIRECTORY_SEPARATOR || strpos($name, LAABS_NS_SEPARATOR) === false) {
         return \basename($name, $suffix);
