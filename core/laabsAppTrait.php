@@ -572,7 +572,6 @@ trait laabsAppTrait
 
     /**
      * Checks if a type name is a valid service name
-     * @param string $type The name of the type
      *
      * @return bool
      */
@@ -585,8 +584,9 @@ trait laabsAppTrait
         ) {
             return false;
         }
+        // var_dump($type->getName());
 
-        if ($type[0] == LAABS_NS_SEPARATOR) {
+        if ($type->getName() == LAABS_NS_SEPARATOR) {
             $type = substr($type, 1);
         }
 

@@ -527,9 +527,14 @@ class laabs
      */
     public static function parseClass($name)
     {
-        if ($name[0] == LAABS_NS_SEPARATOR) {
-            $name = substr($name, 1);
+        if (get_class($name) === 'ReflectionNamedType') {
+            $name = $name->getName();
         }
+        // var_dump(LAABS_NS_SEPARATOR);
+        // exit;
+        // if ($name[0] == LAABS_NS_SEPARATOR) {
+        //     $name = substr($name, 1);
+        // }
         $steps = explode(LAABS_NS_SEPARATOR, $name);
         $parser = array();
         /*

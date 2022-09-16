@@ -57,9 +57,8 @@ abstract class abstractMethod
 
     /**
      * Get the parameters of the method
-     * @return array An array of the Parameter objects for the method
      */
-    public function getParameters()
+    public function getParameters(): array
     {
         if (!isset($this->parameters)) {
 
@@ -83,10 +82,8 @@ abstract class abstractMethod
 
     /**
      * Get the return type of the method from doc comments
-     * 
-     * @return string The type
      */
-    public function getReturnType()
+    public function getReturnType(): ?\ReflectionType
     {
         $docComment = $this->getDocComment();
         if (preg_match("#@return (?<type>[^\s]+)#", $docComment, $matches)) {
