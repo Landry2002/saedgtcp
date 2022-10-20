@@ -2,10 +2,61 @@
 # Language: fr
 # Content-Type: text/plain; charset=UTF-8
 
+
+# 
+# BUNDLES
+#
 msgid "audit"
 msgstr "Journal de l'application"
 msgctxt "bundle"
 
+msgid "auth"
+msgstr "Sécurité"
+msgctxt "bundle"
+
+msgid "batchProcessing"
+msgstr "Planification des tâches"
+msgctxt "bundle"
+
+msgid "contact"
+msgstr "Gestion des contacts"
+msgctxt "bundle"
+
+msgid "digitalResource"
+msgstr "Gestion des objets numériques"
+msgctxt "bundle"
+
+msgid "lifeCycle"
+msgstr "Journal du cycle de vie"
+msgctxt "bundle"
+
+msgid "organization"
+msgstr "Organisation"
+msgctxt "bundle"
+
+msgid "recordsManagement"
+msgstr "Gestion des objets numériques"
+msgctxt "bundle"
+
+msgid "filePlan"
+msgstr "Gestion des objets numériques"
+msgctxt "bundle"
+
+msgid "medona"
+msgstr "Echanges de données"
+msgctxt "bundle"
+
+msgid "Collection"
+msgstr "Favoris"
+msgctxt "bundle"
+
+msgid "Statistics"
+msgstr "Statistiques"
+msgctxt "bundle"
+
+# 
+# INTERFACE
+#
 msgid "displayEntries"
 msgstr "Affichage des entrées"
 msgctxt "interface"
@@ -179,68 +230,67 @@ msgstr "Voir l'attestation"
 msgid "remoteIp"
 msgstr "Ip distant"
 
-msgid "New journal identifier : %s"
-msgstr "Identifiant du journal archivé : %s"
+msgid "All events from %s"
+msgstr "Tous les événements de %s"
 
-msgid "Timestamp file generated"
-msgstr "Fichier d'horodatage généré"
+msgid "Domain"
+msgstr "Domaine"
 
-msgid "%s archives checked"
-msgstr "%s archive(s) vérifiée(s)"
+msgid "Select a domain..."
+msgstr "Sélectionnez un domaine..."
 
-msgid "%s archives are valid"
-msgstr "%s archive(s) valide(s)"
+msgid "Exclude reads"
+msgstr "Exclure les lectures"
 
-msgid "%s archives are not valid"
-msgstr "%s archive(s) non-valide(s)"
+#
+# VERBS
+#
+msgid "read"
+msgstr "lecture de"
+msgctxt "verb"
 
-msgid "%s archives are communicated"
-msgstr "%s archive(s) communiquée(s)"
+msgid "create"
+msgstr "création de"
+msgctxt "verb"
 
-msgid "%s archives are deleted"
-msgstr "%s archive(s) détruite(s)"
+msgid "update"
+msgstr "mise à jour de"
+msgctxt "verb"
 
-msgid "%s archives are restituted"
-msgstr "%s archive(s) restituée(s)"
+msgid "delete"
+msgstr "suppression de"
+msgctxt "verb"
 
-msgid "%s resource(s) to check"
-msgstr "%s ressource(s) à vérifier"
+#
+# APIS
+#
+msgid "authentication"
+msgstr "Authentification"
+msgctxt "api"
 
-msgid "%s checked resource(s)"
-msgstr "%s ressource(s) vérifiées(s)"
+msgid "publicUserStory"
+msgstr "Accès public"
+msgctxt "api"
 
-msgid "%s failed resource(s)"
-msgstr "%s ressource(s) invalide(s)"
+msgid "role"
+msgstr "Gestion des rôles"
+msgctxt "api"
 
-msgid "Last checked resource identifier : %s"
-msgstr "Identifiant de la dernière ressource vérifiée : %s"
+msgid "roleMember"
+msgstr "Attribution des rôles"
+msgctxt "api"
 
-msgid "Creation date of the last checked resource : %s"
-msgstr "Date de création de la dernière ressource vérifiée : %s"
+msgid "serviceAccount"
+msgstr "Comptes de service"
+msgctxt "api"
 
-msgid "Time limit reached"
-msgstr "Le délai maximal de contrôle est expiré"
+msgid "userAccount"
+msgstr "Comptes d'utilisateur"
+msgctxt "api"
 
-msgid "Invalid archive identifier : %s"
-msgstr "Identifiant des archives invalides : %s"
-
-msgid "Error on integrity check"
-msgstr "Erreur lors de la vérification d'intégrité"
-
-msgid "%s archive(s) to check"
-msgstr "%s archive(s) à vérifier"
-
-msgid "%s archive(s) in sample"
-msgstr "%s archive(s) dans l'échantillon"
-
-msgid "%s archive(s) checked"
-msgstr "%s archive(s) vérifiée(s)"
-
-msgid "%s message(s) validate"
-msgstr "%s bordereau(x) validé(s)"
-
-msgid "%s message(s) processed"
-msgstr "%s bordereau(x) traité(s)"
+# 
+# SERVICES
+#
 
 msgid "digitalResource/digitalResource/readCompleteness"
 msgstr "Contrôle d'exhaustivité des ressources"
@@ -1965,6 +2015,73 @@ msgstr "Import du référentiel de champ de description"
 
 msgid "recordsManagement/retentionRule/createImport"
 msgstr "Import du référentiel de règle de conservation"
+
+
+# 
+# DETAIL A l'EXECUTION
+#
+msgid "New journal identifier : %s"
+msgstr "Identifiant du journal archivé : %s"
+
+msgid "Timestamp file generated"
+msgstr "Fichier d'horodatage généré"
+
+msgid "%s archives checked"
+msgstr "%s archive(s) vérifiée(s)"
+
+msgid "%s archives are valid"
+msgstr "%s archive(s) valide(s)"
+
+msgid "%s archives are not valid"
+msgstr "%s archive(s) non-valide(s)"
+
+msgid "%s archives are communicated"
+msgstr "%s archive(s) communiquée(s)"
+
+msgid "%s archives are deleted"
+msgstr "%s archive(s) détruite(s)"
+
+msgid "%s archives are restituted"
+msgstr "%s archive(s) restituée(s)"
+
+msgid "%s resource(s) to check"
+msgstr "%s ressource(s) à vérifier"
+
+msgid "%s checked resource(s)"
+msgstr "%s ressource(s) vérifiées(s)"
+
+msgid "%s failed resource(s)"
+msgstr "%s ressource(s) invalide(s)"
+
+msgid "Last checked resource identifier : %s"
+msgstr "Identifiant de la dernière ressource vérifiée : %s"
+
+msgid "Creation date of the last checked resource : %s"
+msgstr "Date de création de la dernière ressource vérifiée : %s"
+
+msgid "Time limit reached"
+msgstr "Le délai maximal de contrôle est expiré"
+
+msgid "Invalid archive identifier : %s"
+msgstr "Identifiant des archives invalides : %s"
+
+msgid "Error on integrity check"
+msgstr "Erreur lors de la vérification d'intégrité"
+
+msgid "%s archive(s) to check"
+msgstr "%s archive(s) à vérifier"
+
+msgid "%s archive(s) in sample"
+msgstr "%s archive(s) dans l'échantillon"
+
+msgid "%s archive(s) checked"
+msgstr "%s archive(s) vérifiée(s)"
+
+msgid "%s message(s) validate"
+msgstr "%s bordereau(x) validé(s)"
+
+msgid "%s message(s) processed"
+msgstr "%s bordereau(x) traité(s)"
 
 msgid "result(s) on"
 msgstr "résultat(s) sur"

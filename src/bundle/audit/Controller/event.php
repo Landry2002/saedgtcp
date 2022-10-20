@@ -299,9 +299,19 @@ class event
             $queryParts['eventDate'] = "eventDate <= :eventDate";
         }
 
+        // CVA 20/10/2022 Use event path to exclude reads by adding exclamation mark !
+        if (substr($event, -1) == '!') {
+            $queryParts['verbs'] = "path!='*/read*'";
+            $event = substr($event, 0, -1);
+        }
+
         if ($event) {
-            $queryParams['path'] = $event;
-            $queryParts['path'] = "path=:path";
+            if (substr($event, -1) == '*') {
+                $queryParts['path'] = "path='".$event."'";
+            } else {
+                $queryParams['path'] = $event;
+                $queryParts['path'] = "path=:path";
+            } 
         }
         if ($accountId) {
             $queryParams['accountId'] = $accountId;

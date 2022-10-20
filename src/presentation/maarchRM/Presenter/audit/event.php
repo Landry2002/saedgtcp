@@ -84,22 +84,122 @@ class event
      */
     public function index()
     {
-        $events = array();
         $routes = array();
-        $translator = $this->view->translator;
+
+        $apiList = [];
+        $events = array();
 
         $bundles = \laabs::bundles();
         foreach ($bundles as $bundle) {
             $apis = $bundle->getApis();
             foreach ($apis as $api) {
+                $apiList[] = $api->getname();
                 $paths = $api->getPaths();
                 foreach ($paths as $path) {
-                    if (!strpos($path, 'audit')) {
-                        $routes[] = $path->getName();
-                    }
+                    //if (!strpos($path, 'audit')) {
+                        $routes[] = $pathName = $path->getName();
+                    //}
                 }
             }
         }
+
+        $eventTypes = $this->getEventTypes($routes);
+        $domains = $this->getDomains($apiList);
+
+        $maxResults = null;
+        if (isset(\laabs::configuration('presentation.maarchRM')['maxResults'])) {
+            $maxResults = \laabs::configuration('presentation.maarchRM')['maxResults'];
+        }
+
+        $this->view->addContentFile("audit/search.html");
+        $this->view->setSource("domains", $domains);
+        $this->view->setSource("events", $eventTypes);
+        $this->view->setSource("maxResults", $maxResults);
+        $this->view->translate();
+        $this->view->merge();
+
+        return $this->view->saveHtml();
+    }
+
+    protected function getDomains($apis)
+    {
+        $translator = $this->view->translator;
+
+        $domainLabelFormat = $translator->getText("All events from %s", false, "audit/messages");
+        $readLabel = $translator->getText("read", 'verb', "audit/messages");
+        $createLabel = $translator->getText("create", 'verb', "audit/messages");
+        $updateLabel = $translator->getText("update", 'verb', "audit/messages");
+        $deleteLabel = $translator->getText("delete", 'verb', "audit/messages");
+
+        $domains = [];
+
+        foreach ($apis as $api) {
+            $bundle = strtok($api, LAABS_URI_SEPARATOR);
+            $name = strtok(LAABS_URI_SEPARATOR);
+
+            $path = $bundle.LAABS_URI_SEPARATOR.$name;
+
+            if (!array_key_exists($bundle, $domains)) {
+                $bundleObj = new \stdClass();
+                $bundleObj->label = $translator->getText($bundle, 'bundle', "audit/messages");
+                $bundleObj->apis = [];
+
+                $wildcardEvent = new \stdClass();
+                $wildcardEvent->path = $bundle.LAABS_URI_SEPARATOR.'*';
+                $wildcardEvent->label = sprintf($domainLabelFormat, $bundleObj->label);
+
+                $bundleObj->item = $wildcardEvent;
+
+                $domains[$bundle] = $bundleObj;
+            }
+            
+            $apiObj = new \stdClass();
+            $apiObj->label = $translator->getText($name, 'api', "audit/messages");
+            $apiObj->path = $path.LAABS_URI_SEPARATOR.'*';
+
+            $domains[$bundle]->apis[] = $apiObj;
+        }
+        
+        return $domains;
+
+        /*switch(substr($endpoint, 0, 3)) {
+            case 'rea':
+                $verb = 'read';
+                $label = $readLabel;
+                break;
+
+            case 'upd':
+                $verb = 'update';
+                $label = $updateLabel;
+                break;
+
+            case 'cre':
+                $verb = 'create';
+                $label = $createLabel;
+                break;
+
+            case 'del':
+                $verb = 'delete';
+                $label = $deleteLabel;
+                break;
+        }
+
+        if (!array_key_exists($verb, $events[$domain]->apis[$api]->events)) {
+            $events[$domain]->apis[$api]->events[$verb] = $this->getWildcardEventType($group.LAABS_URI_SEPARATOR.'read', $label.' '.$apiObj->label, $domainLabelFormat);
+        }
+
+        $event = new \stdClass();
+        $event->path = $route;
+        $event->label = $translator->getText($event->path, false, "audit/messages");
+        $events[$domain]->apis[$api]->events[] = $event;*/
+        
+    }
+
+    protected function getEventTypes($routes)
+    {
+        $translator = $this->view->translator;
+
+        $events = [];
 
         $routes = array_unique($routes);
         foreach ($routes as $route) {
@@ -109,18 +209,14 @@ class event
             $events[] = $event;
         }
 
-        $maxResults = null;
-        if (isset(\laabs::configuration('presentation.maarchRM')['maxResults'])) {
-            $maxResults = \laabs::configuration('presentation.maarchRM')['maxResults'];
-        }
+        return $events;
+    }
 
-        $this->view->addContentFile("audit/search.html");
-        $this->view->setSource("events", $events);
-        $this->view->setSource("maxResults", $maxResults);
-        $this->view->translate();
-        $this->view->merge();
+    protected function getWildcardEventType($path, $label, $domainLabelFormat)
+    {
+        
 
-        return $this->view->saveHtml();
+        return $wildcardEvent;
     }
 
     /**
