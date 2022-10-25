@@ -471,13 +471,14 @@ class archivalProfile
     /**
      * Export profile file
      * @param string $profileReference
+     * @param string $format
      *
      * @return string
      */
-    public function exportFile($profileReference)
+    public function exportFile($profileReference, $format)
     {
         $profilesDirectory = $this->profilesDirectory;
-        $fileDirectory = $profilesDirectory.DIRECTORY_SEPARATOR.$profileReference.".rng";
+        $fileDirectory = $profilesDirectory.DIRECTORY_SEPARATOR.$profileReference.".".$format;
 
         $file = file_get_contents($fileDirectory);
 

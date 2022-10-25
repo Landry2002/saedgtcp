@@ -184,7 +184,7 @@
 
     $("#transformationFile_download").on('click', function() {
         var reference = $(this).data('ref');
-        window.open('/archivalProfile/export/'+ reference);
+        window.open('/archivalProfile/export/'+ reference+'?format=json');
     })
     
     function cancelTransformationFileForm() {

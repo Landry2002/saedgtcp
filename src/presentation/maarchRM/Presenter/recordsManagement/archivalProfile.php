@@ -376,11 +376,10 @@ class archivalProfile
      *
      * @return resource
      */
-    public function export($file)
+    public function export($file, $reference, $format)
     {
-        \laabs::setResponseType("text/xml");
         $response = \laabs::kernel()->response;
-        $response->setHeader('Content-Disposition', 'attachment; filename="'.func_get_args()[1] . '.rng"');
+        $response->setHeader('Content-Disposition', 'attachment; filename="'.$reference.'.'.$format.'"');
 
         return $file;
     }
