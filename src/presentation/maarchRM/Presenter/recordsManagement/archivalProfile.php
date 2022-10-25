@@ -121,7 +121,7 @@ class archivalProfile
             $descriptionClasses = $this->getDescriptionClasses();
 
             // Description by fulltext index fields
-            $descriptionFields = \laabs::callService('recordsManagement/descriptionScheme/read_name_Descriptionfields', $archivalProfile->descriptionClass);
+            $descriptionFields = \laabs::callService('recordsManagement/descriptionScheme/read_name_Descriptionfields');
             $dateFields = [];
             foreach ($descriptionFields as $descriptionField) {
                 if (strtolower($descriptionField->type) == 'date') {
@@ -129,20 +129,25 @@ class archivalProfile
                 }
             }
 
-            if (is_file($profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference.".rng")) {
-                $filename = $profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference.".rng";
-                $this->view->setSource("profileFileName", $archivalProfile->reference.".rng");
-                $this->view->setSource("profileFileFormat", "Relax NG (Regular Language for XML Next Generation)");
+            if (isset($archivalProfile->profileFile)) {
+                $ext = pathinfo($archivalProfile->profileFile, PATHINFO_EXTENSION);
+                $this->view->setSource("profileFileName", basename($archivalProfile->profileFile));
+                switch ($ext) {
+                    case 'rng':
+                        $this->view->setSource("profileFileFormat", "Relax NG (Regular Language for XML Next Generation)");
+                        break;
+                    case 'xsd':
+                        $this->view->setSource("profileFileFormat", "XML Schema Definition");
+                        break;
+                }
+
+                $this->view->setSource("profileFileLastModified", \laabs::newDatetime(date("Y-m-d H:i:s", filemtime($archivalProfile->profileFile))));
             }
 
-            if (is_file($profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference.".xsd")) {
-                $filename = $profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference.".xsd";
-                $this->view->setSource("profileFileName", $archivalProfile->reference.".xsd");
-                $this->view->setSource("profileFileFormat", "XML Schema Definition");
-            }
-
-            if (isset($filename)) {
-                $this->view->setSource("profileFileLastModified", \laabs::newDatetime(date("Y-m-d H:i:s", filemtime($filename))));
+            if (isset($archivalProfile->transformationFile)) {
+                $this->view->setSource("transformationFileName", basename($archivalProfile->transformationFile));
+                $this->view->setSource("transformationFileFormat", "JavaScript Object Notation");
+                $this->view->setSource("transformationFileLastModified", \laabs::newDatetime(date("Y-m-d H:i:s", filemtime($archivalProfile->transformationFile))));
             }
 
             $this->view->setSource("dateFields", $dateFields);

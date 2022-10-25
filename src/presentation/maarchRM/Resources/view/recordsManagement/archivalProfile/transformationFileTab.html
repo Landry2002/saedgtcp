@@ -1,0 +1,226 @@
+<div class="col-md-9" style="margin-bottom: 10px;">
+    <div class="col-md-offset-4 col-md-8">
+        <input type="file" id="transformationFile_filesBrowser" class="hide">
+
+        <div id="transformationFile_XMLDropZone" class="[?merge archivalProfile.transformationFile.bool().then('hide', '') ?]">
+            <i class="fa fa-file-text fileIcon">&nbsp;</i>
+            <h4>Click or drop a file<h4>
+        </div>
+
+        <div id="transformationFile_fileInfo" class="col-md-12 col-md-offset-2 [?merge archivalProfile.transformationFile.bool().then('', 'hide') ?]">
+            <br/>
+            <table>
+                <tr>
+                    <td><i class="fa fa-file-text fileIcon">&nbsp;</i></td>
+                    <td>
+                        <div class="form-group" style="padding-left:10px">
+                            <label class="control-label">File name</label> :
+                            <span id="transformationFile_fileName"><?merge transformationFileName ?></span>
+                            <br/>
+                            <label class="control-label">Format</label> :
+                            <span id="transformationFile_fileFormat"><?merge transformationFileFormat ?></span>
+                            <br/>
+                            <label class="control-label">Date</label> :
+                            <span id="transformationFile_fileDate"><?merge transformationFileLastModified.format('Y-m-d H:i:s') ?></span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <div class="row">
+                <br/>
+                <div class="pull-right">
+                    <button type="button" class="btn btn-warning btn-sm [?merge transformationFile.bool().then('', 'hide') ?]" id="transformationFile_cancelImport" title="Cancel"><i class='fa fa-times'>&nbsp;</i>Cancel</button>
+                    <button type="button" class="btn btn-success btn-sm [?merge transformationFile.bool().then('', 'hide') ?]" id="transformationFile_submitImport" title="Import"><i class='fa fa-level-down'>&nbsp;</i>Import</button>
+                    <button type="button" class="btn btn-success btn-sm [?merge transformationFile.bool().then('hide', '') ?]" id="transformationFile_download" data-ref="[?merge archivalProfile.reference ?]" title="download"><i class='fa fa-download'>&nbsp;</i>Download file</button>
+                    <button type="button" class="btn btn-info btn-sm [?merge transformationFile.bool().then('hide', '') ?]" id="transformationFile_replaceFile" title="Replace file"><i class='fa fa-refresh'>&nbsp;</i>Replace file</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="hide">
+    <span id="cantUploadTransformationFileError">Can't upload file. You have to save the profile first.</span>
+    <span id="wrongTransformationFileFormat">The profile file's extention must be json.</span>
+</div>
+<div class="modal fade" id="transformationSavingModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title">Enregistrer le profil d'archive</h4>
+            </div>
+            <div class="modal-body">
+                <p>Le profil d'archive sera enregistré afin de pouvoir ajouter le fichier. Voulez-vous continuer ?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal" title="Annuler">Non</button>
+                <button type="button" id="confirmTransformationSaving" class="btn btn-success" data-dismiss="modal" title="Enregistrer">Oui</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #transformationFile_XMLDropZone {
+        border: 2px dashed grey;
+        cursor: pointer;
+        padding: 100px;
+        text-align: center;
+        color: grey;
+        opacity: 0.5;
+    }
+    .fileIcon {
+        font-size: 400%;
+    }
+</style>
+
+
+<script>
+
+// Drag & drop
+    $("#transformationFile_XMLDropZone").on('dragenter', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    })
+
+    $("#transformationFile_XMLDropZone").on('dragover', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#transformationFile_XMLDropZone').css('opacity', '1');
+    })
+
+    $("#transformationFile_XMLDropZone").on('dragleave', function(e) {
+        $('#transformationFile_XMLDropZone').css('opacity', '0.5');
+    })
+
+    $('#transformationFile_XMLDropZone').on('drop', function(e) {
+        if(e.originalEvent.dataTransfer) {
+            if(e.originalEvent.dataTransfer.files.length) {
+                e.preventDefault();
+                e.stopPropagation();
+                $('#transformationFile_XMLDropZone').css('opacity', '0.5');
+                uploadTransformationFile(e.originalEvent.dataTransfer.files[0]);
+            }
+        }
+    })
+
+    // Files browser
+    $('#transformationFile_XMLDropZone').on('click', function() {
+        $('#transformationFile_filesBrowser').click();
+    })
+
+
+    $('#transformationFile_filesBrowser').on('change', function() {
+        uploadTransformationFile($(this).get(0).files[0]);
+    })
+
+    // Cancel
+    $('#transformationFile_cancelImport').on('click', function() {
+        cancelTransformationFileForm();
+    })
+
+    $('#transformationFile_submitImport').on('click', function() {
+        $('#transformationSavingModal').modal();
+    });
+
+
+    // Submit
+    $('#confirmTransformationSaving').on('click', function() {
+
+        var icon = $('<i/>').addClass('fa fa-spinner fa-spin');
+        var submitButton = $('#messageImport_submit');
+        var reference = $('#archivalProfile_form').find('input[name="reference"]').val();
+        var format = $('#transformationFile_fileName').val().split('.').pop();
+        submitButton.find('i').removeClass('fa-level-down').addClass('fa-spin fa-spinner');
+
+        if (!reference) {
+            gritter.show($('#cantUploadTransformationFileError').text(), false);
+            return;
+        }
+
+        var fileName = $('#transformationFile_fileName').text().split('.');
+        var ext = ['json'];
+
+        if ($.inArray(fileName[fileName.length-1], ext) == -1) {
+            gritter.show($('#wrongTransformationFileFormat').text(), false);
+            return;
+        }
+
+        $('.btn').prop('disabled', true);
+        var archivalProfile = ArchivalProfile.serialize();
+        var content = $('#transformationFile_filesBrowser').data('base64');
+
+        ajax($(this), {
+            type        : 'POST',
+            url         : '/archivalProfile/upload/' + reference,
+            data        : JSON.stringify({archivalProfile: archivalProfile, content : content, format: format}),
+            contentType : 'application/json',
+            dataType    : 'json',
+            success     : function (response) {
+                gritter.show(response.message, response.status, response.errors);
+                if(response.status) {
+                    $('#transformationFile_cancelImport').addClass('hide');
+                    $('#transformationFile_submitImport').addClass('hide');
+                    $('#transformationFile_replaceFile').removeClass('hide');
+                    $("#transformationFile_download").removeClass('hide');
+                }
+                $('#transformationSavingModal').modal('hide');
+                $('#transformationSavingModal').one('hidden.bs.modal', function () {
+                    load('/archivalProfiles');
+                });
+                $('.btn').prop('disabled', false);
+            },
+            error    : function(response) {
+                gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
+                $('.btn').prop('disabled', false);
+            }
+        });
+    })
+
+    // Replace
+    $('#transformationFile_replaceFile').on('click', function() {
+        cancelTransformationFileForm();
+    })
+
+    $("#transformationFile_download").on('click', function() {
+        var reference = $(this).data('ref');
+        window.open('/archivalProfile/export/'+ reference);
+    })
+    
+    function cancelTransformationFileForm() {
+        $('#transformationFile_XMLDropZone').removeClass('hide');
+        $('#transformationFile_fileInfo').addClass('hide');
+        $('#transformationFile_filesBrowser').val('');
+
+        $('#transformationFile_cancelImport').removeClass('hide');
+        $('#transformationFile_submitImport').removeClass('hide');
+        $('#transformationFile_replaceFile').addClass('hide');
+    }
+
+    function uploadTransformationFile(file) {
+        oFileReader = new FileReader();
+        oFileReader.readAsText(file);
+        oFileReader.onload = function() {
+            $('#transformationFile_filesBrowser').data('base64', btoa(unescape(encodeURIComponent(oFileReader.result))));
+            var ext = file.name.split('.').pop();
+            var format = '';
+            if (ext == 'json')
+                format = 'JavaScript Object Notation';
+
+            $('#transformationFile_fileFormat').html(format);
+            $('#transformationFile_fileName').html(file.name);
+            $('#transformationFile_fileName').val(file.name);
+
+            $('#transformationFile_fileDate').addClass('hide');
+
+            $('#transformationFile_XMLDropZone').addClass('hide');
+            $('#transformationFile_fileInfo').removeClass('hide');
+
+            $('#transformationFile_cancelImport').removeClass('hide');
+            $('#transformationFile_submitImport').removeClass('hide');
+            $('#transformationFile_replaceFile').addClass('hide');
+        }
+        $("#transformationFile_download").addClass('hide');
+    }
+
+</script>

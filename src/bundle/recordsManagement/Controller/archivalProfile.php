@@ -186,8 +186,13 @@ class archivalProfile
         }
         
         $profileFile = $this->profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference;
-        if (file_exists($profileFile.'.rng') || file_exists($profileFile.'.xsd')) {
-            $archivalProfile->profileFile = $profileFile;
+        if (file_exists($profileFile.'.rng')) {
+            $archivalProfile->profileFile = $profileFile.'.rng';
+        } elseif (file_exists($profileFile.'.xsd')) {
+            $archivalProfile->profileFile = $profileFile.'.xsd';
+        }
+        if (file_exists($profileFile.'.json')) {
+            $archivalProfile->transformationFile = $profileFile.'.json';
         }
     }
 

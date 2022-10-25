@@ -7,6 +7,8 @@
                 role="tab" data-toggle="tab">Profile rules</a></li>
         <li role="presentation" id="contentsTabBtn"><a href="#profileContentsTab" aria-controls="profileContentsTab"
                 role="tab" data-toggle="tab">Archive structure</a></li>
+        <li role="presentation" id="contentsTabBtn"><a href="#transformationFileTab" aria-controls="transformationFileTab"
+                role="tab" data-toggle="tab">Transformation rules</a></li>
     </ul>
     <!-- Tab panes -->
     <div id="tabPanes" class="panel panel-primary">
@@ -20,6 +22,9 @@
                 </div>
                 <div role="tabpanel" class="tab-pane fade in" id="profileContentsTab">
                     <?hinclude recordsManagement/archivalProfile/archiveStructure.html ?>
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="transformationFileTab">
+                    <?hinclude recordsManagement/archivalProfile/transformationFileTab.html ?>
                 </div>
             </div>
         </div>
