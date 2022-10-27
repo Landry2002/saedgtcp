@@ -84,6 +84,13 @@ class Tika implements \dependency\fileSystem\FullTextInterface
      */
     protected function run($option, $fileName)
     {
+        if (is_null($this->tikaJarExecutable)) {
+            $exception = new \dependency\fileSystem\Exception("Apache Tika is not configured");
+            $exception->errors = $output;
+
+            throw $exception;
+        }
+
         $command = 'java -jar ' . $this->tikaJarExecutable . ' ' . $option .  $fileName;
 
         $return = null;
