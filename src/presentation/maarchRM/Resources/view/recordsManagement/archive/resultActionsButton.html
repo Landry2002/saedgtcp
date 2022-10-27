@@ -20,14 +20,15 @@
         <?merge hasDestructionPrivilege.bool() ?>
         <li class="flagForDestruction [?merge .status.ifeq('disposable').then('hide', '') ?]" data-type="flagForDestruction"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;Flag for destruction</a></li>
         <?merge hasDestructionCancelPrivilege.bool() ?>
-        <li class="cancelDestruction [?merge .status.ifne('disposable').then('hide', '') ?]" data-type="cancelDestruction"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
+        <li class="cancelDestruction [?merge .status.ifne('disposable').then('hide', '') ?]" data-type="cancelDestruction"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>git s
         <?merge hasTransferPrivilege.bool() ?>
         <li class="flagForTransfer" data-type="flagForTransfer"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Flag for transfer</a></li>
         <li class="divider"></li>
         <?merge hasIntegrityCheckPrivilege.bool() ?>
         <li class="checkHash" data-type="checkHash"><a href="#"><i class="fa fa-database">&nbsp;</i>&nbsp;Verify integrity</a></li>
+        <?merge hasDeliveryPrivilege.bool() ?>
         <li class="divider"></li>
-
     </span>
+    <?merge hasDeliveryPrivilege.bool() ?>
     <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
 </ul>
