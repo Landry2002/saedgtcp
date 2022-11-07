@@ -48,11 +48,11 @@ class Datasource
         //\PDO::ATTR_AUTOCOMMIT=> false,
         \PDO::ATTR_PERSISTENT => true
     );
-    
+
     protected $PdoStatementOptions = array(
         \PDO::ATTR_CURSOR => \PDO::CURSOR_FWDONLY
     );
-    
+
     /**
      * array to declare the class and constructor arguments for statement
      * [0] => name of the class
@@ -67,12 +67,12 @@ class Datasource
      * @var integer
      */
     protected $transactionLevel;
-    
+
     /* Methods */
-    /** 
+    /**
      * Constructor
      */
-    public function __construct($Dsn, $Username=null, $Password=null, $Options=null)
+    public function __construct($Dsn, $Username = null, $Password = null, $Options = null)
     {
         $this->driver = strtok($Dsn, ':');
         $this->name = strtok(':');
@@ -97,7 +97,7 @@ class Datasource
      * @param type $Username
      * @param type $Password
      * @param array $Options
-     * 
+     *
      * @return \PDO
      */
     protected function newPdo($Dsn, $Username=null, $Password=null, array $Options=null)

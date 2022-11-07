@@ -72,7 +72,7 @@ class Document extends \dependency\xml\Document
      *
      * @return void
      **/
-    public function __construct($layout = null, $layoutData = null, $extensions = null, $plugins = null, $headers = null, \dependency\localisation\TranslatorInterface $translator = null, \dependency\localisation\DateTimeFormatter $dateTimeFormatter = null)
+    public function __construct($layout, $layoutData = null, $extensions = null, $plugins = null, $headers = null, \dependency\localisation\TranslatorInterface $translator = null, \dependency\localisation\DateTimeFormatter $dateTimeFormatter = null)
     {
         parent::__construct(null, null, $extensions);
         $this->formatOutput = true;
@@ -178,7 +178,7 @@ class Document extends \dependency\xml\Document
      *
      * @return string The Html string
      */
-    public function saveHtml($node = null)
+    public function saveHtml($node = null): string|false
     {
         // Deploy js of plugins
         $this->savePlugins($node);
@@ -470,7 +470,7 @@ class Document extends \dependency\xml\Document
      *
      * @return The element or false
      */
-    public function getElementById($elementId, $node = null)
+    public function getElementById($elementId, $node = null): ?\DomElement
     {
         if ($nodeList = $this->XPath->query("descendant-or-self::*[@id='$elementId']", $node)) {
             return $nodeList->item(0);

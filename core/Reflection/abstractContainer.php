@@ -92,9 +92,9 @@ class abstractContainer
     /**
      * Returns a core service object
      * @param string $service The name of the service
-     * 
+     *
      * @return \core\Reflection\Service The service object
-     * 
+     *
      * @throws Exception if the service is not declared by the container
      */
     public function getService($service)
@@ -103,7 +103,6 @@ class abstractContainer
         if (!$class) {
             throw new \core\Exception("Undefined service '$this->uri/$service'");
         }
-
         $service = new Service($service, $class, $this);
 
         return $service;

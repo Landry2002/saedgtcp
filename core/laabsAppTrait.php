@@ -577,7 +577,9 @@ trait laabsAppTrait
      */
     public static function isServiceType($type)
     {
-        if (self::isScalarType($type)
+        // var_dump($type);
+        if (
+            self::isScalarType($type)
             || $type == 'resource'
             || $type == 'NULL'
             || substr($type, -2) == "[]"
@@ -586,12 +588,21 @@ trait laabsAppTrait
         }
         // var_dump($type->getName());
 
-        if ($type->getName() == LAABS_NS_SEPARATOR) {
+        if (
+            is_string($type)
+            && $type[0] == LAABS_NS_SEPARATOR
+        ) {
+            $type = substr($type, 1);
+        } elseif (
+            !is_string($type)
+            && $type->getName() == LAABS_NS_SEPARATOR
+        ) {
             $type = substr($type, 1);
         }
 
+
         $root = strtok($type, LAABS_NS_SEPARATOR);
-        switch($root) {
+        switch ($root) {
             case LAABS_CORE:
             case LAABS_DEPENDENCY:
             case LAABS_BUNDLE:
@@ -606,10 +617,10 @@ trait laabsAppTrait
     /**
      * Get configuration section
      * @param string $section
-     * 
+     *
      * @return mixed
      */
-    public static function configuration($section=false)
+    public static function configuration($section = false)
     {
         $conf = \core\Configuration\Configuration::getInstance();
 
@@ -1107,6 +1118,7 @@ trait laabsAppTrait
      */
     public static function getCryptCipher()
     {
+        return "idea-cbc";
         if (isset($_SERVER['LAABS_CRYPT_CIPHER'])) {
             $cipherName = (string) $_SERVER['LAABS_CRYPT_CIPHER'];
 

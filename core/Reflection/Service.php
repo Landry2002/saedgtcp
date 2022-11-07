@@ -132,7 +132,7 @@ class Service
     public function call()
     {
         $callArgs = func_get_args();
-        
+
         return $this->callArgs($callArgs);
     }
 
@@ -140,12 +140,12 @@ class Service
      * Call the service with parameters
      * Send a LAABS_SERVICE_CALL before call and a LAABS_SERVICE_OBJECT after call to observers
      * @param array $passedArgs An indexed or associative array of arguments to be passed to the service
-     * 
+     *
      * @return object The Service object
-     * 
+     *
      * @see newInstance();
      */
-    public function callArgs(array $passedArgs=null)
+    public function callArgs(array $passedArgs = null)
     {
         \core\Observer\Dispatcher::notify(LAABS_SERVICE_INJECTION, $this, $passedArgs);
 
@@ -168,10 +168,13 @@ class Service
         if ($this->hasConstructor()) {
             $constructor = $this->getConstructor();
             $constructorArgs = $constructor->getCallArgs($passedArgs, $this->configuration);
-
             $serviceObject = parent::newInstanceArgs($constructorArgs);
-        } elseif ($this->hasMethod($this->getShortName()) && ($method = $this->getMethod($this->getShortName())) && $method->isStatic() && $method->isPublic()) {
-            
+        } elseif (
+            $this->hasMethod($this->getShortName())
+            && ($method = $this->getMethod($this->getShortName()))
+            && $method->isStatic()
+            && $method->isPublic()
+        ) {
             $staticFactory = $this->getMethod($this->getShortName());
             $staticFactoryArgs = $staticFactory->getCallArgs($passedArgs, $this->configuration);
             $serviceObject = $staticFactory->callArgs(null, $staticFactoryArgs);
@@ -180,7 +183,7 @@ class Service
         }
 
         $this->useTraits($serviceObject, $passedArgs);
-        
+
         return $serviceObject;
     }
 
@@ -189,9 +192,9 @@ class Service
      * If trait has a method that has the same name, the method will be called
      * @param object $serviceObject The service object
      * @param array  $passedArgs    An indexed or associative array of arguments to be passed to the trait invocation method
-     * 
+     *
      * @return void
-     * 
+     *
      * @access protected
      */
     protected function useTraits($serviceObject, $passedArgs)

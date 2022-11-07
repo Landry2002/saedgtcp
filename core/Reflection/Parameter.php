@@ -37,28 +37,39 @@ class Parameter extends \ReflectionParameter
         parent::__construct(array($class, $method), $name);
 
         $this->description = $doc;
-
-        if (version_compare(PHP_VERSION, '8.0.0', '>=') && parent::getType()) {
+        if (version_compare(PHP_VERSION, '8.0.0', '>=') && (string) parent::getType()) {
             $this->type = parent::getType();
         } else {
-            $this->type = new \ReflectionNamedType($type);
-
+            $this->type = $type;
             // Unknown array type
-            if (parent::getType() && parent::getType()->getName() === 'array' && !$type) {
-                $this->type = new \ReflectionNamedType('array');
+            if ((string) parent::getType() && (string) parent::getType() === 'array' && !$type) {
+                $this->type = 'array';
             }
 
             // Class
             if (preg_match('/\\[\s\<\w+?>\s([\w\\\\]+)/s', $this->__toString(), $matches)) {
                 if (isset($matches[1])) {
-                    $this->type = new \ReflectionNamedType($matches[1]);
+                    $this->type = $matches[1];
                 }
             }
         }
     }
 
-    public function getType(): ?\ReflectionType
+    /**
+     * Get the type of the parameter
+     *
+     * @return string A class name, 'array' or null
+     */
+    #[\ReturnTypeWillChange]
+    public function getType(): ?string
     {
-        return $this->type;
+        if (
+            is_null($this->type)
+            || is_string($this->type)
+        ) {
+            return $this->type;
+        }
+
+        return $this->type->getName();
     }
 }

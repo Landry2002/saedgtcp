@@ -50,7 +50,7 @@ class PluginContainer extends \ArrayObject
      *
      * @return object
      */
-    public function offsetGet($name)
+    public function offsetGet($name): mixed
     {
         if (!isset($this[$name]) && isset($this->element->ownerDocument->plugins[$name])) {
             $this->add($name);

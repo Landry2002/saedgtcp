@@ -1,16 +1,17 @@
 <?php
+
 /**
  * Class file for object Message type definitions (classes)
  * @package core
  */
+
 namespace core\Reflection;
 
 /**
  * Class for Message Type definitions
- * 
+ *
  */
-class Message
-    extends abstractClass
+class Message extends abstractClass
 {
     /* Constants */
 
@@ -54,38 +55,37 @@ class Message
             //$this->importDocComments($parentClass->getName());
             $this->extension = \laabs::getClassName($parentClass->name);
         }
-        
+
         $docComment = $this->getDocComment();
 
         if (isset($this->tags['substitution'])) {
             $this->substitution = $this->tags['substitution'][0];
         }
-
     }
 
     /**
      * Instantiate the type object for the service declaration
      * @param array $passedArgs An indexed or associative array of arguments to be passed to the service
-     * 
+     *
      * @return object The new object
      */
-    public function newInstance($passedArgs = null, ...$args)
+    public function newInstance($passedArgs = null, ...$args): object
     {
         // Get construction method
         if ($constructor = $this->getConstructor()) {
             $object = parent::newInstanceArgs($passedArgs);
         } else {
-            $object = parent::newInstanceWithoutConstructor();        
+            $object = parent::newInstanceWithoutConstructor();
         }
 
         return $object;
     }
 
-    /** 
+    /**
      * Get the parent type name
      * @return string
      */
-    public function getExtensionName()
+    public function getExtensionName(): string|false
     {
         return $this->extension;
     }
@@ -124,7 +124,7 @@ class Message
      * Get the fully qualified name
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->uri;
     }
@@ -141,9 +141,10 @@ class Message
     /**
      * Get a property definition
      * @param string $name The name of the property to get
-     * 
+     *
      * @return \core\Reflection\Property The property definition object
      */
+    #[\ReturnTypeWillChange]
     public function getProperty($name)
     {
         if (empty($this->properties)) {
@@ -163,7 +164,7 @@ class Message
      * 
      * @return array of \core\Reflection\Property The property definition objects
      */
-    public function getProperties($filter=null)
+    public function getProperties($filter=null): array
     {
         
         if (empty($this->properties)) {

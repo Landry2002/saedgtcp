@@ -111,7 +111,9 @@ class Collection
     public function readByCollection(string $collectionId)
     {
         $collection = $this->sdoFactory->read('Collection/Collection', ['collectionId' => $collectionId]);
-
+        if (is_null($collection->archiveIds)) {
+            $collection->archiveIds = '';
+        }
         $collection->archiveIds = json_decode($collection->archiveIds);
 
         return $collection;
@@ -135,6 +137,9 @@ class Collection
         }
 
         $collection = $this->sdoFactory->read('Collection/Collection', ['accountId' => $accountId]);
+        if (is_null($collection->archiveIds)) {
+            $collection->archiveIds = '';
+        }
         $collection->archiveIds = json_decode($collection->archiveIds);
 
         return $collection;
