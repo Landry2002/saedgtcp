@@ -397,10 +397,14 @@ trait archiveEntryTrait
         }
         foreach ($archive->digitalResources as $resource) {
             if (!in_array($resource->hashAlgorithm, ['sha3-224', 'sha3-256', 'sha3-384', 'sha3-512'])) {
+                if (is_null($resource->hashAlgorithm)) {
+                    $resource->hashAlgorithm = '';
+                }
                 $resource->hashAlgorithm = str_replace('-', '', $resource->hashAlgorithm);
             }
             //Hash verification
-            if ((isset($resource->hash) && !is_null($resource->hash))
+            if (
+                (isset($resource->hash) && !is_null($resource->hash))
                 && (isset($resource->hashAlgorithm) && !is_null($resource->hashAlgorithm))
             ) {
                 $hashCalculated = hash_stream($resource->hashAlgorithm, $resource->gethandler());
@@ -421,7 +425,7 @@ trait archiveEntryTrait
             }
 
             if ($resource->hashAlgorithm != $confHashAlgorithm) {
-                $newHash= hash_stream($confHashAlgorithm, $resource->gethandler());
+                $newHash = hash_stream($confHashAlgorithm, $resource->gethandler());
                 $resource->hash = $newHash;
                 $resource->hashAlgorithm = $confHashAlgorithm;
             }
@@ -460,7 +464,10 @@ trait archiveEntryTrait
                 $archive->archiveName = trim($archive->archiveName);
 
                 if (empty($archive->archiveName)) {
-                    throw new \core\Exception\BadRequestException('You must define at least the name, the identifier, the date of the document or a document', 400);
+                    throw new \core\Exception\BadRequestException(
+                        'You must define at least the name, the identifier, the date of the document or a document',
+                        400
+                    );
                 }
             }
         }
@@ -471,7 +478,10 @@ trait archiveEntryTrait
 
         $this->manageFileplanPosition($archive);
 
-        if (isset(\laabs::configuration('recordsManagement')['archiveIdGenerator']) && !empty(\laabs::configuration('recordsManagement')['archiveIdGenerator'])) {
+        if (
+            isset(\laabs::configuration('recordsManagement')['archiveIdGenerator'])
+            && !empty(\laabs::configuration('recordsManagement')['archiveIdGenerator'])
+        ) {
             $generator = \laabs::configuration('recordsManagement')['archiveIdGenerator'];
             $generatorService = \laabs::newService($generator['service']);
             $generatorService->generate($archive);
@@ -508,7 +518,11 @@ trait archiveEntryTrait
         // to retrieve the folderId
         if ($archive->filePlanPosition[0] == '/') {
             $path = substr($archive->filePlanPosition, 1);
-            $archive->filePlanPosition = $this->filePlanController->createFromPath($path, $archive->originatorOrgRegNumber, true);
+            $archive->filePlanPosition = $this->filePlanController->createFromPath(
+                $path,
+                $archive->originatorOrgRegNumber,
+                true
+            );
 
             return;
         }
@@ -664,7 +678,11 @@ trait archiveEntryTrait
         }
 
         $archive->disposalDate = null;
-        if (!empty($archive->retentionStartDate) && !empty($archive->retentionDuration) && $archive->retentionDuration->y < 9999) {
+        if (
+            !empty($archive->retentionStartDate)
+            && !empty($archive->retentionDuration)
+            && $archive->retentionDuration->y < 9999
+        ) {
             if (is_string($archive->retentionStartDate)) {
                 $archive->retentionStartDate = \laabs::newDate($archive->retentionStartDate);
             }
@@ -691,7 +709,10 @@ trait archiveEntryTrait
         $this->useServiceLevel('deposit', $archive->serviceLevelReference);
 
         $archive->serviceLevelReference = $this->currentServiceLevel->reference;
-        if (strpos($this->currentServiceLevel->control, "fullTextIndexation") !== false && $archive->descriptionClass != "recordsManagement/log") {
+        if (
+            strpos($this->currentServiceLevel->control, "fullTextIndexation") !== false
+            && $archive->descriptionClass != "recordsManagement/log"
+        ) {
             $archive->fullTextIndexation = "requested";
         } else {
             $archive->fullTextIndexation = "none";
@@ -709,7 +730,10 @@ trait archiveEntryTrait
             return;
         }
 
-        $processingStatuses = json_decode($this->currentArchivalProfile->processingStatuses);
+        $processingStatuses = [];
+        if (!is_null($this->currentArchivalProfile->processingStatuses)) {
+            $processingStatuses = json_decode($this->currentArchivalProfile->processingStatuses);
+        }
 
         if (empty($processingStatuses)) {
             return;
