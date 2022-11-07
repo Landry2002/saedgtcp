@@ -233,6 +233,9 @@ class message
         }
 
         foreach ($messages as $message) {
+            if (is_null($message->size)) {
+                $message->size = 0;
+            }
             $message->size = number_format($message->size, 0, '', ' ');
 
             $user = \laabs::callService('auth/userAccount/read_userAccountId_', $message->accountId);
@@ -245,7 +248,7 @@ class message
             }
 
             if (in_array($message->status, ['error', 'processError', 'validationError'])) {
-                $message->retryButton = "/medona/message/". $message->messageId . "/retry";
+                $message->retryButton = "/medona/message/" . $message->messageId . "/retry";
             }
 
             if (is_array($message->unitIdentifier)) {
