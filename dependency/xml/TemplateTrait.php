@@ -21,8 +21,8 @@ namespace dependency\xml;
 
 trait TemplateTrait
 {
-    use TemplateDataTrait,
-        TemplateParserTrait;
+    use TemplateDataTrait;
+    use TemplateParserTrait;
 
     /* Properties */
     protected $parsedPis = array();
@@ -258,6 +258,9 @@ trait TemplateTrait
         foreach ($instructions as $pi => $instr) {
             $value = $this->getData($instr, $source);
             if (is_scalar($value) || is_null($value) || (is_object($value) && method_exists($value, '__toString'))) {
+                if (is_null($value)) {
+                    $value = '';
+                }
                 $tmpTextNode = $this->createTextNode($value);
                 $mergedValue = (string) $tmpTextNode->wholeText;
 

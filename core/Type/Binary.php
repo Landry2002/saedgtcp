@@ -1,12 +1,12 @@
 <?php
+
 namespace core\Type;
+
 /**
  * Class for binary data
  */
-class Binary
-    extends abstractBinary
+class Binary extends abstractBinary
 {
-    
     /**
      * Return the base64 of data
      * @return string
@@ -20,7 +20,7 @@ class Binary
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return base64_encode($this->data);
     }
@@ -32,7 +32,7 @@ class Binary
     public function urlEncode()
     {
         $return = "data:" . $this->encoding . ";";
-        
+
         if ($this->charset) {
             $return .= "charset:" . $this->charset . ";";
         }
@@ -41,5 +41,4 @@ class Binary
 
         return $return;
     }
-
 }

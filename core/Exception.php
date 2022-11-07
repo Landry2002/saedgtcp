@@ -84,7 +84,7 @@ class Exception
      * Magic method for string conversion
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         $jsonSerializable = array(
             'message' => $this->getMessage(),
@@ -96,7 +96,7 @@ class Exception
                 $jsonSerializable[$name] = $value;
             }
         }
-        
+
         return $jsonSerializable;
     }
 

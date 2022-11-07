@@ -84,31 +84,33 @@ class dashboard
 
     public function filterMenuAuth($menu)
     {
-        foreach ($menu as $i => $item) {
-            if (isset($item['submenu'])) {
-                //var_dump("go to submenu of " . $item['label']);
-                $menu[$i]['submenu'] = $this->filterMenuAuth($item['submenu']);
-                if (count($menu[$i]['submenu']) < 1) {
-                    unset($menu[$i]);
-                }
-            } else {
-                $parser = parse_url($item['href']);
-                if (isset($parser['scheme'])) {
-                    continue;
-                }
-
-                try {
-                    if (isset($item['method'])) {
-                        $command = \laabs::command($item['method'], substr($parser['path'], 1));
-                    } else {
-                        $command = \laabs::command('READ', substr($parser['path'], 1));
-                    }
-
-                    if (!$this->hasUserPrivilege($command)) {
+        if (!is_null($menu) && !empty($menu)) {
+            foreach ($menu as $i => $item) {
+                if (isset($item['submenu'])) {
+                    //var_dump("go to submenu of " . $item['label']);
+                    $menu[$i]['submenu'] = $this->filterMenuAuth($item['submenu']);
+                    if (count($menu[$i]['submenu']) < 1) {
                         unset($menu[$i]);
                     }
-                } catch (\core\Exception $e) {
-                    unset($menu[$i]);
+                } else {
+                    $parser = parse_url($item['href']);
+                    if (isset($parser['scheme'])) {
+                        continue;
+                    }
+
+                    try {
+                        if (isset($item['method'])) {
+                            $command = \laabs::command($item['method'], substr($parser['path'], 1));
+                        } else {
+                            $command = \laabs::command('READ', substr($parser['path'], 1));
+                        }
+
+                        if (!$this->hasUserPrivilege($command)) {
+                            unset($menu[$i]);
+                        }
+                    } catch (\core\Exception $e) {
+                        unset($menu[$i]);
+                    }
                 }
             }
         }

@@ -453,6 +453,7 @@ class Property
      * Get the type of the parameter
      * @return string A class name, 'array', an array of classes class[] or null
      */
+    #[\ReturnTypeWillChange]
     public function getType()
     {
         return $this->type;

@@ -63,7 +63,7 @@ class UserStory
      * 
      * @return string The value of the property
      */
-    public function getName() 
+    public function getName(): string
     {
         return $this->uri;
     }
@@ -73,7 +73,7 @@ class UserStory
      * 
      * @return string The value of the property
      */
-    public function getShortName() 
+    public function getShortName(): string
     {
         return \laabs\basename($this->uri);
     }

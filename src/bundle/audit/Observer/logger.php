@@ -26,7 +26,6 @@ namespace bundle\audit\Observer;
  */
 class logger
 {
-
     /**
      * @var \dependency\sdo\factory $sdoFactory
      */
@@ -88,7 +87,7 @@ class logger
                 $this->sdoFactory->create($entryRelationship);
             }
         }
-        
+
         if ($currentOrganization = \laabs::getToken("ORGANIZATION")) {
             $organizationController = \laabs::newController('organization/organization');
             $organization = $organizationController->read($currentOrganization->ownerOrgId);
@@ -154,14 +153,14 @@ class logger
                         break;
 
                     // Scalar revealant values
-                    case (is_scalar($value) && ctype_print($value)) :
+                    case (is_scalar($value) && ctype_print((string) $value)):
                     case is_bool($value):
                     case is_numeric($value):
                         $this->input[$name] = $value;
                         break;
 
                     // Stringifyable objects
-                    case (is_object($value) && method_exists($value, '__toString')) :
+                    case (is_object($value) && method_exists($value, '__toString')):
                         $this->input[$name] = (string) $value;
                         break;
                 }

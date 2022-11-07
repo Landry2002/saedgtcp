@@ -24,14 +24,14 @@ namespace dependency\sdo;
  */
 class Factory
 {
-    use \core\ReadonlyTrait,
-        FactoryReaderTrait,
-        FactoryWriterTrait;
-                
+    use \core\ReadonlyTrait;
+    use \dependency\sdo\FactoryReaderTrait;
+    use \dependency\sdo\FactoryWriterTrait;
+
     /* Properties */
     /**
      * The Data Access Service object
-     * @var object 
+     * @var object
      */
     public $das;
 
@@ -56,7 +56,7 @@ class Factory
      * @var array
      */
     protected $presparedStmts;
-           
+
     /* Methods */
     /**
      * Deploy the trait on the service that uses the trait
@@ -64,16 +64,15 @@ class Factory
      * @param object  $das     The dependency sdo Das to use
      * @param array   $cluster A cluster definition, array of das parameters
      */
-    public function __construct($trace=3, \dependency\sdo\DasInterface $das=null, array $cluster=null) 
+    public function __construct($trace = 3, \dependency\sdo\DasInterface $das = null, array $cluster = null)
     {
         $this->trace = $trace;
-        
         if ($cluster) {
-            
             $this->das = array($das);
             foreach ($cluster as $i => $datasource) {
-                $dasService = \laabs::dependency('sdo')->getService(LAABS_ADAPTER . LAABS_URI_SEPARATOR . $datasource['@Adapter'] . LAABS_URI_SEPARATOR . 'Das');
-                
+                $dasService = \laabs::dependency('sdo')->getService(
+                    LAABS_ADAPTER . LAABS_URI_SEPARATOR . $datasource['@Adapter'] . LAABS_URI_SEPARATOR . 'Das'
+                );
                 $das = $dasService->newInstance($datasource);
                 $this->das[] = $das;
             }
@@ -81,7 +80,6 @@ class Factory
             // Add empty line to match indexes between cluster definition and das (because default das is not declared on cluster)
             array_unshift($cluster, array());
             $this->cluster = $cluster;
-
         } else {
             $this->das = $das;
         }
@@ -99,7 +97,7 @@ class Factory
     /**
      * Get the cluster datasources where to read or write the given class object
      * @param string $classname The class of objects to read/write
-     * 
+     *
      * @return array The array of datasources to use with given query
      */
     protected function getCluster($classname)
@@ -107,7 +105,7 @@ class Factory
         $das = array();
 
         foreach ($this->das as $i => $clusterDas) {
-            if ($i==0) {
+            if ($i == 0) {
                 $das[] = $clusterDas;
             } else {
                 if (isset($this->cluster[$i]['class']) && is_array($this->cluster[$i]['class'])) {
@@ -116,13 +114,13 @@ class Factory
                     }
                 } else {
                     $das[] = $clusterDas;
-                } 
+                }
             }
         }
 
         return $das;
     }
-        
+
     /**
      * Prepare a Laabs Query Language operation
      * @param string $queryString The Laabs Query Language query

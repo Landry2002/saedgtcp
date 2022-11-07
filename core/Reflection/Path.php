@@ -135,7 +135,7 @@ class Path
      *
      * @return object The path with variables
      */
-    public function match($method='read', $uri='')
+    public function match($method = 'read', $uri = '')
     {
         //$this->variables = null;
 
@@ -182,7 +182,7 @@ class Path
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->domain . LAABS_URI_SEPARATOR . $this->interface . LAABS_URI_SEPARATOR . $this->name;
     }
