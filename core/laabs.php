@@ -527,8 +527,13 @@ class laabs
      */
     public static function parseClass($name)
     {
-        if (get_class($name) === 'ReflectionNamedType') {
-            $name = $name->getName();
+        if (!is_string($name)) {
+            if (
+                class_exists($name)
+                && get_class($name) === 'ReflectionMethod'
+            ) {
+                $name = $name->getName();
+            }
         }
         // var_dump(LAABS_NS_SEPARATOR);
         // exit;
@@ -980,7 +985,7 @@ class laabs
 
         $secure = (isset($_SERVER['LAABS_SECURE_COOKIE']) && $_SERVER['LAABS_SECURE_COOKIE'] == "On");
 
-        setcookie($cookieName, $cookieToken, $expirationTime, '/', null, $secure, $httpOnly);
+        setcookie($cookieName, $cookieToken, $expirationTime, '/', "", $secure, $httpOnly);
 
         $GLOBALS["TOKEN"][$name] = json_decode($jsonToken);
 

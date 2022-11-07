@@ -21,7 +21,6 @@ namespace dependency\xml;
 
 trait IncludeTrait
 {
-
     /*************************************************************************/
     /* INCLUDE processing instructions                                       */
     /*************************************************************************/
@@ -30,16 +29,19 @@ trait IncludeTrait
      * @param DOMNode $node
      *
      */
-    public function xinclude($node=null)
+    public function xinclude($node = null): int|false
     {
         if (!$this->XPath) {
             $this->XPath = new XPath($this);
         }
+
         if ($pis = $this->XPath->query("descendant-or-self::processing-instruction('xinclude')", $node)) {
             foreach ($pis as $pi) {
                 $this->includeXml($pi);
             }
         }
+
+        return $pis->length;
     }
 
     /**
@@ -58,5 +60,4 @@ trait IncludeTrait
 
         return $pi->parentNode->replaceChild($includeFragment, $pi);
     }
-
 }

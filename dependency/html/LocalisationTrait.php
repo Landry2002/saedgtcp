@@ -26,7 +26,6 @@ namespace dependency\html;
  **/
 trait LocalisationTrait
 {
-
     /* Properties */
     public $translatableNodes;
 
@@ -49,7 +48,7 @@ trait LocalisationTrait
         if (!$this->documentElement) {
             return;
         }
-        
+
         $this->translate($node);
         $this->formatDatetime($node);
     }
@@ -67,7 +66,7 @@ trait LocalisationTrait
                 $this->translate($fragment);
             }
         }
-  
+
         if ($catalog) {
             $this->translator->setCatalog($catalog);
         }
@@ -77,7 +76,7 @@ trait LocalisationTrait
         }
 
         $this->getTranslatableNodes($node);
-        
+
         if (isset($this->translatableNodes)) {
             foreach ($this->translatableNodes as $nodepath => $info) {
                 if ($nodepath[0] == "?") {
@@ -95,7 +94,6 @@ trait LocalisationTrait
                 }
 
                 $struct = $this->parseText($info['msgid']);
-
                 $msgstr = $this->translator->getText($struct['graph'], $info['context'], $info['catalog']);
 
                 // Replace message vars
@@ -108,7 +106,7 @@ trait LocalisationTrait
                 $this->translatedNodes->attach($translatableNode);
             }
         }
-        
+
         $this->translatePlugins($node, $catalog);
 
         $langAttrs = $this->XPath->query('//*[@lang]/@lang');
@@ -138,7 +136,7 @@ trait LocalisationTrait
             //return;
             $node = $this;
         }
-        
+
         switch ($node->nodeType) {
             case \XML_ELEMENT_NODE:
                 if ($node->hasAttribute('lang')) {

@@ -18,16 +18,16 @@
  * along with dependency xml.  If not, see <http://www.gnu.org/licenses/>.
  */
 namespace dependency\xml;
+
 /**
  * The XML Document service extends DOMDocument to provide additionnal features
- * 
+ *
  * @package Dependency_Xml
  */
-class Document
-    extends \DOMDocument
+class Document extends \DOMDocument
 {
-    use IncludeTrait,
-        TemplateTrait;
+    use IncludeTrait;
+    use TemplateTrait;
 
     /* Constants */
     /* -------------------------------------------------------------------------
@@ -43,12 +43,19 @@ class Document
     ------------------------------------------------------------------------- */
     /**
      * Constuctor of document
+     *
      * @param string $version
      * @param string $encoding
      * @param string $extensions
      */
-    public function __construct($version="1.0", $encoding=null, $extensions=null)
+    public function __construct($version = "1.0", $encoding = '', $extensions = null)
     {
+        if (is_null($version)) {
+            $version = "1.0";
+        }
+        if (is_null($encoding)) {
+            $encoding = "";
+        }
         parent::__construct($version, $encoding);
         $this->registerNodeClass('DOMElement', '\dependency\xml\Element');
         $this->registerNodeClass('DOMAttr', '\dependency\xml\Attr');

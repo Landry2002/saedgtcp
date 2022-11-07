@@ -5,12 +5,10 @@ namespace core\Reflection;
  * 
  * @package Laabs
  */
-abstract class abstractMethod
-    extends \ReflectionMethod
+abstract class abstractMethod extends \ReflectionMethod
 {
-
-    use \core\ReadonlyTrait,
-        DocCommentTrait;
+    use \core\Reflection\DocCommentTrait;
+    use \core\ReadonlyTrait;
 
     /**
      * The type of return
@@ -39,7 +37,7 @@ abstract class abstractMethod
     /**
      * Called for unserialization
      */
-    public function __wakeup() 
+    public function __wakeup()
     {
         parent::__construct($this->class, $this->name);
     }
@@ -61,9 +59,8 @@ abstract class abstractMethod
     public function getParameters(): array
     {
         if (!isset($this->parameters)) {
-
             $this->parameters = array();
-            
+
             $paramComment = array();
             preg_match_all('#@param (?<type>[^\s]+)\s*(?<name>[^\s]+)(?<doc>.*)#', $this->getDocComment(), $paramComment, PREG_SET_ORDER);
             foreach ((array) parent::getParameters() as $pos => $rParameter) {
@@ -73,7 +70,7 @@ abstract class abstractMethod
                     $paramType = $paramComment[$pos]['type'];
                     $paramDoc = trim($paramComment[$pos]['doc']);
                 }
-                $this->parameters[] = new Parameter($rParameter->name, $this->name, $this->class, $paramType, $paramDoc);
+                $this->parameters[] = new \core\Reflection\Parameter($rParameter->name, $this->name, $this->class, $paramType, $paramDoc);
             }
         }
 
@@ -102,5 +99,5 @@ abstract class abstractMethod
         if (preg_match_all("#@throws (?<type>[^\s]+)#", $docComment, $matches)) {
             return $matches['type'];
         }
-    }  
+    }
 }

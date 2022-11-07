@@ -1,8 +1,10 @@
 <?php
+
 /**
  * Class file for Action definitions
  * @package core\Reflection
  */
+
 namespace core\Reflection;
 
 /**
@@ -10,10 +12,8 @@ namespace core\Reflection;
  *
  * @extends \core\Reflection\Method
  */
-class UserCommand
-    extends Method
+class UserCommand extends Method
 {
-
     /* Constants */
 
     /* Properties */
@@ -202,7 +202,7 @@ class UserCommand
             array_shift($args);
 
             foreach ($args as $name => $value) {
-                if (!empty($name) && ctype_alpha($name)) {
+                if (!empty($name) && ctype_alpha((string) $name)) {
                     $matched->variables[$name] = $value;
                 }
             }
@@ -216,7 +216,7 @@ class UserCommand
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->userStory . LAABS_URI_SEPARATOR . $this->name;
     }

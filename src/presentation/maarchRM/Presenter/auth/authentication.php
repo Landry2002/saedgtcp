@@ -81,7 +81,6 @@ class authentication
     public function prompt()
     {
         $view = $this->view;
-
         $view->addContentFile("auth/userAccount/login/form.html");
         $view->setSource('logo', $this->loginLogoUri);
         $view->setSource('loginBackground', $this->loginBackground);

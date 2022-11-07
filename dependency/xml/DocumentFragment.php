@@ -36,6 +36,7 @@ class DocumentFragment
      *
      * @return string
      */
+    #[\ReturnTypeWillChange]
     public function appendXml($source)
     {
         $source = preg_replace('#\<\?xml [^\>]*\>#', '', $source);
@@ -43,7 +44,7 @@ class DocumentFragment
         $result = parent::appendXml($source);
 
         $this->ownerDocument->xinclude($this);
-        
+
         return $result;
     }
 
