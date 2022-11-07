@@ -1238,6 +1238,9 @@ trait laabsModelTrait
         }
 
         // Validate array type
+        if (is_null($propertyType)) {
+            $propertyType = '';
+        }
         if (substr($propertyType, -2) == "[]") {
             if (!is_array($propertyValue)) {
                 self::triggerValidationError('Invalid data type', $context);
