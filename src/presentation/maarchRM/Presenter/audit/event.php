@@ -91,19 +91,20 @@ class event
 
         $bundles = \laabs::bundles();
         foreach ($bundles as $bundle) {
+            if ($bundle->getName() == "audit") {
+                continue;
+            }
             $apis = $bundle->getApis();
             foreach ($apis as $api) {
                 $apiList[] = $api->getname();
-                $paths = $api->getPaths();
+                /*$paths = $api->getPaths();
                 foreach ($paths as $path) {
-                    //if (!strpos($path, 'audit')) {
-                        $routes[] = $pathName = $path->getName();
-                    //}
-                }
+                    $routes[] = $path->getName();
+                }*/
             }
         }
 
-        $eventTypes = $this->getEventTypes($routes);
+        //$eventTypes = $this->getEventTypes($routes);
         $domains = $this->getDomains($apiList);
 
         $maxResults = null;
@@ -113,7 +114,7 @@ class event
 
         $this->view->addContentFile("audit/search.html");
         $this->view->setSource("domains", $domains);
-        $this->view->setSource("events", $eventTypes);
+        //$this->view->setSource("events", $eventTypes);
         $this->view->setSource("maxResults", $maxResults);
         $this->view->translate();
         $this->view->merge();
