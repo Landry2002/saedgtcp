@@ -288,6 +288,236 @@ msgid "userAccount"
 msgstr "Comptes d'utilisateur"
 msgctxt "api"
 
+msgid "event"
+msgstr "Evénements"
+msgctxt "api"
+
+msgid "logScheduling"
+msgstr "Historique"
+msgctxt "api"
+
+msgid "notification"
+msgstr "Notifications"
+msgctxt "api"
+
+msgid "scheduling"
+msgstr "Planification"
+msgctxt "api"
+
+
+msgid "communicationMean"
+msgstr "Moyens de communication"
+msgctxt "api"
+
+msgid "contact"
+msgstr "Contacts"
+msgctxt "api"
+
+
+msgid "cluster"
+msgstr "Grappes de stockage"
+msgctxt "api"
+
+msgid "contentType"
+msgstr "Types de contenus"
+msgctxt "api"
+
+msgid "conversionRule"
+msgstr "Règles de conversion"
+msgctxt "api"
+
+msgid "digitalResource"
+msgstr "Contenus numériques"
+msgctxt "api"
+
+msgid "format"
+msgstr "Formats"
+msgctxt "api"
+
+msgid "pronomFormat"
+msgstr "Formats PRONOM"
+msgctxt "api"
+
+msgid "repository"
+msgstr "Supports de stockage"
+msgctxt "api"
+
+
+msgid "eventFormat"
+msgstr "Formats d'événements"
+msgctxt "api"
+
+msgid "event"
+msgstr "Evénéments"
+msgctxt "api"
+
+msgid "journal"
+msgstr "Journaux"
+msgctxt "api"
+
+
+msgid "orgContact"
+msgstr "Contacts d'organisation"
+msgctxt "api"
+
+msgid "orgType"
+msgstr "Types d'organisation"
+msgctxt "api"
+
+msgid "organization"
+msgstr "Organigramme"
+msgctxt "api"
+
+msgid "servicePosition"
+msgstr "Rattachement des comptes de service"
+msgctxt "api"
+
+msgid "userPosition"
+msgstr "Rattachement des utilisateurs"
+msgctxt "api"
+
+msgid "Code"
+msgstr "Codes-barre"
+msgctxt "api"
+
+msgid "accessRule"
+msgstr "Règles de communicabilité"
+msgctxt "api"
+
+msgid "archivalProfile"
+msgstr "Profils d'archive"
+msgctxt "api"
+
+msgid "archiveCompliance"
+msgstr "Conformité"
+msgctxt "api"
+
+msgid "archiveDescription"
+msgstr "Métadonnées descriptives"
+msgctxt "api"
+
+msgid "archive"
+msgstr "Unité d'archive"
+msgctxt "api"
+
+msgid "archiveRelationship"
+msgstr "Relations"
+msgctxt "api"
+
+msgid "archives"
+msgstr "Registre"
+msgctxt "api"
+
+msgid "descriptionField"
+msgstr "Champs de description"
+msgctxt "api"
+
+msgid "descriptionRef"
+msgstr "Référentiels de description"
+msgctxt "api"
+
+msgid "descriptionScheme"
+msgstr "Schémas de description"
+msgctxt "api"
+
+msgid "log"
+msgstr "Métadonnées des journaux"
+msgctxt "api"
+
+msgid "retentionRule"
+msgstr "Règles de conservation"
+msgctxt "api"
+
+msgid "serviceLevel"
+msgstr "Niveaux de service"
+msgctxt "api"
+
+msgid "storageRule"
+msgstr "Règles de DUC"
+msgctxt "api"
+
+msgid "filePlan"
+msgstr "Dossiers de classement personnels"
+msgctxt "api"
+
+msgid "ArchiveModificationRequest"
+msgstr "Demandes de modification"
+msgctxt "api"
+
+msgid "ArchiveTransferRequest"
+msgstr "Demandes de versement"
+msgctxt "api"
+
+msgid "archivalAgreement"
+msgstr "Accords de versement"
+msgctxt "api"
+
+msgid "archiveAuthorization"
+msgstr "Demandes d'authorisation"
+msgctxt "api"
+
+msgid "archiveDelivery"
+msgstr "Communication"
+msgctxt "api"
+
+msgid "archiveDestruction"
+msgstr "Elimination"
+msgctxt "api"
+
+msgid "archiveNotification"
+msgstr "Notifications"
+msgctxt "api"
+
+msgid "archiveRestitution"
+msgstr "Restitution"
+msgctxt "api"
+
+msgid "archiveTransfer"
+msgstr "Versement"
+msgctxt "api"
+
+msgid "controlAuthority"
+msgstr "Gestion des autorités de contrôle"
+msgctxt "api"
+
+msgid "documentConversion"
+msgstr "Conversion"
+msgctxt "api"
+
+msgid "message"
+msgstr "Gestion des messages"
+msgctxt "api"
+
+
+msgid "ArchiveTransferComposition"
+msgstr "Génération de bordereaux"
+msgctxt "api"
+
+msgid "content"
+msgstr "Gestion de description SEDA 1"
+msgctxt "api"
+
+msgid "thesaurus"
+msgstr "Gestion des thésaurus"
+msgctxt "api"
+
+
+msgid "Collection"
+msgstr "Gestion des favoris"
+msgctxt "api"
+
+
+msgid "Statistics"
+msgstr "Statistiques"
+msgctxt "api"
+
+
+#
+# DOMAINS AND GROUPS
+#
+
+
+
 # 
 # SERVICES
 #

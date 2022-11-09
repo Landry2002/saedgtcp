@@ -160,39 +160,7 @@ class event
             $domains[$bundle]->apis[] = $apiObj;
         }
         
-        return $domains;
-
-        /*switch(substr($endpoint, 0, 3)) {
-            case 'rea':
-                $verb = 'read';
-                $label = $readLabel;
-                break;
-
-            case 'upd':
-                $verb = 'update';
-                $label = $updateLabel;
-                break;
-
-            case 'cre':
-                $verb = 'create';
-                $label = $createLabel;
-                break;
-
-            case 'del':
-                $verb = 'delete';
-                $label = $deleteLabel;
-                break;
-        }
-
-        if (!array_key_exists($verb, $events[$domain]->apis[$api]->events)) {
-            $events[$domain]->apis[$api]->events[$verb] = $this->getWildcardEventType($group.LAABS_URI_SEPARATOR.'read', $label.' '.$apiObj->label, $domainLabelFormat);
-        }
-
-        $event = new \stdClass();
-        $event->path = $route;
-        $event->label = $translator->getText($event->path, false, "audit/messages");
-        $events[$domain]->apis[$api]->events[] = $event;*/
-        
+        return $domains;        
     }
 
     protected function getEventTypes($routes)
