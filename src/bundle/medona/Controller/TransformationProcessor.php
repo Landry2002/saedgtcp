@@ -19,14 +19,14 @@
  * along with Maarch RM. If not, see <http://www.gnu.org/licenses/>.
  */
 
-namespace dependency\transformation;
+namespace bundle\medona\Controller;
 
 /**
  * The transformation engine
  *
  * @author Cyril VAZQUEZ <cyril.vazquez@maarch.org>
  */
-class Processor
+class TransformationProcessor
 {
     /**
      * @var JsonPath

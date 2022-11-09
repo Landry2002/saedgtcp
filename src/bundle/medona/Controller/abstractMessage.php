@@ -130,7 +130,7 @@ abstract class abstractMessage extends message
 
     protected function applyTransformationRules($archiveDescription, $rules)
     {
-        $transformationProcessor = \laabs::newService('dependency/Transformation/Processor', $rules);
+        $transformationProcessor = \laabs::newController('medona/TransformationProcessor', $rules);
 
         return $transformationProcessor->transform($archiveDescription);
     }
