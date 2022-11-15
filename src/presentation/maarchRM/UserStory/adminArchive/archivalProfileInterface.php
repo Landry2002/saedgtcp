@@ -114,5 +114,5 @@ interface archivalProfileInterface
      * @uses recordsManagement/archivalProfile/readArchivalprofileExport_profileReference_
      * 
      */
-    public function readArchivalprofileExport_profileReference_();
+    public function readArchivalprofileExport_profileReference_($format);
 }

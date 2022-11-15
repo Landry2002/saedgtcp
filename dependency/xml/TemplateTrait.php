@@ -183,13 +183,22 @@ trait TemplateTrait
                         return $this->mergeNode($pi, $instr, $value);
 
                     case $value instanceof \core\Type\Date:
-                        return $this->mergeText($pi, $instr, $this->dateTimeFormatter->formatDate($value));
+                        if (isset($this->dateTimeFormatter)) {
+                            return $this->mergeText($pi, $instr, $this->dateTimeFormatter->formatDate($value));
+                        }
+                        return $this->mergeText($pi, $instr, (string) $value);
 
                     case $value instanceof \core\Type\Timestamp:
-                        return $this->mergeText($pi, $instr, $this->dateTimeFormatter->formatTimestamp($value));
+                        if (isset($this->dateTimeFormatter)) {
+                            return $this->mergeText($pi, $instr, $this->dateTimeFormatter->formatTimestamp($value));
+                        }
+                        return $this->mergeText($pi, $instr, (string) $value);
 
                     case $value instanceof \core\Type\DateTime:
-                        return $this->mergeText($pi, $instr, $this->dateTimeFormatter->formatDateTime($value));
+                        if (isset($this->dateTimeFormatter)) {
+                            return $this->mergeText($pi, $instr, $this->dateTimeFormatter->formatDateTime($value));
+                        }
+                        return $this->mergeText($pi, $instr, (string) $value);
 
                     // If value is an object but no form : merge string version if possible
                     case method_exists($value, '__toString'):
