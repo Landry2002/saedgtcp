@@ -26,8 +26,9 @@
         <li class="divider"></li>
         <?merge hasIntegrityCheckPrivilege.bool() ?>
         <li class="checkHash" data-type="checkHash"><a href="#"><i class="fa fa-database">&nbsp;</i>&nbsp;Verify integrity</a></li>
+        <?merge hasDeliveryPrivilege.bool() ?>
         <li class="divider"></li>
-
     </span>
+    <?merge hasDeliveryPrivilege.bool() ?>
     <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
 </ul>
