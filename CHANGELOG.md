@@ -11,6 +11,8 @@
  - `Fixed` Mauvais commentaire sauvegardé lors des demandes d'autorisation au service producteur et à l'autorité de contrôle
  - `Fixed` Mauvais message d'erreur lors de la validation d'un message avc un profil d'archive non valide
 
+ *Thanks to Francois Mehault <francois.mehault@proton.me> for the detection of vulnerabilities.*
+
 ## Version 2.9
 - `Fixed` Le format de l'identifiant d'un utilisateur est moins restrictif. L'identifiant peut commencer par un caractère alphabétique, numérique ou par un symbole (tiret, arobase etc) .
 - `Added` Possibilité d'effectuer un contrôle d'exhaustivité sur le fonds d'archives depuis le planificateur de tâches.
