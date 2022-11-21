@@ -11,7 +11,7 @@
         <select id="accessRuleCode" name="accessRuleCode" class="form-control input-sm ruleInputAccess">
             <option value="">Select a rule</option>
             <?merge accessRules ?>
-            <option value='[?merge .code ?]' data-json='[?merge .json ?]'><?merge .code ?></option>
+            <option value='[?merge .code ?]' data-json='[?merge .json ?]'><?merge .display ?></option>
         </select>
         <br>
         <dl class="dl dl-horizontal" id="accessRule">

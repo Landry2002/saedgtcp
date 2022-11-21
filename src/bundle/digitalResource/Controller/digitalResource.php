@@ -509,6 +509,7 @@ class digitalResource
 
         $cluster = $this->useCluster($resource->clusterId, Cluster::MODE_READ, false);
         $resource->cluster = $cluster;
+
         $handler = $this->clusterController->retrieveResource($cluster, $resource);
 
         if (!$handler) {
@@ -553,21 +554,21 @@ class digitalResource
         foreach ($cluster->clusterRepository as $clusterRepository) {
             $repositoryService = $clusterRepository->repository->getService();
 
+            if (!$this->sdoFactory->exists("digitalResource/address", array('resId' => $resId, 'repositoryId' => $clusterRepository->repositoryId))) {
+                continue;
+            }
+
             $address = $this->sdoFactory->read("digitalResource/address", array('resId' => $resId, 'repositoryId' => $clusterRepository->repositoryId));
 
-            if ($address) {
-                $handler = null;
-                if (!$handler) {
-                    try {
-                        $handler = $repositoryService->readObject($address->path);
+            $handler = null;
+            if (!$handler) {
+                try {
+                    $handler = $repositoryService->readObject($address->path);
 
-                        $this->checkHash($handler, $resource->hash, $resource->hashAlgorithm);
-                    } catch (\Exception $e) {
-                        // TODO : throw exception if resource not available on repo, based on options ?
-                    }
+                    $this->checkHash($handler, $resource->hash, $resource->hashAlgorithm);
+                } catch (\Exception $e) {
+                    // TODO : throw exception if resource not available on repo, based on options ?
                 }
-            } else {
-                // TODO : throw exception if resource not available on repo, based on options ?
             }
         }
 
@@ -600,12 +601,14 @@ class digitalResource
         foreach ($cluster->clusterRepository as $clusterRepository) {
             $repositoryService = $clusterRepository->repository->getService();
 
+            if (!$this->sdoFactory->exists("digitalResource/address", array('resId' => $resId, 'repositoryId' => $clusterRepository->repositoryId))) {
+                continue;
+            }
+
             $address = $this->sdoFactory->read("digitalResource/address", array('resId' => $resId, 'repositoryId' => $clusterRepository->repositoryId));
 
-            if ($address) {
-                if ($contents = $repositoryService->readObject($address->path, 2)) {
-                    return $contents;
-                }
+            if ($contents = $repositoryService->readObject($address->path, 2)) {
+                return $contents;
             }
         }
     }
@@ -632,10 +635,16 @@ class digitalResource
 
         foreach ($cluster->clusterRepository as $clusterRepository) {
             $repositoryId = $clusterRepository->repositoryId;
+
+            if (!$this->sdoFactory->exists("digitalResource/address", array('resId' => $resId, 'repositoryId' => $repositoryId))) {
+                continue;
+            }
+
             $repository = $this->sdoFactory->read("digitalResource/repository", $repositoryId);
             $address = $this->sdoFactory->read("digitalResource/address", array('resId' => $resId, 'repositoryId' => $repositoryId));
             $address->path = str_replace('\\', '/', $address->path);
             $address->repository = $repository;
+            
             $resource->address[] = $address;
         }
 
@@ -669,6 +678,9 @@ class digitalResource
 
         foreach ($cluster->clusterRepository as $clusterRepository) {
             $repositoryId = $clusterRepository->repositoryId;
+            if (!$this->sdoFactory->exists("digitalResource/address", array('resId' => $resId, 'repositoryId' => $repositoryId))) {
+                continue;
+            }
             $address = $this->sdoFactory->read("digitalResource/address", array('resId' => $resId, 'repositoryId' => $repositoryId));
             $address->repository = $clusterRepository->repository;
             $resource->address[] = $address;

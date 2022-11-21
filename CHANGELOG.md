@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Version 2.9.2
+ - `Added` Composant et fonctions de transformations des métadonnées des SIP lors du versement à l'aide de règles liées au profil
+ - `Added` Composant et fonctions de transformations des métadonnées des DIP lors des ressorties à l'aide de règles liées au profil
+ - `Added` Indexation fulltext du nom de fichier d'origine  des ressources numériques
+ - `Changed` Sélection de la nature d'événement simplifiée dans la recherche du journal de l'application
+ - `Changed` Ajout de la description des règles de communicabilité dans la liste de sélection à la modification d'une archive
+
 ## Version 2.9.1
  - `Added` Connecteur de stockage S3
  - `Added` Configuration possible des tailles de page dans le module dataTable
@@ -11,7 +18,7 @@
  - `Fixed` Mauvais commentaire sauvegardé lors des demandes d'autorisation au service producteur et à l'autorité de contrôle
  - `Fixed` Mauvais message d'erreur lors de la validation d'un message avc un profil d'archive non valide
 
- *Thanks to Francois Mehault <francois.mehault@proton.me> for the detection of vulnerabilities.*
+ *Merci à Francois Mehault <francois.mehault@proton.me> pour la détection des vulnérabilités.*
 
 ## Version 2.9
 - `Fixed` Le format de l'identifiant d'un utilisateur est moins restrictif. L'identifiant peut commencer par un caractère alphabétique, numérique ou par un symbole (tiret, arobase etc) .

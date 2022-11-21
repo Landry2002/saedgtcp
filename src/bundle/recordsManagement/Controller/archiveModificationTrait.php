@@ -934,13 +934,16 @@ trait archiveModificationTrait
                 $tmpFile = \laabs\tempnam();
                 $tmpStream = fopen($tmpFile, 'w+');
                 $handler = $this->digitalResourceController->contents($digitalResource->resId);
+                rewind($handler);
                 stream_copy_to_stream($handler, $tmpStream);
                 rewind($tmpStream);
                 fclose($tmpStream);
                 try {
+                    $fullText .= $digitalResource->fileName . " ";
                     $fullText .= $fulltextService->getText($tmpFile, $options) . " ";
-                } catch (\Exception $exception) {}
-                
+                } catch (\Exception $exception) {
+                }
+
                 unlink($tmpFile);
             }
             $archive = $this->retrieve($archiveId);

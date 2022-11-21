@@ -1,0 +1,28 @@
+{
+    "outputs": {
+        "seda2": {
+            "type": "object",
+            "properties": {
+                "title": "$.archiveName",
+                "originatingSystemId": "$.originatorArchiveId",
+                "createdDate": "$.originatingDate",
+                "addressee": {
+                    "type": "array",
+                    "templateItems": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "identifier": "$.descriptionObject.empid",
+                                "fullName": "$.descriptionObject.fullname",
+                                "role": {
+                                    "type": "array",
+                                    "templateItems": ["bénéficiaire"]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
