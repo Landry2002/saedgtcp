@@ -20,30 +20,28 @@
                 <form class="form-horizontal" id="eventSearchForm">
                     <input type="hidden" id="maxResults" value="[?merge maxResults ?]">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="col-sm-3 control-label" for="fromDate">Entry date to</label>
-                                <div class="col-sm-6">
+                                <div class="col-sm-9">
                                     <input type="text" class="form-control datePicker" name="fromDate" id="fromDate" placeholder="Start date"/>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label class="col-sm-3 control-label" for="toDate">from</label>
-                                <div class="col-sm-6">
+                                <div class="col-sm-9">
                                     <input type="text" class="form-control datePicker" name="toDate" id="toDate" placeholder="End date"/>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label class="col-sm-3 control-label" for="accountTypeahead">Account</label>
-                                <div class="col-sm-6">
+                                <div class="col-sm-9">
                                     <input type="text" class="form-control" placeholder="Account" id="accountTypeahead"/>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
                             <div class="form-group">
-                                <label class="col-sm-4 control-label">Status</label>
-                                <div class="btn-group col-sm-6" data-toggle="buttons" >
+                                <label class="col-sm-3 control-label">Status</label>
+                                <div class="btn-group col-sm-9" data-toggle="buttons" >
                                     <label class="btn btn-info active status" title="all">
                                         <input type="radio" id="all" name="status" value="all" checked>All
                                     </label>
@@ -55,18 +53,42 @@
                                     </label>
                                 </div>
                             </div>
+                        </div>
+                        <div class="col-md-6">
                             <div class="form-group">
-                                <label class="col-sm-4 control-label" for="userIdAudit">Search term</label>
-                                <div class="col-md-6">
+                                <label class="col-sm-3 control-label" for="userIdAudit">Search term</label>
+                                <div class="col-md-9">
                                     <input type="text" class="form-control" placeholder="Term" id="term"/>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-4 control-label" for="eventType">Event</label>
-                                <div class="col-sm-6">
-                                    <input type="text" class="form-control" placeholder="Event" id="eventName" data-eventlist="[?merge events.json() ?]"/>
+                                <label class="col-sm-3 control-label" for="domain">Domain</label>
+                                <div class="col-md-9">
+                                    <select class="form-control" id="domain">
+                                        <option value="">Select a domain...</option>
+                                        <?merge domains ?>
+                                        <optgroup label="[?merge .label ?]">
+                                            <option value="[?merge .item.path ?]"><?merge .item.label ?></option>
+                                            <?merge .apis ?>
+                                            <option value="[?merge .path ?]"><?merge .label ?></option>
+                                        </optgroup>
+                                    </select>
                                 </div>
                             </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">Exclude reads</label>
+                                <div class="col-sm-9" data-toggle="buttons">
+                                    <label class="btn btn-primary active" id="exclude-reads-button">
+                                        <input type="checkbox" id="exclude-reads" checked="checked" value="1">Yes
+                                    </label>
+                                </div>
+                            </div>
+                            <!--div class="form-group">
+                                <label class="col-sm-3 control-label" for="eventType">Event</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" placeholder="Event" id="eventType" data-eventlist="[?merge events.json() ?]"/>
+                                </div>
+                            </div-->
                         </div>
                     </div>
                     <div class="row clearfix">
@@ -100,6 +122,9 @@
         });
         $('select').find('option').removeClass('hidden');
         */
+    $(document).ready(function() {
+        EventSearchForm.clear();
+    });
 
     EventSearchForm = {
         form : $('#eventSearchForm'),
@@ -122,11 +147,26 @@
         },
 
         serialize : function() {
+            var domain = $('#domain').val();
+            //var eventType = $('#eventType').data('event-path');
+            var event = '';
+
+            if (domain.length !== 0) {
+                event = domain; 
+            } /*else if (typeof eventType.length !== undefined) {
+                event = eventType;
+            }*/
+
+            if ($('#exclude-reads').prop('checked')) {
+                event += '!';
+            }
+            
+
             serializedObject = {
                 fromDate: $('#fromDate').val(),
                 toDate: $('#toDate').val(),
                 status: this.form.find('[name="status"]:checked').val(),
-                event: $('#eventName').data('event-path'),
+                event: event,
                 accountId: $.trim($('#accountTypeahead').val()),
                 term: $('#term').val(),
                 maxResults: $('#maxResults').val()
@@ -142,7 +182,10 @@
         clear: function() {
             this.form.find('input[type=text]').val('');
             this.form.find('select').prop('selectedIndex', 0);
-            $('#eventName').data('event-path', "");
+            //$('#eventType').data('event-path', "");
+            $('#domain').val('');
+            $('#exclude-reads').prop("checked", false );
+            $('#exclude-reads-button').removeClass("active");
             $('#accountTypeahead').data('accountid', "");
             this.form.find('.wordingAll').click();
             this.form.find('.status :first').click();
@@ -168,12 +211,12 @@
         EventSearchForm.clear();
     });
 
-    $("#eventName").on("keyup", function () {
+    /*$("#eventType").on("keyup", function () {
         if (!$(this).val()) {
-            $("#eventName").val("");
-            $("#eventName").data('event-path', "");
+            $("#eventType").val("");
+            $("#eventType").data('event-path', "");
         }
-    });
+    });*/
 
     $("#accountTypeahead").on("keyup", function () {
         if (!$(this).val()) {
@@ -258,14 +301,14 @@
         $("#accountTypeahead").data('accountid', "");
    });
 
-    var events = new Bloodhound({
+    /*var events = new Bloodhound({
         datumTokenizer: Bloodhound.tokenizers.obj.whitespace('label'),
         queryTokenizer: Bloodhound.tokenizers.whitespace,
-        local: $('#eventName').data('eventlist')
+        local: $('#eventType').data('eventlist')
     });
     events.initialize();
 
-   $('#eventName').typeahead(
+   $('#eventType').typeahead(
         {
             hint: true,
             highlight: true,
@@ -293,16 +336,16 @@
                 });
                 process(eventList);
             },
-            limit: 10,
+            limit: 20,
             skipCache: true
         }
     ).on('typeahead:selected', function ($event, suggestion, source) {
-        $("#eventName").data('event-path', suggestion.path);
+        $("#eventType").data('event-path', suggestion.path);
     });
 
-    $("#eventName").on('keypress', function () {
-        $("#eventName").data('event-path', "");
-   });
+    $("#eventType").on('keypress', function () {
+        $("#eventType").data('event-path', "");
+   });*/
         
 </script>
 

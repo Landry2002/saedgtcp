@@ -283,3 +283,6 @@ msgstr "Mettre à jour au versement d'une pièce"
 
 msgid "Discoverable"
 msgstr "Autorise la découverte (hors producteur)"
+
+msgid "Transformation rules"
+msgstr "Règles de transformation"

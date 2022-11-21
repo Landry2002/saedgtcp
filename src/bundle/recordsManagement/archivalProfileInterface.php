@@ -124,9 +124,10 @@ interface archivalProfileInterface
 
     /**
      * Download the profile file
+     * @param string $format
      *
      * @action recordsManagement/archivalProfile/exportFile
      */
-    public function readArchivalprofileExport_profileReference_();
+    public function readArchivalprofileExport_profileReference_($format);
 
 }

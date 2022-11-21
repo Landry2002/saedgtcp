@@ -172,9 +172,22 @@ class archive
         $accessRules = $accessRuleController->index();
         foreach ($accessRules as $accessRule) {
             $accessRule->json = json_encode($accessRule);
+            $accessRule->display = $accessRule->code;
             if ($accessRule->duration != null) {
                 $accessRule->accessRuleDurationUnit = substr($accessRule->duration, -1);
                 $accessRule->accessRuleDuration = substr($accessRule->duration, 1, -1);
+
+                if ($accessRule->accessRuleDurationUnit === "Y" && $accessRule->accessRuleDuration >= 9999) {
+                    $accessRule->display .= " : " . $this->view->translator->getText('Unlimited', null, "recordsManagement/accessRule");
+                } else {
+                    $accessRule->display .= " : " . $accessRule->accessRuleDuration . " " . $this->view->translator->getText($accessRule->accessRuleDurationUnit, "duration", "recordsManagement/accessRule");
+                }
+
+                if (strlen($accessRule->description) < 80) {
+                    $accessRule->display .= " " . $accessRule->description;
+                } else {
+                    $accessRule->display .= " " . mb_substr($accessRule->description, 0, 77).'...';
+                }
             }
         }
 

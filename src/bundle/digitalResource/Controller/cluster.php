@@ -319,36 +319,37 @@ class cluster
             if ($clusterRepository->repository == null) {
                 continue;
             }
+
+            if (!$this->sdoFactory->exists("digitalResource/address", array('resId' => $resource->resId, 'repositoryId' => $clusterRepository->repositoryId))) {
+                continue;
+            }
+
             $address = $this->sdoFactory->read("digitalResource/address", array('resId' => $resource->resId, 'repositoryId' => $clusterRepository->repositoryId));
-            if ($address) {
-                $handler = null;
-                $resource->address[] = $address;
-                $address->repository = $clusterRepository->repository;
 
-                try {
-                    $handler = $this->repositoryController->retrieveContents($clusterRepository->repository, $address);
+            $handler = null;
+            $resource->address[] = $address;
+            $address->repository = $clusterRepository->repository;
 
-                    if (isset($resource->hash) && !$this->checkHash($address, $resource, $handler)) {
-                        throw \laabs::newException("digitalResource/clusterException", 'Invalid hash for resource %1$s at address %2$S', 404, null, [$resource->resId, $address->repository->repositoryUri.DIRECTORY_SEPARATOR.$address->path]);
-                    }
+            try {
+                $handler = $this->repositoryController->retrieveContents($clusterRepository->repository, $address);
 
-                    $resource->setHandler($handler);
-
-                    return $handler;
-                } catch (\Exception $e) {
-                    $address->integrityCheckResult = false;
-                    $this->sdoFactory->update($address);
-                    // No content retrieved : send error as audit event
-                    \laabs::notify(LAABS_BUSINESS_EXCEPTION, $e);
+                if (isset($resource->hash) && !$this->checkHash($address, $resource, $handler)) {
+                    throw \laabs::newException("digitalResource/clusterException", 'Invalid hash for resource %1$s at address %2$S', 404, null, [$resource->resId, $address->repository->repositoryUri.DIRECTORY_SEPARATOR.$address->path]);
                 }
-            } else {
-                throw \laabs::newException("digitalResource/clusterException", "No address found for ressource %s", 404, null, [$resource->resId]);
-                \laabs::notify(LAABS_BUSINESS_EXCEPTION, \laabs::newException("digitalResource/clusterException", "No address found for ressource %s", 404, null, [$resource->resId]));
+                
+                $resource->setHandler($handler);
+
+                return $handler;
+            } catch (\Exception $e) {
+                $address->integrityCheckResult = false;
+                $this->sdoFactory->update($address);
+                // No content retrieved : send error as audit event
+                \laabs::notify(LAABS_BUSINESS_EXCEPTION, $e);
             }
         }
-
-        // TODO : throw exception if resource not available on repo, based on options ?
-        return null;
+        
+        throw \laabs::newException("digitalResource/clusterException", "No address found for ressource %s", 404, null, [$resource->resId]);
+        \laabs::notify(LAABS_BUSINESS_EXCEPTION, \laabs::newException("digitalResource/clusterException", "No address found for ressource %s", 404, null, [$resource->resId]));
     }
 
     /**
