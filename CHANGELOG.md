@@ -3,6 +3,7 @@
 ## Version 2.9.2
  - `Added` Composant et fonctions de transformations des métadonnées des SIP lors du versement à l'aide de règles liées au profil
  - `Added` Composant et fonctions de transformations des métadonnées des DIP lors des ressorties à l'aide de règles liées au profil
+ - `Added` Indexation fulltext du nom de fichier d'origine  des ressources numériques
  - `Changed` Sélection de la nature d'événement simplifiée dans la recherche du journal de l'application
  - `Changed` Ajout de la description des règles de communicabilité dans la liste de sélection à la modification d'une archive
 
