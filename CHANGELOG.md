@@ -11,7 +11,7 @@
  - `Fixed` Mauvais commentaire sauvegardé lors des demandes d'autorisation au service producteur et à l'autorité de contrôle
  - `Fixed` Mauvais message d'erreur lors de la validation d'un message avc un profil d'archive non valide
 
- *Merci à Francois Mehault <francois.mehault@proton.me> pour la détection des vulnarabilités.*
+ *Merci à Francois Mehault <francois.mehault@proton.me> pour la détection des vulnérabilités.*
 
 ## Version 2.9
 - `Fixed` Le format de l'identifiant d'un utilisateur est moins restrictif. L'identifiant peut commencer par un caractère alphabétique, numérique ou par un symbole (tiret, arobase etc) .
