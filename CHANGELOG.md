@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 2.9.2
+ - `Added` Composant et fonctions de transformations des métadonnées des SIP lors du versement à l'aide de règles liées au profil
+ - `Added` Composant et fonctions de transformations des métadonnées des DIP lors des ressorties à l'aide de règles liées au profil
+ - `Changed` Sélection de la nature d'événement simplifiée dans la recherche du journal de l'application
+
 ## Version 2.9.1
  - `Added` Connecteur de stockage S3
  - `Added` Configuration possible des tailles de page dans le module dataTable
