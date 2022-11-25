@@ -54,7 +54,7 @@ class TransformationProcessor
      */
     public function transform($source)
     {
-        $this->jsonPath = \laabs::newService('dependency/json/Jsonpath', $source);
+        $this->jsonPath = \laabs::newService('dependency/json/JsonPath', $source);
         
         return $this->processTemplate($this->template);
     }
