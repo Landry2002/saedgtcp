@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 2.9.3
+ - `Added` Connecteur de transformation PDF 1.0 à 1.7 et 2.0 vers PDF-A
+ - `Added` Critère de recherche avancé "identifiant métier" sur l'écran principal
+ - `Added` Configuration de recherche avancée sur des métadonnées arbitraires de type date dans la description depuis le critère "Date du document" de l'écran pricipal
+
 ## Version 2.9.2
  - `Added` Composant et fonctions de transformations des métadonnées des SIP lors du versement à l'aide de règles liées au profil
  - `Added` Composant et fonctions de transformations des métadonnées des DIP lors des ressorties à l'aide de règles liées au profil
