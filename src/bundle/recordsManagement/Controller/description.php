@@ -28,6 +28,7 @@ namespace bundle\recordsManagement\Controller;
 class description implements \bundle\recordsManagement\Controller\archiveDescriptionInterface
 {
     protected $sdoFactory;
+    protected $fuzzyDateSearchFields;
 
     /**
      * Constructor
@@ -35,9 +36,10 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      *
      * @return void
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory)
+    public function __construct(\dependency\sdo\Factory $sdoFactory, $fuzzyDateSearchFields = [])
     {
         $this->sdoFactory = $sdoFactory;
+        $this->fuzzyDateSearchFields = $fuzzyDateSearchFields;
     }
 
     /**
@@ -239,11 +241,13 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         }
 
         // Lazy date search
-        if (isset($queryParts['originatingDateFrom'])) {
-            $queryParts['originatingDateFrom'] = $this->getLazyDateQueryParts('>=', 'originatingDateFrom');
-        }
-        if (isset($queryParts['originatingDateTo'])) {
-            $queryParts['originatingDateTo'] = $this->getLazyDateQueryParts('<=', 'originatingDateTo');
+        if (!empty($this->fuzzyDateSearchFields)) {
+            if (isset($queryParts['originatingDateFrom'])) {
+                $queryParts['originatingDateFrom'] = $this->getLazyDateQueryParts('>=', 'originatingDateFrom');
+            }
+            if (isset($queryParts['originatingDateTo'])) {
+                $queryParts['originatingDateTo'] = $this->getLazyDateQueryParts('<=', 'originatingDateTo');
+            }
         }
 
         $queryString = \laabs\implode(' and ', $queryParts);
@@ -253,23 +257,16 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
     protected function getLazyDateQueryParts($op, $name)
     {
-        $lazyDateNames = [
-            "description->>'startDate'",
-            "description->>'endDate'",
-            "description->>'createdDate'",
-            "description->>'sentDate'",
-            "description->>'receivedDate'",
-            "description->>'acquiredDate'",
-            "description->>'transactedDate'",
-            "description->>'registeredDate'",
-        ];
-
         $queryParts = [
             '"originatingDate"'.$op.':'.$name
         ];
 
-        foreach ($lazyDateNames as $lazyDateName) {
-            $queryParts[] = $lazyDateName.''.$op.' TO_CHAR(:'.$name.",'YYYY-MM-DD')";
+        foreach ($this->fuzzyDateSearchFields as $fuzzyDateName) {
+            if (substr($fuzzyDateName, 0, 12) == 'description.') {
+                $queryParts[] = "description->>'".substr($fuzzyDateName, 12)."' ".$op.' TO_CHAR(:'.$name.",'YYYY-MM-DD')";
+            } else {
+                $queryParts[] =  '"'.$fuzzyDateName.'"'.$op.':'.$name;
+            }
         }
 
         return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
