@@ -176,19 +176,15 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         array $archiveArgs = [],
         $checkAccess = true
     ) {
-        $queryParams = [];
-        $queryParts = ['(description!=null and text!=null)'];
-
-        if (!empty($archiveAssert = \laabs::newController('recordsManagement/archive')->getArchiveAssert($archiveArgs, $queryParams, $checkAccess))) {
-            $queryParts[] = $archiveAssert;
-        }
+        $queryParts = \laabs::newController('recordsManagement/archive')->getArchiveQueryParts($archiveArgs, $queryParams, $checkAccess);
+        $queryParts['embedded'] = '(description!=null and text!=null)';
 
         // Json
         if (!empty($description)) {
             $parser = new \core\Language\parser();
             $assert = $parser->parseAssert($description);
 
-            $queryParts[] = '<?SQL '.$this->getAssertExpression($assert).' ?>';
+            $queryParts['description'] = '<?SQL '.$this->getAssertExpression($assert).' ?>';
         }
         // Fulltext
         if (!empty($text)) {
@@ -236,15 +232,47 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
             }
 
             if (!empty($textQueryParts)) {
-                $queryParts[] = '<?SQL '. implode(' AND ', $textQueryParts).' ?>';
+                $queryParts['text'] = '<?SQL '. implode(' AND ', $textQueryParts).' ?>';
             } else {
-                $queryParts[] = '1=0';
+                $queryParts['text'] = '1=0';
             }
+        }
+
+        // Lazy date search
+        if (isset($queryParts['originatingDateFrom'])) {
+            $queryParts['originatingDateFrom'] = $this->getLazyDateQueryParts('>=', 'originatingDateFrom');
+        }
+        if (isset($queryParts['originatingDateTo'])) {
+            $queryParts['originatingDateTo'] = $this->getLazyDateQueryParts('<=', 'originatingDateTo');
         }
 
         $queryString = \laabs\implode(' and ', $queryParts);
 
         return [$queryString, $queryParams];
+    }
+
+    protected function getLazyDateQueryParts($op, $name)
+    {
+        $lazyDateNames = [
+            "description->>'startDate'",
+            "description->>'endDate'",
+            "description->>'createdDate'",
+            "description->>'sentDate'",
+            "description->>'receivedDate'",
+            "description->>'acquiredDate'",
+            "description->>'transactedDate'",
+            "description->>'registeredDate'",
+        ];
+
+        $queryParts = [
+            '"originatingDate"'.$op.':'.$name
+        ];
+
+        foreach ($lazyDateNames as $lazyDateName) {
+            $queryParts[] = $lazyDateName.''.$op.' TO_CHAR(:'.$name.",'YYYY-MM-DD')";
+        }
+
+        return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
     }
 
     /**
