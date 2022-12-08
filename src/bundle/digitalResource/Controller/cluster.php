@@ -386,7 +386,7 @@ class cluster
                     $result = $result && $this->checkHash($address, $resource, $handler);
 
                     if (!$result) {
-                        throw \laabs::newException("digitalResource/invalidHashException", "Invalid hash on repository '%s'", 409, null, $clusterRepository->repositoryId);
+                        throw \laabs::newException("digitalResource/invalidHashException", "Invalid hash on repository '%s'", 409, null, [$clusterRepository->repositoryId]);
                     }
                 }
             }
