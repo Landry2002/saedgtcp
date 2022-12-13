@@ -1044,6 +1044,7 @@ trait archiveAccessTrait
             $queryParams['archiveId'] = $args['originatorArchiveId'];
             unset($queryParts['archiverArchiveId']);
         }
+
         if (!empty($args['originatingDate'])) {
             if (!empty($args['originatingDate'][0]) && is_string($args['originatingDate'][0])) {
                 $args['originatingDate'][0] = \laabs::newDate($args['originatingDate'][0]);

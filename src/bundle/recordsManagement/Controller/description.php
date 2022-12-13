@@ -29,6 +29,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 {
     protected $sdoFactory;
     protected $fuzzyDateSearchFields;
+    protected $fuzzyIdSearchFields;
 
     /**
      * Constructor
@@ -36,10 +37,11 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      *
      * @return void
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, $fuzzyDateSearchFields = [])
+    public function __construct(\dependency\sdo\Factory $sdoFactory, $fuzzyDateSearchFields = [], $fuzzyIdSearchFields = [])
     {
         $this->sdoFactory = $sdoFactory;
         $this->fuzzyDateSearchFields = $fuzzyDateSearchFields;
+        $this->fuzzyIdSearchFields = $fuzzyIdSearchFields;
     }
 
     /**
@@ -240,7 +242,14 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
             }
         }
 
-        // Lazy date search
+        // Fuzzy identifier search
+        if (!empty($this->fuzzyIdSearchFields)) {
+            if (isset($queryParts['originatorArchiveId'])) {
+                $queryParts['originatorArchiveId'] = $this->getLazyIdQueryParts('originatorArchiveId');
+            }
+        }
+
+        // Fuzzy date search
         if (!empty($this->fuzzyDateSearchFields)) {
             if (isset($queryParts['originatingDateFrom'])) {
                 $queryParts['originatingDateFrom'] = $this->getLazyDateQueryParts('>=', 'originatingDateFrom');
@@ -266,6 +275,23 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
                 $queryParts[] = "description->>'".substr($fuzzyDateName, 12)."' ".$op.' TO_CHAR(:'.$name.",'YYYY-MM-DD')";
             } else {
                 $queryParts[] =  '"'.$fuzzyDateName.'"'.$op.':'.$name;
+            }
+        }
+
+        return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
+    }
+
+    protected function getLazyIdQueryParts($name)
+    {
+        $queryParts = [
+            '"originatorArchiveId" = :'.$name
+        ];
+
+        foreach ($this->fuzzyIdSearchFields as $fuzzyIdName) {
+            if (substr($fuzzyIdName, 0, 12) == 'description.') {
+                $queryParts[] = "description->>'".substr($fuzzyIdName, 12)."' = :".$name;
+            } else {
+                $queryParts[] =  '"'.$fuzzyIdName.'" = :'.$name;
             }
         }
 
