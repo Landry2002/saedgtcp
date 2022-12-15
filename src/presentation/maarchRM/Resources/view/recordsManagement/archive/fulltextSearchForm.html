@@ -41,6 +41,12 @@
     <div class="col-xs-12">
         <form class="form-horizontal ">
             <div class="form-group">
+                <label class="col-md-3 control-label text-primary"><small>Archive identifier</small></label>
+                <div class="input-group input-group-sm col-md-4">
+                    <input type="text" class="form-control input-sm col-md-6" name="originatorArchiveId" />
+                </div>
+            </div>
+            <div class="form-group">
                 <label class="col-md-3 control-label text-primary"><small>Originating date</small></label>
                 <div class="input-group input-group-sm input-daterange col-md-4">
                     <input type="text" data-range='start' class="form-control input-sm datePicker col-md-6" name="originatingDateMin" />
@@ -176,7 +182,7 @@ FulltextSearchForm = {
 
     search : function() {
         var query = this.serialize();
-        if (query.text == '' && query.description == "" && query.originatingStartDate == "" && query.originatingEndDate == "" && query.profileReference == "") {
+        if (query.text == '' && query.description == "" && query.originatorArchiveId == "" && query.originatingStartDate == "" && query.originatingEndDate == "" && query.profileReference == "") {
             if (query.filePlanPosition) {
                 trigger('loadFolder.filePlan', [query.filePlanPosition]);
 
@@ -257,6 +263,7 @@ FulltextSearchForm = {
             text                 : "",
             description          : [],
             profileReference     : "",
+            originatorArchiveId  : advancedSearchPanel.find('[name="originatorArchiveId"]').val(),
             filePlanPosition     : this.form.data('folderid'),
             orgRegNumber         : this.form.data('orgregnumber'),
             originatingStartDate : advancedSearchPanel.find('[name="originatingDateMin"]').data('datepicker').getFormattedDate('yyyy-mm-dd'),

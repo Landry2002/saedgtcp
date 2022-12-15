@@ -848,6 +848,10 @@ containerSignatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/con
 ;libreOfficeExecutable = "c:\Program Files (x86)\LibreOffice 5\program\soffice"
 libreOfficeExecutable = "/usr/bin/libreoffice"
 
+; Path to Ghostscript executable
+;ghostScriptExecutable = "C:\Program Files\gs\gs9.52\bin\gswin64c.exe"
+ghostScriptExecutable = gs
+
 ; Command name of Maarch converting system using with MS Office
 ; MSOconvertExecutable = "%laabsDirectory%\data\maarchRM\batch\MaarchConvertFiles.ps1"
 
@@ -867,6 +871,15 @@ conversionServices = "[
             'fmt/18' : {
                 'extension' : 'pdf'
             }
+        }
+    },
+    {
+       'serviceName'     : 'dependency/fileSystem/plugins/GhostScript',
+        'softwareName'    : 'Ghostscript',
+        'softwareVersion' : '10.0',
+        'inputFormats'    : ['fmt/14', 'fmt/15', 'fmt/16', 'fmt/17', 'fmt/18', 'fmt/19', 'fmt/20', 'fmt/276', 'fmt/1129'],
+        'outputFormats'   : {
+            'fmt/95' : {}
         }
     }
 ]"

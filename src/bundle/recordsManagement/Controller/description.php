@@ -28,6 +28,8 @@ namespace bundle\recordsManagement\Controller;
 class description implements \bundle\recordsManagement\Controller\archiveDescriptionInterface
 {
     protected $sdoFactory;
+    protected $fuzzyDateSearchFields;
+    protected $fuzzyIdSearchFields;
 
     /**
      * Constructor
@@ -35,9 +37,11 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      *
      * @return void
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory)
+    public function __construct(\dependency\sdo\Factory $sdoFactory, $fuzzyDateSearchFields = [], $fuzzyIdSearchFields = [])
     {
         $this->sdoFactory = $sdoFactory;
+        $this->fuzzyDateSearchFields = $fuzzyDateSearchFields;
+        $this->fuzzyIdSearchFields = $fuzzyIdSearchFields;
     }
 
     /**
@@ -176,19 +180,15 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         array $archiveArgs = [],
         $checkAccess = true
     ) {
-        $queryParams = [];
-        $queryParts = ['(description!=null and text!=null)'];
-
-        if (!empty($archiveAssert = \laabs::newController('recordsManagement/archive')->getArchiveAssert($archiveArgs, $queryParams, $checkAccess))) {
-            $queryParts[] = $archiveAssert;
-        }
+        $queryParts = \laabs::newController('recordsManagement/archive')->getArchiveQueryParts($archiveArgs, $queryParams, $checkAccess);
+        $queryParts['embedded'] = '(description!=null and text!=null)';
 
         // Json
         if (!empty($description)) {
             $parser = new \core\Language\parser();
             $assert = $parser->parseAssert($description);
 
-            $queryParts[] = '<?SQL '.$this->getAssertExpression($assert).' ?>';
+            $queryParts['description'] = '<?SQL '.$this->getAssertExpression($assert).' ?>';
         }
         // Fulltext
         if (!empty($text)) {
@@ -236,15 +236,66 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
             }
 
             if (!empty($textQueryParts)) {
-                $queryParts[] = '<?SQL '. implode(' AND ', $textQueryParts).' ?>';
+                $queryParts['text'] = '<?SQL '. implode(' AND ', $textQueryParts).' ?>';
             } else {
-                $queryParts[] = '1=0';
+                $queryParts['text'] = '1=0';
+            }
+        }
+
+        // Fuzzy identifier search
+        if (!empty($this->fuzzyIdSearchFields)) {
+            if (isset($queryParts['originatorArchiveId'])) {
+                $queryParts['originatorArchiveId'] = $this->getLazyIdQueryParts('originatorArchiveId');
+            }
+        }
+
+        // Fuzzy date search
+        if (!empty($this->fuzzyDateSearchFields)) {
+            if (isset($queryParts['originatingDateFrom'])) {
+                $queryParts['originatingDateFrom'] = $this->getLazyDateQueryParts('>=', 'originatingDateFrom');
+            }
+            if (isset($queryParts['originatingDateTo'])) {
+                $queryParts['originatingDateTo'] = $this->getLazyDateQueryParts('<=', 'originatingDateTo');
             }
         }
 
         $queryString = \laabs\implode(' and ', $queryParts);
 
         return [$queryString, $queryParams];
+    }
+
+    protected function getLazyDateQueryParts($op, $name)
+    {
+        $queryParts = [
+            '"originatingDate"'.$op.':'.$name
+        ];
+
+        foreach ($this->fuzzyDateSearchFields as $fuzzyDateName) {
+            if (substr($fuzzyDateName, 0, 12) == 'description.') {
+                $queryParts[] = "description->>'".substr($fuzzyDateName, 12)."' ".$op.' TO_CHAR(:'.$name.",'YYYY-MM-DD')";
+            } else {
+                $queryParts[] =  '"'.$fuzzyDateName.'"'.$op.':'.$name;
+            }
+        }
+
+        return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
+    }
+
+    protected function getLazyIdQueryParts($name)
+    {
+        $queryParts = [
+            '"originatorArchiveId" = :'.$name
+        ];
+
+        foreach ($this->fuzzyIdSearchFields as $fuzzyIdName) {
+            if (substr($fuzzyIdName, 0, 12) == 'description.') {
+                $queryParts[] = "description->>'".substr($fuzzyIdName, 12)."' = :".$name;
+            } else {
+                $queryParts[] =  '"'.$fuzzyIdName.'" = :'.$name;
+            }
+        }
+
+        return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
     }
 
     /**
