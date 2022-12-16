@@ -580,4 +580,29 @@ trait archiveLifeCycleTrait
     {
         return $this->logLifeCycleEvent('recordsManagement/metadataConsultation', $archive, $operationResult);
     }
+
+    /**
+     * Log an archive resource hash migration
+     * @param digitalResource/digitalResource $resource          The resouce
+     * @param object                          $prevhash          The previous hash and algo
+     * @param recordsManagement/archive       $archive           The archive
+     * @param bool                            $operationResult   The operation result
+     *
+     * @return mixed The created event or the list of created event
+     */
+    public function logHashMigration($resource, $prevHash, $archive, $operationResult = true)
+    {
+        $eventInfo = [];
+        $eventInfo['migratedHashAlgorithm'] = $prevHash->hashAlgorithm;
+        $eventInfo['migratedHash'] = $prevHash->hash;
+    
+        return $this->logLifeCycleEvent(
+            $type = 'recordsManagement/hashMigration',
+            $archive,
+            $operationResult,
+            $resource,
+            $eventInfo,
+            $logDigitalResources = true
+        );
+    }
 }
