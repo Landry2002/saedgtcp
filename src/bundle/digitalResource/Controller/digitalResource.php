@@ -1022,4 +1022,33 @@ class digitalResource
 
         return $fullText;
     }
+
+    /**
+     * Migrate hash
+     * @param string $resId The resource identifier
+     */
+    public function migrateHash($resId)
+    {
+        $resource = $this->retrieve($resId);
+
+        if ($resource->hashAlgorithm == $this->hashAlgorithm) {
+            return;
+        }
+
+        $prevHash = (object) [
+            'hash' => $resource->hash,
+            'hashAlgorithm' => $resource->hashAlgorithm
+        ];
+
+        $this->getHash($resource);
+
+        $resource->updated = \laabs::newTimestamp();
+        $this->sdoFactory->update($resource);
+
+        $archiveController = \laabs::newController('recordsManagement/archive');
+        $archive = $archiveController->read($resource->archiveId);
+        $archiveController->logHashMigration($resource, $prevHash, $archive, true);
+
+        return true;
+    }
 }
