@@ -460,6 +460,14 @@ msgctxt "eventInfo"
 msgid "No originator found"
 msgstr "Aucune organisation ou service correspondant"
 
+msgid "migratedHashAlgorithm"
+msgstr "Algorithme de hachage précédent"
+msgctxt "eventInfo"
+
+msgid "migratedHash"
+msgstr "Empreinte numérique précédent"
+msgctxt "eventInfo"
+
 # ---------------------------------------------------------
 # Event types
 # ---------------------------------------------------------
