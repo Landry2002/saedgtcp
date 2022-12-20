@@ -228,22 +228,9 @@ trait archiveComplianceTrait
             $this->checkRights($archive, true);
         }
 
-        $archive->digitalResources = $this->getDigitalResources($archive->archiveId, $checkAccess = false);
+        $errors = $this->checkArchiveResourcesIntegrity($archive);
 
-        $errors = [];
-        if (count($archive->digitalResources)) {
-            foreach ($archive->digitalResources as $digitalResource) {
-                try {
-                    $this->checkResourceIntegrity($archive, $digitalResource);
-                    $this->logIntegrityCheck($archive, "Checking succeeded", $digitalResource, true);
-                } catch (\Exception $e) {
-                    $errors[] = $e->getMessage();
-                    $this->logIntegrityCheck($archive, $e->getMessage(), $digitalResource, false);
-                }
-            }
-        }
-
-        // recusrively check archive objects
+        // Recusrively check archive objects
         $children = $this->sdoFactory->find('recordsManagement/archive', "parentArchiveId = '$archive->archiveId'");
         if (count($children)) {
             foreach ($children as $child) {
@@ -277,51 +264,87 @@ trait archiveComplianceTrait
     }
 
     /**
-     * Verify resource integrity
+     * Verify archives resources integrity
      * @param archive $archive The archive object
-     * @param object $resource The resource object
      *
      * @return bool The result of the integrity check
      */
-    protected function checkResourceIntegrity($archive, $resource)
+    protected function checkArchiveResourcesIntegrity($archive)
     {
-        $valid = false;
+        $archive->digitalResources = $this->getDigitalResources($archive->archiveId, $checkAccess = false);
+
+        $errors = [];
+        if (count($archive->digitalResources)) {
+            foreach ($archive->digitalResources as $digitalResource) {
+                try {
+                    if (!$this->checkResourceIntegrity($digitalResource)) {
+                        $errors[] = "Integrity check failed for resource ".(string) $digitalResource->resId;
+                        $this->logIntegrityCheck($archive, "Integrity check failed", $digitalResource, false);
+                    } else {
+                        $this->logIntegrityCheck($archive, "Checking succeeded", $digitalResource, true);
+                    }
+                } catch (\Exception $e) {
+                    $errors[] = $e->getMessage();
+                    $this->logIntegrityCheck($archive, $e->getMessage(), $digitalResource, false);
+                }
+
+                foreach ($digitalResource->relatedResource as $relatedResource) {
+                    try {
+                        if (!$this->checkResourceIntegrity($archive, $relatedResource)) {
+                            $errors[] = "Integrity check failed for resource ".(string) $relatedResource->resId;
+                            $this->logIntegrityCheck($archive, "Integrity check failed", $relatedResource, false);
+                        } else {
+                            $this->logIntegrityCheck($archive, "Checking succeeded", $relatedResource, true);
+                        }
+                    } catch (\Exception $e) {
+                        $errors[] = $e->getMessage();
+                        $this->logIntegrityCheck($archive, $e->getMessage(), $relatedResource, false);
+                    }
+                }            
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Verify resource integrity
+     * @param object $digitalResource The resource object
+     *
+     * @return bool The result of the integrity check
+     */
+    protected function checkResourceIntegrity($digitalResource)
+    {
+        $creationEventTypes = [
+            'recordsManagement/deposit',
+            'recordsManagement/conversion',
+            'recordsManagement/depositNewResource'
+        ];
 
         // Retrieve resource creation event
-        $creationEvents = $this->lifeCycleJournalController->matchEvent((string) $resource->created, $resource->resId);
+        $creationEvents = $this->lifeCycleJournalController->matchEvent((string) $digitalResource->created, $digitalResource->resId);
         if (count($creationEvents)) {
             foreach ($creationEvents as $creationEvent) {
                 // Keep only deposit or conversion events, that create resources
-                if ($creationEvent->eventType != 'recordsManagement/deposit' && $creationEvent->eventType != 'recordsManagement/conversion') {
+                if (!in_array($creationEvent->eventType, $creationEventTypes)) {
                     continue;
                 }
 
                 // Discard events which resId is not current resource identifier (avoid id collisions with other objetcs)
-                if (!isset($creationEvent->resId) || $creationEvent->resId != $resource->resId) {
+                if (!isset($creationEvent->resId) || $creationEvent->resId != $digitalResource->resId) {
                     continue;
                 }
 
-                if ($resource->hash != $creationEvent->hash) {
-                    break;
+                // If hash differs, break to return false
+                if ($digitalResource->hash != $creationEvent->hash) {
+                    return false;
                 }
 
-                if (!$this->digitalResourceController->verifyResource($resource, \bundle\digitalResource\Controller\cluster::MODE_WRITE)) {
-
-                    break;
-                }
-
-                $valid = true;
-            }
-        } else {
-            $valid = $this->digitalResourceController->verifyResource($resource, \bundle\digitalResource\Controller\cluster::MODE_WRITE);
-        }
-
-        foreach ($resource->relatedResource as $relatedResource) {
-            if (!$this->checkResourceIntegrity($archive, $relatedResource)) {
-                $valid = false;
+                return true;
             }
         }
-
-        return $valid;
+        
+        // No event found
+        return $this->digitalResourceController->verifyResource($digitalResource, \bundle\digitalResource\Controller\cluster::MODE_WRITE);
     }
 }
