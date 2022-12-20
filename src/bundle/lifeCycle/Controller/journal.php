@@ -184,7 +184,7 @@ class journal
         $logController = \laabs::newController('recordsManagement/log');
 
         $tmpDir = \laabs::getTmpDir();
-        $journal = $logController->getByDate('lifeCycle', (string) $date);
+        $journal = $logController->getByDate('lifeCycle', substr((string) $date, 0, 10));
 
         if (!$journal) {
             return $events;
