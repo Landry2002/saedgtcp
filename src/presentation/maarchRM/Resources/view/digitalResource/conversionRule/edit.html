@@ -16,7 +16,7 @@
                     <select class="form-control" id="puid" name="puid">
                         <option value="">Select a format</option>
                         <?merge inputFormats ?>
-                        <option value="[?merge .puid ?]"><?merge .name ?></option>
+                        <option value="[?merge .puid ?]"><?merge .name ?> <?merge .version ?></option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -111,7 +111,7 @@
             $.each(outputFormats, function(key, value){
                 var option = $(document.createElement('option'));
                 option.val(key);
-                option.text(value.name);
+                option.text(value.name+' '+value.version);
                 option.prependTo($("#targetPuid"));
             });
         }

@@ -35,11 +35,11 @@ msgstr "Organisation"
 msgctxt "bundle"
 
 msgid "recordsManagement"
-msgstr "Gestion des objets numériques"
+msgstr "Gestion des archives numériques"
 msgctxt "bundle"
 
 msgid "filePlan"
-msgstr "Gestion des objets numériques"
+msgstr "Plan de classement des producteurs"
 msgctxt "bundle"
 
 msgid "medona"
