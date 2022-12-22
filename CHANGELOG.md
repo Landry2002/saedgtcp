@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Version 2.9.4
+ - `Added` Gestion des paramètres dans le connecteur de transformation PDF afin de générer d'autres versions que le PDF-A1
+ - `Changed` Ajout de la version du format dans les sélecteurs de l'écran de création de règle de  conversion pour éviter les confusions si le nom du format est réutilisé (cas du PDF-A)
+ - `Fixed` Erreur dans l'écran d'édition des profils utilisateurs lorsque l'adresse de courriel comportait des majuscules
+ - `Fixed` Erreur de libellé pour la gestion des archives et du plan de classement dans la recherche d'événement de l'application
+
 ## Version 2.9.3
  - `Added` Connecteur de transformation PDF 1.0 à 1.7 et 2.0 vers PDF-A
  - `Added` Critère de recherche avancé "identifiant métier" sur l'écran principal
