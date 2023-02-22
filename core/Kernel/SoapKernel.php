@@ -51,9 +51,6 @@ class SoapKernel
             'cache_wsdl' => WSDL_CACHE_NONE 
         ];
 
-        use_soap_error_handler(false);
-
-        $wsdl = null;
         if (isset($_SERVER['LAABS_SOAP_WSDL'])) {
             $this->wsdl = $_SERVER['LAABS_SOAP_WSDL'];
         }
@@ -66,7 +63,7 @@ class SoapKernel
 
         $handler = \laabs::newService($_SERVER['LAABS_SOAP_HANDLER']);
 
-        $this->soapServer->setObject($handler); 
+        $this->soapServer->setObject($handler);
     }
 
     /**
@@ -90,7 +87,7 @@ class SoapKernel
     public function getWsdl()
     {
         if ($this->wsdl) {
-            return file_get_contents($wsdl);
+            return file_get_contents($this->wsdl);
         }
     }
 }
