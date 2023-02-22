@@ -20,7 +20,6 @@
 
 // Require base script
 require_once('../core/laabs.php');
-set_include_path(__DIR__.'/../dependency/PEAR'.PATH_SEPARATOR.get_include_path());
 
 laabs::init();
 
@@ -28,11 +27,10 @@ $soapKernel = \core\Kernel\SoapKernel::start();
 
 if (isset($_GET['WSDL']) || isset($_GET['wsdl'])) {
     header("Content-type: text/xml");
-    echo $soapKernel->soapDisco->getWSDL();
-
+    echo $soapKernel->getWSDL();        
 } else {
-
     \core\Kernel\SoapKernel::run();
-
 }
+
+\core\Kernel\StaticKernel::end();
  

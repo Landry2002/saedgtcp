@@ -15,25 +15,13 @@ class SoapKernel
     /* Constants */
 
     /* Properties */
-    public $soapDisco;
-
-    public $soapServer;
-
-    public $__dispatch_map;
-
-    public $__typedef;
+    protected $soapServer;
 
     /**
-     * The service path definition
-     * @var \core\Reflection\Path
+     * The WSDL
+     * @var string
      */
-    public $servicePath;
-
-    /**
-     * The Action router
-     * @var \core\Route\ActionRouter
-     */
-    public $actionRouter;
+    public $wsdl;
 
     /* Methods */
     /**
@@ -56,22 +44,29 @@ class SoapKernel
 
         $this->getRequest();
 
-        foreach (glob('../dependency/PEAR'.DIRECTORY_SEPARATOR.'*.php') as $phpfile) {
-            require_once($phpfile);
+        $soapOptions = [
+            'encoding' => 'UTF-8',
+            'uri' => \laabs::getInstanceName(),
+            'trace' => 1,
+            'cache_wsdl' => WSDL_CACHE_NONE 
+        ];
+
+        use_soap_error_handler(false);
+
+        $wsdl = null;
+        if (isset($_SERVER['LAABS_SOAP_WSDL'])) {
+            $this->wsdl = $_SERVER['LAABS_SOAP_WSDL'];
         }
 
-        foreach (glob('../dependency/PEAR/SOAP'.DIRECTORY_SEPARATOR.'*.php') as $phpfile) {
-            require_once($phpfile);
+        $this->soapServer = new \SoapServer($this->wsdl, $soapOptions);
+
+        if (!isset($_SERVER['LAABS_SOAP_HANDLER'])) {
+            throw new \core\Exception("Invalid host configuration: no SOAP dispatch map file provided");
         }
 
-        //require_once 'SOAP/Disco.php';
-        //require_once 'SOAP/Server.php';
+        $handler = \laabs::newService($_SERVER['LAABS_SOAP_HANDLER']);
 
-        $this->soapServer = new \SOAP_Server();
-
-        $this->soapServer->addObjectMap($this, 'urn:'.\laabs::getInstanceName());
-
-        $this->soapDisco = new \SOAP_DISCO_Server($this->soapServer, \laabs::getInstanceName());
+        $this->soapServer->setObject($handler); 
     }
 
     /**
@@ -83,51 +78,19 @@ class SoapKernel
 
         $accountToken = \laabs::getToken('AUTH');
 
-        /* Initalize components app/dependecy/bundle */
         $data = file_get_contents("php://input");
 
-        static::$instance->soapServer->service($data);
+        static::$instance->soapServer->handle($data);
     }
 
-    public function __dispatch($name)
+    /**
+     * Return wsdl if any
+     * @return string
+     */
+    public function getWsdl()
     {
-        if (!isset($this->__dispatch_map[$name])) {
-            return false;
+        if ($this->wsdl) {
+            return file_get_contents($wsdl);
         }
-
-        if (!isset($this->__dispatch_map[$name]['controller'])) {
-            $this->__dispatch_map[$name]['namespace'] = 'urn:'.\laabs::getInstanceName();
-
-            $pathRouter = new \core\Route\PathRouter($this->__dispatch_map[$name]['method']);
-            
-            $this->servicePath = $pathRouter->path;
-
-            try {
-                \core\Observer\Dispatcher::notify(LAABS_SERVICE_PATH, $this->servicePath);
-            } catch (\bundle\auth\Exception\authenticationException $e) {
-                http_response_code(401);
-                header('WWW-Authenticate: Basic realm="'.\laabs::getInstanceName().'"');
-                exit;
-            } catch (\core\Exception\UnauthorizedException $e) {
-                http_response_code(401);
-                exit;
-            } catch (\Exception $e) {
-                http_response_code(500);
-                var_dump($e->getMessage());
-                exit;
-            }
-
-            $this->actionRouter = new \core\Route\ActionRouter($this->servicePath->action);
-
-            $action = $this->actionRouter->action;
-            $this->__dispatch_map[$name]['controller'] = $this->actionRouter->controller->newInstance();
-            $this->__dispatch_map[$name]['path'] = $this->__dispatch_map[$name]['method'];
-            $this->__dispatch_map[$name]['method'] = $action->name;
-            
-        }
-
-        return $this->__dispatch_map[$name];
     }
-
-
 }
