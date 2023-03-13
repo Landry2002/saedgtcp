@@ -1038,9 +1038,7 @@ class ArchiveTransfer extends abstractMessage
                     $this->archiveController->completeRetentionRule($archive);
                 }
 
-                if (!empty($archive->serviceLevelReference)) {
-                    $this->archiveController->completeServiceLevel($archive);
-                }
+                $this->archiveController->completeServiceLevel($archive);
 
                 $this->archiveController->manageFileplanPosition($archive);
 
