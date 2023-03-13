@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Version 2.9.5
+- `Fixed` Erreur de libellé dans le détail des événements medona, "sender" traduit en "Producteur" au lei de "émetteur"
+ 
 ## Version 2.9.4
  - `Added` Gestion des paramètres dans le connecteur de transformation PDF afin de générer d'autres versions que le PDF-A1
  - `Changed` Ajout de la version du format dans les sélecteurs de l'écran de création de règle de  conversion pour éviter les confusions si le nom du format est réutilisé (cas du PDF-A)
