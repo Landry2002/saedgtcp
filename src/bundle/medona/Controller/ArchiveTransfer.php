@@ -600,6 +600,7 @@ class ArchiveTransfer extends abstractMessage
     public function validate($messageId, $archivalAgreement = null)
     {
         $this->errors = array();
+        $this->infos = array();
         $this->replyCode = null;
 
         $message = $this->sdoFactory->read('medona/message', $messageId);
