@@ -20,11 +20,6 @@
                 <td><strong>Archive name</strong></td>
                 <td><?merge archive.archiveName ?></td>
             </tr>
-            <?merge archive.archiveName.bool() ?>
-            <tr>
-                <td><strong>Archive name</strong></td>
-                <td><?merge archive.archiveName ?></td>
-            </tr>
             <?merge archive.filePlanPosition.bool() ?>
             <tr>
                 <td><strong>Fileplan position</strong></td>
@@ -51,6 +46,7 @@
                 <td><strong>Archiver</strong></td>
                 <td><?merge archive.archiverOrg.displayName ?></td>
             </tr>
+            <?merge archive.depositorOrg.bool() ?>
             <tr>
                 <td><strong>Depositor</strong></td>
                 <td><?merge archive.depositorOrg.displayName ?></td>
