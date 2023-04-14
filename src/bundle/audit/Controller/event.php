@@ -190,7 +190,7 @@ class event
     {
         $args = array();
         if ($fromdate) {
-            $args[] = "eventDate>='$fromdate'";
+            $args[] = "eventDate>'$fromdate'";
         }
         if ($todate) {
             $args[] = "eventDate<='$todate'";
@@ -199,7 +199,7 @@ class event
             $args[] = "instanceName = '".\laabs::getInstanceName()."'";
         }
 
-        $events = $this->sdoFactory->find('audit/event', implode(' and ', $args));
+        $events = $this->sdoFactory->find('audit/event', implode(' and ', $args), [], "<eventDate");
 
         return $events;
     }
