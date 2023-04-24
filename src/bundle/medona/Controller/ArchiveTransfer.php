@@ -485,7 +485,7 @@ class ArchiveTransfer extends abstractMessage
             $xml->load($message->path);
             $messageNamespace = $xml->documentElement->namespaceURI;
             foreach ($this->packageSchemas as $name => $info) {
-                if (isset($info->xmlNamespace) && $info->xmlNamespace == $messageNamespace) {
+                if (isset($info['xmlNamespace']) && $info['xmlNamespace'] == $messageNamespace) {
                     $schema = $name;
                     break;
                 }

@@ -6,6 +6,7 @@
  - `Fixed` Message d'information de validation non remis à blanc entre deux validations de SIP, provoquant l'enregistrement de messages de cycle de vie superflus
  - `Fixed` Identifiant d'archive non affiché dans la liste de résultats du registre car remplacé par cote du SA
  - `Fixed` Glisser-déposer non fonctionnel dans l'import manuel de paquets de transfert d'archives
+ - `Fixed` Erreur de détection automatique du formalisme des SIP avec manifeste XML en entrée
  - `Changed` Détail des métadonnes d'archive : Suppression du nom d'archive non affiché deux fois, affichage de la ligne de détail "service versant" conditionné par l'existence d'une valeur, déplacement du dossier de classement vers lea description
 
 ## Version 2.9.4
