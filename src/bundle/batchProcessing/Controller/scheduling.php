@@ -198,7 +198,7 @@ class scheduling
 
         $this->removeServiceTokens();
 
-        $scheduling->lastExecution = \laabs::newDateTime(null, 'UTC');
+        $scheduling->lastExecution = \laabs::newDateTime();
         $scheduling->nextExecution = $this->nextExecution($scheduling->frequency, $scheduling->lastExecution);
         
         if ($success) {
@@ -230,7 +230,7 @@ class scheduling
     public function process()
     {
         $schedulings = $this->sdoFactory->find("batchProcessing/scheduling");
-        $currentDate = \laabs::newDateTime(null, 'UTC');
+        $currentDate = \laabs::newDateTime();
 
         $res = [];
 
@@ -243,8 +243,7 @@ class scheduling
 
             // Init next execution if never set
             if (empty($scheduling->nextExecution)) {
-                $prev = \laabs::newDateTime(null, 'UTC');
-                $scheduling->nextExecution = $this->nextExecution($scheduling->frequency, $prev);
+                $scheduling->nextExecution = $this->nextExecution($scheduling->frequency, $currentDate);
                 $this->sdoFactory->update($scheduling, "batchProcessing/scheduling");
             }
 
@@ -352,65 +351,35 @@ class scheduling
      */
     public function nextExecution($frequency, $prev = null)
     {    
-        $UTCOffset = date('Z');
-        $HOffset = $UTCOffset/3600;
-
         $scheduler = $this->parseScheduling($frequency);
         var_dump($scheduler);
 
-        // Apply time offset to start and end hours
-        if (!empty($scheduler->startHour)) {
-            $scheduler->startHour -= $HOffset;
-        }
-        if (intval($scheduler->startHour) < 0) {
-            $scheduler->startHour = 24 + intval($scheduler->startHour);
-        } elseif (intval($scheduler->startHour) >= 24) {
-            $scheduler->startHour = intval($scheduler->startHour) - 24;
-        }
-        
         // Repeat
         if ($scheduler->repeat) {
-            if (!empty($scheduler->repeatEndHour) && $scheduler->repeatEndHour != "00") {
-                $scheduler->repeatEndHour -= $HOffset;
-            }
-            if (intval($scheduler->repeatEndHour) < 0) {
-                $scheduler->repeatEndHour = 24 + intval($scheduler->repeatEndHour);
-            } elseif (intval($scheduler->repeatEndHour) >= 24) {
-                $scheduler->repeatEndHour = intval($scheduler->repeatEndHour) - 24;
-            }
             return $this->recurrence($scheduler, $prev);
         } else {
-            return $this->noRecurrence($scheduler, $prev);
+            return $this->noRecurrence($scheduler);
         }
     }
 
     protected function noRecurrence($scheduler)
     {
-        // Ref is now
-        $ref = \laabs::newDateTime(null, 'UTC');
-
         switch ($scheduler->type) {
             case 'daily':
-                $this->nextStartTime($scheduler, $ref);
-                break;
+                return $this->nextStartTime($scheduler);
 
             case 'weekly':
-                $this->nextDayOfWeek($scheduler, $ref);
-                break;
+                return $this->nextDayOfWeek($scheduler);
 
             case 'monthly':
-                $this->nextDayOfMonth($scheduler, $ref);
-                break;
+                return $this->nextDayOfMonth($scheduler);
 
             case 'yearly':
-                $this->nextMonth($scheduler, $ref);
-                break;
+                return $this->nextMonth($scheduler);
         }
-
-        return $ref;
     }
 
-    protected function recurrence($scheduler, $prev )
+    protected function recurrence($scheduler, $prev)
     {
         switch ($scheduler->type) {
             case 'daily':
@@ -429,65 +398,27 @@ class scheduling
 
     protected function dailyRecurrence($scheduler, $prev)
     {
-        $ref = \laabs::newDateTime(null, 'UTC');
+        $now = \laabs::newDateTime();
         
-        // If before start time go to start today
+        // Before start time : go to start today
         if ($scheduler->startHour.$scheduler->startMin != '0000'
-            && $ref->format('Hi') < $scheduler->startHour.$scheduler->startMin) {
-            $ref->setTime($scheduler->startHour, $scheduler->startMin);
+            && $now->format('Hi') < $scheduler->startHour.$scheduler->startMin) {
+            $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
 
-            return $ref;
+            return $next;
         }
-        // If after end go to start tomorrow
+
+        // After end time : go to start tomorrow
         if ($scheduler->repeatEndHour.$scheduler->repeatEndMin != "0000"
-            && $ref->format('Hi') > $scheduler->repeatEndHour.$scheduler->repeatEndMin) {
+            && $now->format('Hi') > $scheduler->repeatEndHour.$scheduler->repeatEndMin) {
 
-            $ref->add(new \DateInterval("P1D"));
-            $ref->setTime($scheduler->startHour, $scheduler->startMin);
+            $next = $now->add(new \DateInterval("P1D"));
+            $next->setTime($scheduler->startHour, $scheduler->startMin);
 
-            return $ref;
+            return $next;
         }
 
         // Withing the repeat time range
-        // Next execution set using previous
-        if (!$prev) {
-            $prev = $ref;
-        }
-        $interval = \laabs::newDuration($scheduler->repeatInterval);
-        $prev->add($interval);
-        
-        // Check if theorical next execution is in the past, if so use current date
-        $diff = $ref->diff($next);
-        if ($diff->invert) {
-            $next = clone($ref);
-        }
-
-        return $next;
-    }
-
-    protected function weeklyRecurrence($scheduler, $prev)
-    {
-        $ref = \laabs::newDateTime(null, 'UTC');
-
-        // If not on one days of week, seek next day
-        if (!in_array(strtoupper($now->format('D')), $scheduler->weekDays)) {
-            return $this->nextDayOfWeek($scheduler, $ref);
-        }
-
-        // If before start go to start today
-        if ($scheduler->startHour.$scheduler->startMin != '0000'
-            && $ref->format('Hi') < $scheduler->startHour.$scheduler->startMin) {
-            $ref->setTime($scheduler->startHour, $scheduler->startMin);
-
-            return $ref;
-        }
-        // If after end go to start tomorrow
-        if ($scheduler->repeatEndHour.$scheduler->repeatEndMin != "0000"
-            && $now->format('Hi') > $scheduler->repeatEndHour.$scheduler->repeatEndMin) {
-            
-            return $this->nextDayOfWeek($scheduler, $now);
-        }
-
         // Next execution set using previous
         $interval = \laabs::newDuration($scheduler->repeatInterval);
         $next = $prev->add($interval);
@@ -495,7 +426,44 @@ class scheduling
         // Check if theorical next execution is in the past, if so use current date
         $diff = $now->diff($next);
         if ($diff->invert) {
-            $next = clone($ref);
+            $next = clone($now);
+        }
+
+        return $next;
+    }
+
+    protected function weeklyRecurrence($scheduler, $prev)
+    {
+        $now = \laabs::newDateTime();
+
+        // If not on one days of week, seek next day
+        if (!in_array(strtoupper($now->format('D')), $scheduler->weekDays)) {
+            return $this->nextDayOfWeek($scheduler);
+        }
+
+        // If before start go to start today
+        if ($scheduler->startHour.$scheduler->startMin != '0000'
+            && $now->format('Hi') < $scheduler->startHour.$scheduler->startMin) {
+            $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+
+            return $next;
+        }
+
+        // If after end go to start tomorrow
+        if ($scheduler->repeatEndHour.$scheduler->repeatEndMin != "0000"
+            && $now->format('Hi') > $scheduler->repeatEndHour.$scheduler->repeatEndMin) {
+            
+            return $this->nextDayOfWeek($scheduler);
+        }
+
+        // Withing the repeat time range in one of the week days
+        $interval = \laabs::newDuration($scheduler->repeatInterval);
+        $next = $prev->add($interval);
+        
+        // Check if theorical next execution is in the past, if so use current date
+        $diff = $now->diff($next);
+        if ($diff->invert) {
+            $next = clone($now);
         }
 
         return $next;
@@ -503,14 +471,14 @@ class scheduling
 
     protected function monthlyRecurrence($scheduler, $prev)
     {
-        $now = \laabs::newDateTime(null, 'UTC');
+        $now = \laabs::newDateTime();
 
         // If not on one of the monthes, seek next month
         if ($scheduler->months && !in_array(strtoupper($now->format('M')), $scheduler->months)) {
             return $this->nextMonth($scheduler, $now);
         }
 
-        // If in the monthes, seek next dayx
+        // If in the monthes, seek next day
         if ($scheduler->monthDays && !in_array($now->format('d'), $scheduler->monthDays)) {
             return $this->nextDayOfMonth($scheduler, $now);
         }
@@ -548,35 +516,42 @@ class scheduling
         }
     }
 
-    private function nextStartTime($scheduler, $ref)
+    private function nextStartTime($scheduler)
     {    
+        $now = \laabs::newDateTime();
+
         // Ref is today at start time
-        $ref->setTime($scheduler->startHour, $scheduler->startMin);
+        $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
 
         // Is ref start time is is the past, add one day
-        $now = \laabs::newDateTime(null, 'UTC');
-        if ($now->diff($ref)->invert) {
-            $ref->add(new \DateInterval("P1D"));
-        }     
+        $now = \laabs::newDateTime();
+        if ($now->diff($next)->invert) {
+            $next->add(new \DateInterval("P1D"));
+        }
+
+        return $next;  
     }
 
-    private function nextDayOfWeek($scheduler, $ref)
+    private function nextDayOfWeek($scheduler)
     {
         $interval = new \DateInterval("P1D");
+        $now = \laabs::newDateTime();
 
         // Ref is the last of the days of week at start time
-        $ref->setTime($scheduler->startHour, $scheduler->startMin);
-        while (!in_array(strtoupper($ref->format('D')), $scheduler->weekDays)) {
-            $ref->add($interval);
+        $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+        while (!in_array(strtoupper($next->format('D')), $scheduler->weekDays)) {
+            $next->add($interval);
         }
 
         // Is ref start time is is the past, go to next day of week
-        $now = \laabs::newDateTime(null, 'UTC');
-        if ($now->diff($ref)->invert) {
+        $now = \laabs::newDateTime();
+        if ($now->diff($next)->invert) {
             do { 
-                $ref->add($interval); 
-            } while (!in_array(strtoupper($ref->format('D')), $scheduler->weekDays));
+                $next->add($interval); 
+            } while (!in_array(strtoupper($next->format('D')), $scheduler->weekDays));
         }
+
+        return $next;
     }
 
     /**
@@ -585,43 +560,47 @@ class scheduling
      * @param array $dayMonths
      * @return DateTime
      */
-    private function nextDayOfMonth($scheduler, $ref)
+    private function nextDayOfMonth($scheduler)
     {
         $interval = new \DateInterval("P1D");
+        $now = \laabs::newDateTime();
 
         // Ref is the last of the days of month at start time
-        $ref->setTime($scheduler->startHour, $scheduler->startMin);
-        while (!in_array(strtoupper($ref->format('d')), $scheduler->monthDays)) {
-            $ref->add($interval);
+        $next = $ref->setTime($scheduler->startHour, $scheduler->startMin);
+        while (!in_array(strtoupper($next->format('d')), $scheduler->monthDays)) {
+            $next->add($interval);
         }
 
         // Is ref start time is is the past, go to next day of month
-        $now = \laabs::newDateTime(null, 'UTC');
-        if ($now->diff($ref)->invert) {
+        $now = \laabs::newDateTime();
+        if ($now->diff($next)->invert) {
             do { 
-                $ref->add($interval); 
-            } while (!in_array(strtoupper($ref->format('d')), $scheduler->monthDays));
+                $next->add($interval); 
+            } while (!in_array(strtoupper($next->format('d')), $scheduler->monthDays));
         }
+
+        return $next;
     }
 
-    private function nextMonth($scheduler, $ref)
+    private function nextMonth($scheduler)
     {
         $interval = new \DateInterval("P1M");
+        $now = \laabs::newDateTime();
 
         // Ref is the last of the months at ffirst day, start time
-        $ref->setTime($scheduler->startHour, $scheduler->startMin);
-        while (!in_array(strtoupper($ref->format('M')), $scheduler->months)) {
-            $ref->add($interval);
-            $ref->setDate($ref->format('Y'), $ref->format('m'), $scheduler->monthDays[0]);
+        $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+        while (!in_array(strtoupper($next->format('M')), $scheduler->months)) {
+            $next->add($interval);
+            $next->setDate($next->format('Y'), $next->format('m'), $scheduler->monthDays[0]);
         }
 
         // Is ref start time is is the past, go to next month at first day
-        $now = \laabs::newDateTime(null, 'UTC');
-        if ($now->diff($ref)->invert) {
+        $now = \laabs::newDateTime();
+        if ($now->diff($next)->invert) {
             do { 
-                $ref->add($interval);
-                $ref->setDate($ref->format('Y'), $ref->format('m'), $scheduler->monthDays[0]);
-            } while (!in_array(strtoupper($ref->format('M')), $scheduler->months));
+                $next->add($interval);
+                $next->setDate($next->format('Y'), $next->format('m'), $scheduler->monthDays[0]);
+            } while (!in_array(strtoupper($next->format('M')), $scheduler->months));
         }
     }
 
