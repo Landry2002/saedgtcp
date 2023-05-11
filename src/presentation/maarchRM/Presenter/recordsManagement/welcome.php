@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2017 Maarch
  *
@@ -73,7 +74,11 @@ class welcome
 
         $isArchiver = false;
         $currentOrganization = \laabs::getToken("ORGANIZATION");
-        if (!is_null($currentOrganization) && $currentOrganization->orgRoleCodes && in_array('archiver',$currentOrganization->orgRoleCodes)) {
+        if (
+            !is_null($currentOrganization)
+            && $currentOrganization->orgRoleCodes
+            && in_array('archiver', $currentOrganization->orgRoleCodes)
+        ) {
             $isArchiver = true;
         }
         $this->view->setSource("isArchiver", $isArchiver);
@@ -127,13 +132,14 @@ class welcome
             $archivalProfiles[$key]->searchFields = [];
             foreach ($archivalProfile->archiveDescription as $k => $archiveDescription) {
                 $archivalProfiles[$key]->archiveDescription[$k]->readonly = $archiveDescription->isImmutable;
-                switch ($archiveDescription->descriptionField->type) {
+                switch ($archiveDescription->descriptionField?->type) {
                     case 'text':
                     case 'name':
                     case 'date':
                     case 'number':
                     case 'boolean':
                         $archivalProfiles[$key]->searchFields[] = $archiveDescription->descriptionField;
+                        break;
                 }
             }
         }
@@ -268,7 +274,6 @@ class welcome
         if ($result == 1) {
             $this->json->message = "The archive was moved.";
             $this->json->message = $this->view->translator->getText($this->json->message);
-
         } else {
             $this->json->message = '%1$s archives were moved.';
             $this->json->message = $this->view->translator->getText($this->json->message);
@@ -306,7 +311,7 @@ class welcome
     protected function updateFolderPath($tree, $ownerName)
     {
         foreach ($tree as $node) {
-            $node->path = $ownerName.'/'.$node->path;
+            $node->path = $ownerName . '/' . $node->path;
             if ($node->subFolders) {
                 $this->updateFolderPath($node->subFolders, $ownerName);
             }

@@ -34,6 +34,7 @@ class authentication
     protected $accountId;
     protected $account;
     protected $accountAuth;
+    protected $requestToken;
 
     /**
      * Construct the observer

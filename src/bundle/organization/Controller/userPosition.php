@@ -38,7 +38,7 @@ class userPosition extends abstractPosition
     {
         if (!$accountUserId) {
             $accountToken = \laabs::getToken('AUTH');
-            $accountUserId= $accountToken->accountId;
+            $accountUserId = $accountToken->accountId;
         }
 
         if (!$accountUserId) {

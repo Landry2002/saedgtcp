@@ -32,7 +32,7 @@ class authorization
      * Constructor
      * @param \dependency\sdo\Factory $sdoFactory
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory)
+    public function __construct(private \dependency\sdo\Factory $sdoFactory)
     {
         $this->sdoFactory = $sdoFactory;
     }

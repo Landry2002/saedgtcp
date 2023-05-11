@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -28,8 +29,8 @@ namespace dependency\html;
  */
 class Document extends \dependency\xml\Document
 {
-    use IncludeTrait,
-        LocalisationTrait;
+    use IncludeTrait;
+    use LocalisationTrait;
 
     /* Constants */
     /* -------------------------------------------------------------------------
@@ -72,8 +73,15 @@ class Document extends \dependency\xml\Document
      *
      * @return void
      **/
-    public function __construct($layout, $layoutData = null, $extensions = null, $plugins = null, $headers = null, \dependency\localisation\TranslatorInterface $translator = null, \dependency\localisation\DateTimeFormatter $dateTimeFormatter = null)
-    {
+    public function __construct(
+        $layout,
+        $layoutData = null,
+        $extensions = null,
+        $plugins = null,
+        $headers = null,
+        \dependency\localisation\TranslatorInterface $translator = null,
+        \dependency\localisation\DateTimeFormatter $dateTimeFormatter = null
+    ) {
         parent::__construct(null, null, $extensions);
         $this->formatOutput = true;
 
@@ -187,7 +195,7 @@ class Document extends \dependency\xml\Document
         if (!$node) {
             // If html document, save and add HTML 5 declaration
             if ($this->documentElement->tagName == 'html') {
-                $html = '<!DOCTYPE html>'.parent::saveHtml();
+                $html = '<!DOCTYPE html>' . parent::saveHtml();
             } else {
                 $html = parent::saveHtml($this->documentElement);
             }
@@ -299,7 +307,7 @@ class Document extends \dependency\xml\Document
      * @param string $layout     The uri of a resource for the layout html content or null to use the default layout declared at construction
      * @param string $layoutData Some data to merge with layout
      */
-    public function useLayout($layout=false, $layoutData = null)
+    public function useLayout($layout = false, $layoutData = null)
     {
         $this->addHeaders();
 
@@ -498,7 +506,10 @@ class Document extends \dependency\xml\Document
      */
     public function getElementsByClass($class, $node = null)
     {
-        return $this->XPath->query("descendant-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' $class ')]", $node);
+        return $this->XPath->query(
+            "descendant-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' $class ')]",
+            $node
+        );
     }
 
     /**
@@ -580,10 +591,10 @@ class Document extends \dependency\xml\Document
     {
         $elements = array();
 
-        $webdir = "..".DIRECTORY_SEPARATOR.LAABS_WEB.DIRECTORY_SEPARATOR;
-        $srcdir = $webdir.str_replace(LAABS_URI_SEPARATOR, DIRECTORY_SEPARATOR, $package);
+        $webdir = ".." . DIRECTORY_SEPARATOR . LAABS_WEB . DIRECTORY_SEPARATOR;
+        $srcdir = $webdir . str_replace(LAABS_URI_SEPARATOR, DIRECTORY_SEPARATOR, $package);
         if (is_dir($srcdir)) {
-            foreach (glob($srcdir.DIRECTORY_SEPARATOR."*.js") as $srcfile) {
+            foreach (glob($srcdir . DIRECTORY_SEPARATOR . "*.js") as $srcfile) {
                 $src = str_replace(DIRECTORY_SEPARATOR, LAABS_URI_SEPARATOR, substr($srcfile, strlen($webdir)));
                 $elements[] = $this->addScript($src);
             }
@@ -601,7 +612,6 @@ class Document extends \dependency\xml\Document
     public function addScript($src)
     {
         if (!($script = $this->getScript($src))) {
-
             $script = $this->createElement('script');
             $script->setAttribute('src', $src);
             $script->setAttribute('type', 'text/javascript');
@@ -621,10 +631,10 @@ class Document extends \dependency\xml\Document
             $autos = $head->getElementsByTagName('script');
             $metas = $head->getElementsByTagName('meta');
             if ($autos->length) {
-                $lastAuto = $autos->item($autos->length-1);
+                $lastAuto = $autos->item($autos->length - 1);
                 $head->insertBefore($script, $lastAuto->nextSibling);
             } elseif ($metas->length) {
-                $lastMeta = $metas->item($metas->length-1);
+                $lastMeta = $metas->item($metas->length - 1);
                 if ($lastMeta->nextSibling) {
                     $head->insertBefore($script, $lastMeta->nextSibling);
                 } else {
@@ -679,10 +689,10 @@ class Document extends \dependency\xml\Document
     {
         $elements = array();
 
-        $webdir = "..".DIRECTORY_SEPARATOR.LAABS_WEB.DIRECTORY_SEPARATOR;
-        $srcdir = $webdir.str_replace(LAABS_URI_SEPARATOR, DIRECTORY_SEPARATOR, $package);
+        $webdir = ".." . DIRECTORY_SEPARATOR . LAABS_WEB . DIRECTORY_SEPARATOR;
+        $srcdir = $webdir . str_replace(LAABS_URI_SEPARATOR, DIRECTORY_SEPARATOR, $package);
         if (is_dir($srcdir)) {
-            foreach (glob($srcdir.DIRECTORY_SEPARATOR."*.css") as $srcfile) {
+            foreach (glob($srcdir . DIRECTORY_SEPARATOR . "*.css") as $srcfile) {
                 $src = str_replace(DIRECTORY_SEPARATOR, LAABS_URI_SEPARATOR, substr($srcfile, strlen($webdir)));
                 $elements[] = $this->addStyle($src);
             }
@@ -700,7 +710,6 @@ class Document extends \dependency\xml\Document
     public function addStyle($href)
     {
         if (!($style = $this->getStyle($href))) {
-
             $style = $this->createElement('link');
             $style->setAttribute('href', $href);
             $style->setAttribute('rel', 'stylesheet');
@@ -714,7 +723,7 @@ class Document extends \dependency\xml\Document
 
             $autos = $this->XPath->query('./link[@data-auto]', $parent);
             if ($autos->length) {
-                $lastAuto = $autos->item($autos->length-1);
+                $lastAuto = $autos->item($autos->length - 1);
                 $parent->insertBefore($style, $lastAuto->nextSibling);
 
                 return $style;
@@ -722,7 +731,7 @@ class Document extends \dependency\xml\Document
 
             $metas = $this->XPath->query('./meta', $parent);
             if ($metas->length) {
-                $lastMeta = $metas->item($metas->length-1);
+                $lastMeta = $metas->item($metas->length - 1);
                 if ($lastMeta->nextSibling) {
                     $parent->insertBefore($style, $lastMeta->nextSibling);
                 } else {

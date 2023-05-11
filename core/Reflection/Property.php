@@ -428,7 +428,7 @@ class Property
      * Get the numeric max value
      *
      * @return float
-     */     
+     */
     public function getMaxValue()
     {
         if ($this->maxValue) {

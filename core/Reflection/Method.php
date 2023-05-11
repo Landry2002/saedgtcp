@@ -1,16 +1,18 @@
 <?php
+
 /**
  * Class file for Reflection Service Method
  * @package core
  */
+
 namespace core\Reflection;
+
 /**
  * Class that defines a service method
- * 
+ *
  * @uses \core\ReadonlyTrait
  */
-class Method
-    extends abstractMethod
+class Method extends abstractMethod
 {
     /* Constants*/
 
@@ -41,10 +43,10 @@ class Method
      * Send a LAABS_METHOD_CALL event to observers before call and a LAABS_METHOD_RETURN event to observers after call
      * @param object $serviceObject The service object to call the method from
      * @param array  $args          An indexed or associative array of arguments to be passed to the method call
-     * 
+     *
      * @return mixed The return of method call
      */
-    public function callArgs($serviceObject=null, array $args=null)
+    public function callArgs($serviceObject = null, array $args = null)
     {
         \core\Observer\Dispatcher::notify(LAABS_METHOD_CALL, $this, $args);
 
@@ -59,10 +61,10 @@ class Method
      * Call the method for a given Service object with optional parameters
      * Send a LAABS_METHOD_CALL event to observers before call and a LAABS_METHOD_RETURN event to observers after call
      * @param object $serviceObject The service object to call the method from
-     * 
+     *
      * @return mixed The return of method call
      */
-    public function call($serviceObject=null)
+    public function call($serviceObject = null)
     {
         $args = func_get_args();
         array_shift($args);
@@ -159,5 +161,4 @@ class Method
 
         return $callArgs;
     }
-
 }
