@@ -31,9 +31,9 @@ use bundle\digitalSafe\Exception\Exception;
  */
 class role
 {
-
     public $sdoFactory;
     protected $csv;
+    protected $hasSecurityLevel;
 
     /**
      * Constructor of adminRole class

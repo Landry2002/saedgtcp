@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -18,18 +19,21 @@
  * along with dependency xml.  If not, see <http://www.gnu.org/licenses/>.
  */
 namespace dependency\xml;
-class DocumentFragment
-    extends \DOMDocumentFragment
+
+class DocumentFragment extends \DOMDocumentFragment
 {
     public function __call($method, $args)
     {
         // If method exists magic method is not called by DOM
-        if (($extension = $this->ownerDocument->getNodeExtension($this)) && is_callable("$extension::$method"))
+        if (
+            ($extension = $this->ownerDocument->getNodeExtension($this))
+            && is_callable("$extension::$method")
+        )
             return call_user_func_array("$extension::$method", array_merge(array($this), $args));
 
         return parent::$method();
     }
-    
+
     /**
      * Append an XML string
      * @param string $source
@@ -59,7 +63,7 @@ class DocumentFragment
         $router = new \core\Route\ResourceRouter($resource);
         $path = $router->getResource()->getRealPath();
 
-        $source = file_get_contents($path); 
+        $source = file_get_contents($path);
 
         return $this->appendXml($source);
     }

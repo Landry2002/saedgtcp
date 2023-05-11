@@ -7,6 +7,8 @@ namespace core\Type;
  */
 class Duration extends \DateInterval implements \JsonSerializable
 {
+    public $days;
+
     /**
      * Construct a new duration object
      * @param string $duration

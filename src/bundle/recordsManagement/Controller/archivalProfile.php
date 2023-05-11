@@ -37,6 +37,7 @@ class archivalProfile
 
     protected $profilesDirectory;
     protected $descriptionSchemeController;
+    protected $notifyModification;
 
     /**
      * Constructor
@@ -177,22 +178,22 @@ class archivalProfile
         usort($archivalProfile->archiveDescription, function ($a, $b) {
             return $a->position > $b->position ? 1 : -1;
         });
-        
+
         $descriptionFields = $this->descriptionSchemeController->getDescriptionFields($archivalProfile->descriptionClass);
         foreach ($archivalProfile->archiveDescription as $archiveDescription) {
             if (isset($descriptionFields[$archiveDescription->fieldName])) {
                 $archiveDescription->descriptionField = $descriptionFields[$archiveDescription->fieldName];
             }
         }
-        
-        $profileFile = $this->profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference;
-        if (file_exists($profileFile.'.rng')) {
-            $archivalProfile->profileFile = $profileFile.'.rng';
-        } elseif (file_exists($profileFile.'.xsd')) {
-            $archivalProfile->profileFile = $profileFile.'.xsd';
+
+        $profileFile = $this->profilesDirectory . DIRECTORY_SEPARATOR . $archivalProfile->reference;
+        if (file_exists($profileFile . '.rng')) {
+            $archivalProfile->profileFile = $profileFile . '.rng';
+        } elseif (file_exists($profileFile . '.xsd')) {
+            $archivalProfile->profileFile = $profileFile . '.xsd';
         }
-        if (file_exists($profileFile.'.json')) {
-            $archivalProfile->transformationFile = $profileFile.'.json';
+        if (file_exists($profileFile . '.json')) {
+            $archivalProfile->transformationFile = $profileFile . '.json';
         }
     }
 

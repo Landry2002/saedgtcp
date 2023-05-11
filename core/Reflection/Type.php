@@ -282,7 +282,7 @@ class Type
     /**
      * Get a property definition
      * @param string $name The name of the property to get
-     * 
+     *
      * @return \core\Reflection\Property The property definition object
      */
     #[\ReturnTypeWillChange]
@@ -290,7 +290,7 @@ class Type
     {
         if (empty($this->properties)) {
             $rProperty = parent::getProperty($name);
-        
+
             $property = new Property($rProperty->name, $this->name, $this);
         } else {
             $property = $this->properties[$name];

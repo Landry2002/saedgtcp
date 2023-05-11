@@ -36,6 +36,7 @@ class logger
     public $output;
     public $ignoreMethods = [];
     public $ignorePaths = [];
+    public $userCommand;
 
     /**
      * Constructor

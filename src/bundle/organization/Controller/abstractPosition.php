@@ -61,26 +61,32 @@ abstract class abstractPosition
 
         $organizations = [];
         $setToken = false;
+        $myPositions = [];
 
         foreach ($positions as $position) {
             $organization = $this->sdoFactory->read('organization/organization', $position->orgId);
+            $myPosytion = new \StdClass();
+            $myPosytion->serviceAccountId = $position->serviceAccountId ?? null;
+            $myPosytion->userAccountId = $position->userAccountId ?? null;
+            $myPosytion->orgId = $position->orgId;
+            $myPosytion->organization = $organization;
+            $myPosytion->organization->orgName = $organization->displayName;
+            $myPosytion->default = $position->default;
 
-            $position->organization = $organization;
-            $position->organization->orgName = $organization->displayName;
-
-            if ($position->default && !$currentOrg) {
+            if ($myPosytion->default && !$currentOrg) {
                 \laabs::setToken("ORGANIZATION", $organization, \laabs::configuration("auth")['securityPolicy']['sessionTimeout']);
                 $setToken = true;
             }
 
             $organizations[] = $organization;
+            $myPositions[] = $myPosytion;
         }
 
         if (!$setToken && !$currentOrg && $organizations) {
             \laabs::setToken("ORGANIZATION", $organizations[0], \laabs::configuration("auth")['securityPolicy']['sessionTimeout']);
         }
 
-        usort($positions, function ($pos1, $pos2) {
+        usort($myPositions, function ($pos1, $pos2) {
             if ($pos1->organization->orgName == $pos2->organization->orgName) {
                 return 0;
             }
@@ -88,7 +94,7 @@ abstract class abstractPosition
             return ($pos1->organization->orgName > $pos2->organization->orgName) ? +1 : -1;
         });
 
-        return $positions;
+        return $myPositions;
     }
 
 

@@ -83,6 +83,11 @@ class UserCommand extends Method
      */
     public $view;
 
+    /**
+     * The name of the view <domain>/<presenter>/<view>
+     * @var array
+     */
+    public $variables;
 
     /* Methods */
     /**
@@ -100,6 +105,7 @@ class UserCommand extends Method
         $this->services = null;
         $this->pattern = null;
         $this->view = null;
+        $this->variables = [];
 
         parent::__construct($name, $class, $domain);
 
@@ -141,12 +147,16 @@ class UserCommand extends Method
                 } else {
                     $this->services[] = trim($service['path']);
                 }
-
             }
         }
 
         // Compose path pattern
-        $this->steps = preg_split('#([a-z]+|[A-Z][a-z0-9]+|_[A-Za-z][A-Za-z0-9]*_)#', $this->name, -1, PREG_SPLIT_DELIM_CAPTURE + PREG_SPLIT_NO_EMPTY);
+        $this->steps = preg_split(
+            '#([a-z]+|[A-Z][a-z0-9]+|_[A-Za-z][A-Za-z0-9]*_)#',
+            $this->name,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE + PREG_SPLIT_NO_EMPTY
+        );
         $this->method = array_shift($this->steps);
 
         if (count($this->steps)) {
@@ -167,7 +177,6 @@ class UserCommand extends Method
 
             $this->pattern = "#^" . str_replace("/", "\\/", implode('/', $parts)) . "$#i";
         }
-
     }
 
     /**
@@ -177,7 +186,7 @@ class UserCommand extends Method
      *
      * @return object The command with variables
      */
-    public function match($method='read', $uri='')
+    public function match($method = 'read', $uri = '')
     {
         $this->args = null;
         // Check method
@@ -271,7 +280,7 @@ class UserCommand extends Method
         foreach ($parameters as $parameter) {
             switch (true) {
                 // Value available from request arguments or body: cast into message part type
-                case isset($requestArgs[$parameter->name]) :
+                case isset($requestArgs[$parameter->name]):
                     $value = $requestArgs[$parameter->name];
                     break;
 
@@ -305,5 +314,4 @@ class UserCommand extends Method
 
         return $messageParts;
     }
-
 }

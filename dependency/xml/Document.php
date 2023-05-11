@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -34,6 +35,7 @@ class Document extends \DOMDocument
     - Properties
     ------------------------------------------------------------------------- */
     protected $extensions;
+    protected $nodeExtensions;
     public $XPath;
     /* -------------------------------------------------------------------------
     - Methods
@@ -73,21 +75,20 @@ class Document extends \DOMDocument
         $this->formatOutput = true;
 
         $this->templateTrait();
-        
     }
-    
+
     /* -------------------------------------------------------------------------
     - Xml\Document methods
     ------------------------------------------------------------------------- */
     /**
      * Get the node extensions
      * @param DOMNode $node
-     * 
+     *
      * @return array
      */
     public function getNodeExtension($node)
     {
-        switch($node->nodeType) {
+        switch ($node->nodeType) {
             case \XML_ELEMENT_NODE:
                 $type = 'ELEMENT';
                 $name = $node->nodeName;
@@ -128,7 +129,7 @@ class Document extends \DOMDocument
     /**
      * Transform DOMDocument into PHP object
      * @param string $classname
-     * 
+     *
      * @return object
      */
     public function export($classname)
