@@ -352,7 +352,6 @@ class scheduling
     public function nextExecution($frequency, $prev = null)
     {    
         $scheduler = $this->parseScheduling($frequency);
-        var_dump($scheduler);
 
         // Repeat
         if ($scheduler->repeat) {
