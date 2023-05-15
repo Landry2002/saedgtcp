@@ -649,7 +649,15 @@
             scheduling.taskId = this.form.find('[name="taskId"]').val();
             scheduling.taskName = this.form.find('[name="taskId"] option:selected').text();
             scheduling.startMinutes = this.form.find('[name="startMinutes"]').val();
-            scheduling.startHours = this.form.find('[name="startHours"]').val();
+            // convert time passed from browser to time UTC
+            var startHours = this.form.find('[name="startHours"]').val();
+            var today = new Date();
+            var today = today.setHours(this.form.find('[name="startHours"]').val());
+            var dateTimeFromClient = new Date(today);
+            var dateTimeFromClientToUTC = dateTimeFromClient.toISOString();
+            var tempUTC = new Date(dateTimeFromClientToUTC);
+            var startHoursUTC = tempUTC.getUTCHours();
+            scheduling.startHours = startHoursUTC;
 
             if (this.form.find('.parametersList').find('li').length != 0) {
                 scheduling.parameters = [];
