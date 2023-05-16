@@ -492,7 +492,7 @@
                 TaskSchedulingForm.form.find("#calendar [data-value='"+value+"']").parent().click();
             });
 
-            this.form.find('[name="startHours"]').val(scheduling.startHours);
+            this.form.find('[name="startHours"]').val(this.convertHourToLocal(scheduling.startHours));
             this.form.find('[name="startMinutes"]').val(scheduling.startMinutes);
 
             // Repetition
@@ -503,7 +503,7 @@
 
                 if(scheduling.endMinutes) {
                     this.form.find("[name='endMinutes']").val(scheduling.endMinutes);
-                    this.form.find("[name='endHours']").val(scheduling.endHours);
+                    this.form.find("[name='endHours']").val(this.convertHourToLocal(scheduling.endHours));
                 }
             }
 
@@ -650,15 +650,7 @@
             scheduling.taskName = this.form.find('[name="taskId"] option:selected').text();
             scheduling.startMinutes = this.form.find('[name="startMinutes"]').val();
             // convert time passed from browser to time UTC
-            var startHours = this.form.find('[name="startHours"]').val();
-            var today = new Date();
-            var today = today.setHours(this.form.find('[name="startHours"]').val());
-            var dateTimeFromClient = new Date(today);
-            var dateTimeFromClientToUTC = dateTimeFromClient.toISOString();
-            var tempUTC = new Date(dateTimeFromClientToUTC);
-            var startHoursUTC = tempUTC.getUTCHours();
-            scheduling.startHours = startHoursUTC;
-
+            scheduling.startHours = this.convertHourToUTC(this.form.find('[name="startHours"]').val());
             if (this.form.find('.parametersList').find('li').length != 0) {
                 scheduling.parameters = [];
 
@@ -693,7 +685,7 @@
                 scheduling.frequencyNumber = this.form.find('[name="frequencyNumber"]').val();
                 scheduling.frequencyUnit = $('#frequencyUnit').data('value');
                 scheduling.endMinutes = this.form.find('[name="endMinutes"]').val();
-                scheduling.endHours = this.form.find('[name="endHours"]').val();
+                scheduling.endHours = this.convertHourToUTC(this.form.find('[name="endHours"]').val());
 
             } else {
                 scheduling.frequencyNumber = "";
@@ -801,6 +793,27 @@
                     gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
                 }
             });
+        },
+
+        convertHourToUTC: function(browserHour) {
+            var today = new Date();
+            var today = today.setHours(browserHour);
+            var dateTimeFromClient = new Date(today);
+            var dateTimeFromClientToUTC = dateTimeFromClient.toISOString();
+            var tempUTC = new Date(dateTimeFromClientToUTC);
+            var UTCHour = tempUTC.getUTCHours();
+
+            return UTCHour;
+        },
+
+        convertHourToLocal: function(utcHour) {
+            var today = new Date();
+            var today = today.setHours(utcHour);
+            var dateTimeFromClient = new Date(today);
+            var dateTimeFromClientToLocale = new Date(dateTimeFromClient.getTime() - (dateTimeFromClient.getTimezoneOffset()*60*1000));
+            var localHour = dateTimeFromClientToLocale.getHours();
+
+            return localHour.toLocaleString('fr-FR', {minimumIntegerDigits : 2});
         }
     }
 </script>
