@@ -270,7 +270,7 @@ msgstr "Identifiant du Service Producteur"
 msgctxt "eventInfo"
 
 msgid "senderOrgName"
-msgstr "Nom du Service Producteur"
+msgstr "Nom du Service émetteur"
 msgctxt "eventInfo"
 
 msgid "recipientOrgName"
@@ -346,7 +346,7 @@ msgstr "Identifiant du Service destinataire"
 msgctxt "eventInfo"
 
 msgid "reference"
-msgstr "Identifiant du bordereau fourni par l'émetteur"
+msgstr "Identifiant du bordereau"
 msgctxt "eventInfo"
 
 msgid "convertedResId"

@@ -10,26 +10,6 @@
                 <td><strong>Archiver archive identifier</strong></td>
                 <td><?merge archive.archiverArchiveId ?></strong></td>
             </tr>
-            <?merge archive.originatorArchiveId.bool() ?>
-            <tr>
-                <td><strong>Originator archive identifier</strong></td>
-                <td><?merge archive.originatorArchiveId ?></td>
-            </tr>
-            <?merge archive.archiveName.bool() ?>
-            <tr>
-                <td><strong>Archive name</strong></td>
-                <td><?merge archive.archiveName ?></td>
-            </tr>
-            <?merge archive.archiveName.bool() ?>
-            <tr>
-                <td><strong>Archive name</strong></td>
-                <td><?merge archive.archiveName ?></td>
-            </tr>
-            <?merge archive.filePlanPosition.bool() ?>
-            <tr>
-                <td><strong>Fileplan position</strong></td>
-                <td><?merge archive.filePlanPosition ?></td>
-            </tr>
             <?merge archive.archivalAgreementReference.bool() ?>
             <tr>
                 <td><strong>Archival agreement</strong></td>
@@ -51,6 +31,7 @@
                 <td><strong>Archiver</strong></td>
                 <td><?merge archive.archiverOrg.displayName ?></td>
             </tr>
+            <?merge archive.depositorOrg.bool() ?>
             <tr>
                 <td><strong>Depositor</strong></td>
                 <td><?merge archive.depositorOrg.displayName ?></td>

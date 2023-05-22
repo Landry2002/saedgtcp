@@ -159,6 +159,7 @@ class archiveDescription
     {
         $th = $this->view->createElement('th', $descriptionField->label);
         $th->setAttribute('name', $descriptionField->name);
+        $th->setAttribute('class', 'col-sm-4');
         if (is_string($descriptionField->type)) {
             $th->setAttribute('data-type', $descriptionField->type);
         }

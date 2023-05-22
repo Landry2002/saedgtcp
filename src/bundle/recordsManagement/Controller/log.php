@@ -218,13 +218,31 @@ class log implements archiveDescriptionInterface
                     $queryLogs[] = "(fromDate <= $date T00:00:00 AND toDate >= $date T23:59:59)";
                 }
 
-                $queryString = \laabs\implode(' OR ', $queryTerm);
+                $queryParts[] = \laabs\implode(' OR ', $queryTerm);
             }
         }
 
         if (!is_null($description)) {
-            $queryString .= $description;
+            $queryParts[] = $description;
         }
+
+        if (isset($args['originatingDate'])) {
+            if (isset($args['originatingDate'][0]) && !isset($args['originatingDate'][1])) {
+                $queryParts[] = 'fromDate >= :originatingDateFrom';
+                $queryParams['originatingDateFrom'] = $args['originatingDate'][0];
+            }
+            if (isset($args['originatingDate'][1]) && !isset($args['originatingDate'][0])) {
+                $queryParts[] = 'toDate <= :originatingDateTo';
+                $queryParams['originatingDateTo'] = $args['originatingDate'][1];
+            }
+            if (isset($args['originatingDate'][0]) && isset($args['originatingDate'][1])) {
+                $queryParts[] = 'fromDate <= :originatingDateTo AND toDate >= :originatingDateFrom';
+                $queryParams['originatingDateTo'] = $args['originatingDate'][1];
+                $queryParams['originatingDateFrom'] = $args['originatingDate'][0];
+            }
+        }
+
+        $queryString = \laabs\implode(' AND ', $queryParts);
 
         $archiveController = \laabs::newController('recordsManagement/archive');
         $archives = [];
@@ -232,11 +250,10 @@ class log implements archiveDescriptionInterface
         $sortBy = ">fromDate";
 
         try {
-            $logs = $this->sdoFactory->find("recordsManagement/log", $queryString, [], $sortBy, 0, $maxResults);
+            $logs = $this->sdoFactory->find("recordsManagement/log", $queryString, $queryParams, $sortBy, 0, $maxResults);
         } catch (\Exception $e) {
             return [];
         }
-
 
         foreach ($logs as $log) {
             try {

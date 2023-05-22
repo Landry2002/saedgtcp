@@ -183,6 +183,8 @@ var zipContent = "";
     {
         if (!source) {
             source = $('#packagefileBrowser').get(0);
+        } else {
+            $('#packagefileBrowser').get(0).files = source.files;
         }
         let file = source.files[0];
 

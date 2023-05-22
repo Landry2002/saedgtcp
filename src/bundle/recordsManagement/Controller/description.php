@@ -251,11 +251,16 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
         // Fuzzy date search
         if (!empty($this->fuzzyDateSearchFields)) {
-            if (isset($queryParts['originatingDateFrom'])) {
+            if (isset($queryParts['originatingDateFrom']) && !isset($queryParts['originatingDateTo'])) {
                 $queryParts['originatingDateFrom'] = $this->getLazyDateQueryParts('>=', 'originatingDateFrom');
             }
-            if (isset($queryParts['originatingDateTo'])) {
+            if (isset($queryParts['originatingDateTo']) && !isset($queryParts['originatingDateFrom'])) {
                 $queryParts['originatingDateTo'] = $this->getLazyDateQueryParts('<=', 'originatingDateTo');
+            }
+            if (isset($queryParts['originatingDateTo']) && isset($queryParts['originatingDateFrom'])) {
+                $queryParts['originatingDateBetween'] = $this->getLazyDateQueryParts('BETWEEN', ['originatingDateFrom', 'originatingDateTo']);
+                unset($queryParts['originatingDateTo']);
+                unset($queryParts['originatingDateFrom']);
             }
         }
 
@@ -264,21 +269,32 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         return [$queryString, $queryParams];
     }
 
-    protected function getLazyDateQueryParts($op, $name)
+    protected function getLazyDateQueryParts($op, $param)
     {
-        $queryParts = [
-            '"originatingDate"'.$op.':'.$name
+        // Get column and data names
+        $cols = [
+            '"originatingDate"'
         ];
 
         foreach ($this->fuzzyDateSearchFields as $fuzzyDateName) {
             if (substr($fuzzyDateName, 0, 12) == 'description.') {
-                $queryParts[] = "description->>'".substr($fuzzyDateName, 12)."' ".$op.' TO_CHAR(:'.$name.",'YYYY-MM-DD')";
+                $cols[] = "TO_DATE(description->>'".substr($fuzzyDateName, 12)."', 'YYYY-MM-DD')";
             } else {
-                $queryParts[] =  '"'.$fuzzyDateName.'"'.$op.':'.$name;
+                $cols[] =  '"'.$fuzzyDateName.'"';
             }
         }
 
-        return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
+        if (is_string($param)) {
+            $comp = ':'.$param;
+        } else {
+            $comp = ':'.$param[0].' and :'.$param[1];
+        }
+
+        foreach ($cols as $col) {
+            $queryParts[] = '('.$col.' IS NOT NULL AND '.$col.' '.$op.' '.$comp.')';
+        }
+
+        return '<?SQL ('.\laabs\implode(' OR ', $queryParts).') ?>';
     }
 
     protected function getLazyIdQueryParts($name)
