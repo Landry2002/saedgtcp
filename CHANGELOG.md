@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## Version 2.9.5
+ - `Fixed` Erreur de libellé dans le détail des événements medona, "sender" traduit en "Producteur" au lieu de "émetteur"
+ - `Fixed` Niveau de service non renseigné lors des versements par SIP sans précision de niveau de service, d'accord de versement (dans le SIP) ou de lien profil-producteur (dans le plan de classement)
+ - `Fixed` Message d'information de validation non remis à blanc entre deux validations de SIP, provoquant l'enregistrement de messages de cycle de vie superflus
+ - `Fixed` Identifiant d'archive non affiché dans la liste de résultats du registre car remplacé par cote du SA
+ - `Fixed` Glisser-déposer non fonctionnel dans l'import manuel de paquets de transfert d'archives
+ - `Fixed` Erreur de détection automatique du formalisme des SIP avec manifeste XML en entrée
+ - `Changed` Détail des métadonnes d'archive : Suppression du nom d'archive non affiché deux fois, affichage de la ligne de détail "service versant" conditionné par l'existence d'une valeur, déplacement du dossier de classement vers lea description
+
 ## Version 2.9.4
  - `Added` Gestion des paramètres dans le connecteur de transformation PDF afin de générer d'autres versions que le PDF-A1
  - `Changed` Ajout de la version du format dans les sélecteurs de l'écran de création de règle de  conversion pour éviter les confusions si le nom du format est réutilisé (cas du PDF-A)

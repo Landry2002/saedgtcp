@@ -4,18 +4,23 @@
         <table id="archiveDescriptionTable" class="table table-condensed">
             <?merge archive.archiveName.bool() ?>
             <tr class="archiveName">
-                <td><strong>Name</strong></td>
+                <td class="col-sm-4"><strong>Name</strong></td>
                 <td><?merge archive.archiveName ?></strong></td>
             </tr>
             <?merge archive.originatorArchiveId.bool() ?>
             <tr class="originatorArchiveId">
-                <td><strong>Originator archive identifier</strong></td>
+                <td class="col-sm-4"><strong>Originator archive identifier</strong></td>
                 <td><?merge archive.originatorArchiveId ?></td>
             </tr>
             <?merge archive.originatingDate.bool() ?>
             <tr class="originatingDate">
-                <td><strong>Originating date</strong></td>
+                <td class="col-sm-4"><strong>Originating date</strong></td>
                 <td><?merge archive.originatingDate ?></td>
+            </tr>
+            <?merge archive.filePlanPosition.bool() ?>
+            <tr> 
+                <td class="col-sm-4"><strong>Fileplan position</strong></td>
+                <td><?merge archive.filePlanPosition ?></td>
             </tr>
         </table>
     </div>
