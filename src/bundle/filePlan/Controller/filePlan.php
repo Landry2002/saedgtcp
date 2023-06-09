@@ -87,7 +87,7 @@ class filePlan
     public function create($folder)
     {
         if ($this->exists($folder)) {
-            throw new \core\Exception\ConflictException("The folder already exists");
+            return $folder->folderId;
         }
 
         $folder->folderId = \laabs::newId();
