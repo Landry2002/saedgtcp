@@ -59,7 +59,8 @@ class journal
             $fromDate = $previousJournal->toDate;
         } else {
             $previousJournalId = null;
-            $firstEvent = $this->sdoFactory->find('audit/event', null, null, "<eventDate", 0, 1);
+            $firstEvents = $this->sdoFactory->find('audit/event', null, null, "<eventDate", 0, 1);
+            $firstEvent = $firstEvents[0];
             $fromDate = $firstEvent->eventDate;
         }
 
