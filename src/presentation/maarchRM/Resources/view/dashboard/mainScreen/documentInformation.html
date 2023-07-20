@@ -1,4 +1,7 @@
 <div id="resourceInformation" class="row">
+    <input  type="hidden" name="certificateId" id="certificateId" value="[?merge messages[0].certificateArchiveIdentifier ?]">
+    <input  type="hidden" name="certificateResourceId" id="certificateResourceId" value="[?merge messages[0].certificateArchive.digitalResources[0].resId ?]">
+    <input  type="hidden" name="certificateResource" id="certificateResource" value="[?merge messages[0].certificateArchive.digitalResources[0].json() ?]">
     <div class="col-xs-12 text-center">
         <div id="preview" class="hide" data-format="[?merge displayableFormat ?]" />
         <i class="infoIcon fa fa-file-o" />
