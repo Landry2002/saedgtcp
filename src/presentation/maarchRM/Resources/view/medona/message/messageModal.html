@@ -21,6 +21,10 @@
                     <li>
                         <a href="#messageLifeCycleTab" data-toggle="tab">Historique</a>
                     </li>
+                    <?merge messages[0].certificateArchiveIdentifier.isnotnull() ?>
+                        <li>
+                            <a href="#messageCertificateTab" data-toggle="tab" id="messageCertificateTabHandler">Certificate</a>
+                        </li>
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane active" id="messageInformationsTab">
@@ -38,6 +42,10 @@
                         <?merge messages[0].lifeCycleEvent $lifeCycleEvent ?>
                         <?hinclude lifeCycle/objectLifeCycle.html ?>
                     </div>
+                    <?merge messages[0].certificateArchiveIdentifier.isnotnull() ?>
+                        <div class="tab-pane" id="messageCertificateTab" style="padding:14px;">
+                            <?hinclude dashboard/mainScreen/documentInformation.html ?>
+                        </div>
                 </div>
             </div>
         </div>
@@ -157,7 +165,7 @@
 
 
     });
-    
+
     $('#messageModal').on('click', ".messageAction", function() {
         var parameters = {
             messageAction: $(this).data('action')
@@ -216,5 +224,13 @@
             }
         });
     });
+
+    $("#messageModal").on('click', '#messageCertificateTabHandler', function () {
+        var archiveId = $('#certificateId').val();
+        var resId = $('#certificateResourceId').val();
+        var certificateResource = JSON.parse($('#certificateResource').val());
+        DocumentInformation.load(certificateResource);
+
+    })
     
 </script>

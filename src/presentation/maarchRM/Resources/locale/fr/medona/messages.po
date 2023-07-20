@@ -845,3 +845,6 @@ msgstr "Bordereau mades avec pièces jointes"
 
 msgid "Message name"
 msgstr "Nom du bordereau"
+
+msgid "Certificate"
+msgstr "Attestation"

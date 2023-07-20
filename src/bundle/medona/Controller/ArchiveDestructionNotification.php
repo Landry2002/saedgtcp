@@ -99,6 +99,9 @@ class ArchiveDestructionNotification extends ArchiveNotification
             $operationResult
         );
 
+        $certificateController = \laabs::newController("lifeCycle/Certificate");
+        $message->certificateArchiveIdentifier = $certificateController->createCertificate($message);
+
         $this->create($message);
 
         return $message;
