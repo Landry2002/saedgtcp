@@ -486,6 +486,11 @@ trait archiveModificationTrait
                 $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
             }
 
+            $diff = \laabs::newService('dependency/diff/Diff');
+            $diff->compare($archive->descriptionObject, $descriptionObject);
+
+            var_dump($diff);exit;
+
             $archive->descriptionObject = $descriptionObject;
 
             if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
