@@ -1,8 +1,19 @@
-# Migration 2.9.7
-### Ajout
-Dans le vhost, ajout du paramètre
-```LimitRequestBody 0```
-afin de pouvoir verser des fichiers de plus d'1 Go (pour les versions d'Apache supérieur ou égale à 2.4.54)
+# Migration 3.0
+
+## Schéma SQL
+
+Voir le fichier spécifique
+
+    laabs/data/maarchRM/sql/pgsql/migrationV2.9_V3.0.sql
+
+## Nouvelle dépendance
+
+Les fichiers de configuration de l'hôte virtuel et des scripts en ligne d ecommande doivent être modifiés afin d'ajouter
+la dépendance de comparaison de données `diff`: 
+
+```
+SetEnv LAABS_DEPENDENCIES repository;xml;html;localisation;datasource;sdo;json;fileSystem;notification;PDF;csrf;timestamp;csv;diff
+```
 
 # Migration 2.9
 
