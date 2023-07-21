@@ -192,7 +192,6 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
         // Index 0 is the change type
         $type = $line[0];
         $line = substr($line, 1);
-
         // Token 1 is the index type
         $it = $line[0];
         $line = substr($line, 1);
