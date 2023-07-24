@@ -335,7 +335,10 @@ class message
             // Append description specific form
             $descriptionMetadataDiv = $this->view->getElementById('descriptiveMetadata');
             if (isset($messages[0]->dataObjectPackage)) {
-                $this->view->addContentFile($messages[0]->dataObjectPackage->descriptiveMetadataClass.'.html', $descriptionMetadataDiv);
+                $this->view->addContentFile(
+                    $messages[0]->dataObjectPackage->descriptiveMetadataClass.'.html',
+                    $descriptionMetadataDiv
+                );
                 if ($messages[0]->dataObjectPackage->descriptiveMetadataClass == 'medona/archivePackage') {
                     foreach ($messages[0]->dataObjectPackage->descriptiveMetadata->archive as $archive) {
                         if (isset($archive->descriptionObject)) {
@@ -347,7 +350,10 @@ class message
         }*/
 
         if (isset(\laabs::configuration('presentation.maarchRM')['displayableFormat'])) {
-            $this->view->setSource("displayableFormat", json_encode(\laabs::configuration('presentation.maarchRM')['displayableFormat']));
+            $this->view->setSource(
+                "displayableFormat",
+                json_encode(\laabs::configuration('presentation.maarchRM')['displayableFormat'])
+            );
         } else {
             $this->view->setSource("displayableFormat", json_encode(array()));
         }
