@@ -35,13 +35,14 @@ interface digitalResourceInterface {
 
     /**
      * Check if resources are complete
-     * @param integer $samplingFrequency check frequency in days
-     * @param integer $timeout time limit for completeness in seconds
+     *
+     * @param integer $samplingFrequency Check frequency in days
+     * @param integer $timeout           Time limit for completeness in seconds
      *
      * @action digitalResource/digitalResource/completenessSampling
      */
     public function readCompleteness($samplingFrequency, $timeout);
-   
+
     /**
      * Search digital resource
      * @param string    $archiveId
@@ -70,4 +71,23 @@ interface digitalResourceInterface {
         $endDate = null
     );
 
+    /**
+     * Update Hash on a binary by a new one
+     *
+     * @param  string $resId         Resource identifier
+     * @param  string $hashAlgorithm Hash algorithm
+     *
+     * @action digitalResource/digitalResource/updateHash
+     */
+    public function updateHash($resId, $hashAlgorithm = null);
+
+    /**
+     * Update hash on binaries by batch. New hashalgorithm is based on configuration
+     *
+     * @param integer $resourcesNumber Number of resources to update
+     * @param integer $duration        Maximum operation duration in seconds
+     *
+     * @action digitalResource/digitalResource/updateHashBash
+     */
+    public function updateHashBatch($resourcesNumber, $duration);
 }
