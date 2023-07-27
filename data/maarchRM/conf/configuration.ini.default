@@ -756,6 +756,11 @@ tasks = "[
        'taskId': '14',
        'route' : 'digitalResource/digitalResource/readCompleteness',
        'description' : 'Contrôle d\'exhaustivité de ressources'
+    },
+    {
+       'taskId': '15',
+       'route' : 'digitalResource/digitalResource/updateHashBatch',
+       'description' : 'Migration de hash'
     }
 ]"
 
