@@ -776,6 +776,9 @@ msgstr "Niveau de service"
 msgid "Repository"
 msgstr "Support de stockage"
 
+msgid "recordsManagement/hashMigration"
+msgstr "Migration de hash"
+
 # ---------------------------------------------------------
 # deposit certificate
 # ---------------------------------------------------------
