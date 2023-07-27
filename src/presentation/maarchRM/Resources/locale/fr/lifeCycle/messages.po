@@ -806,6 +806,9 @@ msgstr "Suppresion d'un rôle utilisateur"
 msgid "auth/userUnlock"
 msgstr "Déverrouillage d'un utilisateur"
 
+msgid "recordsManagement/hashMigration"
+msgstr "Migration de hash"
+
 # ---------------------------------------------------------
 # deposit certificate
 # ---------------------------------------------------------

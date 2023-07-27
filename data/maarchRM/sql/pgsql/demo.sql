@@ -160,7 +160,8 @@ INSERT INTO "batchProcessing"."scheduling" ("schedulingId","name","taskId","freq
 ('processdestruction', 'Traiter les destructions', '04', '00;04;;;;;;;', NULL, 'System', NULL, NULL, 'paused'),
 ('purge', 'Purge', '05', '00;08;;;;;;;', NULL, 'System', NULL, NULL, 'paused'),
 ('extractionAndIndexation', 'Extraction et Indexation plein texte', '13', '30;01;;;;;;;', NULL, 'System', NULL, '2021-06-02 10:12:42', 'paused'),
-('completeness', 'Exhaustivité', '14', '00;08;;;;;;;', '30 3600', 'System', NULL, NULL, 'paused')
+('completeness', 'Exhaustivité', '14', '00;08;;;;;;;', '30 3600', 'System', NULL, NULL, 'paused'),
+('hashMigration', 'Migration de Hash', '15', '00;08;;;;;;;', '50 3600', 'System', NULL, NULL, 'paused')
 ;
 
 INSERT INTO "contact"."communicationMean" ("code","name","enabled") VALUES

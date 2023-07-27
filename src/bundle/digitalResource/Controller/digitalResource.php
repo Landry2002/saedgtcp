@@ -60,9 +60,12 @@ class digitalResource
      * @param \dependency\sdo\Factory $sdoFactory    The dependency sdo factory
      * @param string                  $hashAlgorithm The hash algorithm as in php::hash_algos()
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, $hashAlgorithm = "sha256")
+    public function __construct(\dependency\sdo\Factory $sdoFactory, $hashAlgorithm = null)
     {
         $this->hashAlgorithm = $hashAlgorithm;
+        if (is_null($this->hashAlgorithm)) {
+            $this->hashAlgorithm = \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256';
+        }
 
         $this->finfo = new \finfo(FILEINFO_MIME_TYPE);
 
@@ -778,43 +781,17 @@ class digitalResource
      */
     public function completenessSampling($samplingFrequency, $timeout)
     {
-        $lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
-    
-        $sortBy = "<created,<resId";
         $resCount = $this->sdoFactory->count("digitalResource/digitalResource");
-        $resourcesToCheck = (int) ceil($resCount/$samplingFrequency);
-        $checkedResources = 0;
-
-        $lastCheckedResId = null;
-        $lastCheckedResCreated = null;
-
-        // last checked resource
-        $lastEvent = $lifeCycleJournalController->searchEvent("recordsManagement/completenessCheck");
-        if (!empty($lastEvent)) {
-            $lastEventInfo = json_decode($lastEvent[0]->eventInfo);
-            $lastCheckedResId = $lastEventInfo[0];
-            $lastCheckedResCreated = $lastEventInfo[1];
-        }
-
-        // check resources
-        $queryParts = array();
-        $queryParams = array();
-
-        if ($lastCheckedResId) {
-            $queryParams['lastCheckedResId'] = $lastCheckedResId;
-            $queryParts['resId'] = "resId > :lastCheckedResId";
-        }
-
-        $queryString = implode(' AND ', $queryParts);
-
-        $resources = $this->sdoFactory->find("digitalResource/digitalResource", $queryString, $queryParams, $sortBy, 0, $resourcesToCheck);
-        if (count($resources) < $resourcesToCheck) {
-            $oldResources = $this->sdoFactory->find('digitalResource/digitalResource', null, null, $sortBy, 0, $resourcesToCheck - count($resources));
-            $resources = array_merge($resources,$oldResources);
-        }
+        $resourcesToCheck = (int) ceil($resCount / $samplingFrequency);
+        $resources = $this->getResourcesToUpdateForBatchByEvent(
+            "recordsManagement/completenessCheck",
+            $resourcesToCheck
+        );
 
         $success = true;
         $nbFailed = 0;
+        $checkedResources = 0;
+
         $eventInfo = [];
         $eventInfo['lastCheckedResId'] = $lastCheckedResId;
         $eventInfo['lastCheckedResCreated'] = $lastCheckedResCreated;
@@ -842,27 +819,38 @@ class digitalResource
                 $nbFailed++;
                 $success = false;
             }
-
         }
         $eventInfo['resourcesToCheck'] = $resourcesToCheck;
         $eventInfo['checkedResources'] = $checkedResources;
         $eventInfo['failed'] = $nbFailed;
 
-        $event = $lifeCycleJournalController->logEvent('recordsManagement/completenessCheck', 'recordsManagement/archive', 'system', $eventInfo, $success);
+        $lifeCycleJournalController->logEvent(
+            'recordsManagement/completenessCheck',
+            'recordsManagement/archive',
+            'system',
+            $eventInfo,
+            $success
+        );
 
-        $logMessage = ["message" => "%s resource(s) to check", "variables"=> $resourcesToCheck];
+        $logMessage = ["message" => "%s resource(s) to check", "variables" => $resourcesToCheck];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s checked resource(s)", "variables"=> $checkedResources];
+        $logMessage = ["message" => "%s checked resource(s)", "variables" => $checkedResources];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s failed resource(s)", "variables"=> $nbFailed];
+        $logMessage = ["message" => "%s failed resource(s)", "variables" => $nbFailed];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "Last checked resource identifier : %s", "variables"=> $eventInfo['lastCheckedResId']];
+        $logMessage = [
+            "message" => "Last checked resource identifier : %s",
+            "variables" => $eventInfo['lastCheckedResId']
+        ];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "Creation date of the last checked resource : %s", "variables"=> $eventInfo['lastCheckedResCreated']];
+        $logMessage = [
+            "message" => "Creation date of the last checked resource : %s",
+            "variables" => $eventInfo['lastCheckedResCreated']
+        ];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
     }
 
@@ -881,7 +869,7 @@ class digitalResource
         }
 
         $configuration =  \laabs::configuration('dependency.fileSystem');
-        $conversionRule = $this->sdoFactory->read("digitalResource/conversionRule", array('puid' => $digitalResource->puid));
+        $conversionRule = $this->sdoFactory->read("digitalResource/conversionRule", ['puid' => $digitalResource->puid]);
         $conversionServices = $configuration['conversionServices'];
 
         $outputFormats = null;
@@ -898,9 +886,9 @@ class digitalResource
         $tempdir = str_replace("/", DIRECTORY_SEPARATOR, \laabs\tempdir());
 
         if (isset($digitalResource->fileName)) {
-            $srcfile = $tempdir.DIRECTORY_SEPARATOR.$digitalResource->fileName;
+            $srcfile = $tempdir . DIRECTORY_SEPARATOR . $digitalResource->fileName;
         } else {
-            $srcfile = $tempdir.DIRECTORY_SEPARATOR.$digitalResource->resId;
+            $srcfile = $tempdir . DIRECTORY_SEPARATOR . $digitalResource->resId;
         }
 
         $tgtfp = fopen($srcfile, 'w');
@@ -908,7 +896,7 @@ class digitalResource
         rewind($handler);
         fclose($tgtfp);
 
-        $conversionRule = $this->sdoFactory->read("digitalResource/conversionRule", array('puid' => $digitalResource->puid));
+        $conversionRule = $this->sdoFactory->read("digitalResource/conversionRule", ['puid' => $digitalResource->puid]);
 
         $converter = \laabs::newService($conversionRule->conversionService);
 
@@ -931,7 +919,10 @@ class digitalResource
 
         // Get previous
         while ($digitalResource->relatedResId != "" && $digitalResource->relationshipType == "isConversionOf") {
-            $digitalResource = $this->sdoFactory->read("digitalResource/digitalResource", $digitalResource->relatedResId);
+            $digitalResource = $this->sdoFactory->read(
+                "digitalResource/digitalResource",
+                $digitalResource->relatedResId
+            );
         }
         $convertedResource->relatedResId = $digitalResource->resId;
 
@@ -981,7 +972,7 @@ class digitalResource
             return false;
         }
 
-        $conversionRule = $this->sdoFactory->read("digitalResource/conversionRule", array('puid' => $digitalResource->puid));
+        $conversionRule = $this->sdoFactory->read("digitalResource/conversionRule", ['puid' => $digitalResource->puid]);
 
         $converter = \laabs::newService($conversionRule->conversionService);
 
@@ -1001,7 +992,10 @@ class digitalResource
     public function getFullTextByArchiveId($archiveId)
     {
         $fullText = "";
-        $digitalResources = $this->sdoFactory->find("digitalResource/digitalResource", "archiveId='$archiveId' AND relatedResId=null");
+        $digitalResources = $this->sdoFactory->find(
+            "digitalResource/digitalResource",
+            "archiveId='$archiveId' AND relatedResId=null"
+        );
 
         if (count($digitalResources)) {
             $fullTextService = \laabs::newService('dependency/fileSystem/plugins/Tika');
@@ -1010,13 +1004,14 @@ class digitalResource
                 $contents = $this->contents($digitalResource->resId);
                 $tempdir = str_replace("/", DIRECTORY_SEPARATOR, \laabs\tempdir());
 
-                $srcfile = $tempdir.DIRECTORY_SEPARATOR.$digitalResource->resId;
+                $srcfile = $tempdir . DIRECTORY_SEPARATOR . $digitalResource->resId;
 
                 file_put_contents($srcfile, $contents);
 
                 try {
                     $fullText .= $fullTextService->getText($srcfile);
-                } catch (\Exception $exception) {}
+                } catch (\Exception $exception) {
+                }
             }
         }
 
@@ -1025,11 +1020,25 @@ class digitalResource
 
     /**
      * Migrate hash
-     * @param string $resId The resource identifier
+     * @param string $resId         The resource identifier
+     * @param string $hashAlgorithm HashAlgorithm to update. If null HashAlgorithm in conf.ini is used
      */
-    public function migrateHash($resId)
+    public function updateHash($resId, $hashAlgorithm = null)
     {
         $resource = $this->retrieve($resId);
+
+        if (!is_null($hashAlgorithm)) {
+            if (!in_array($hashAlgorithm, hash_algos())) {
+                throw \laabs::newException(
+                    "digitalResource/digitalResource",
+                    "Hash Algorithm not supported: %s",
+                    500,
+                    null,
+                    [$hashAlgorithm]
+                );
+            }
+            $this->hashAlgorithm = $hashAlgorithm;
+        }
 
         if ($resource->hashAlgorithm == $this->hashAlgorithm) {
             return;
@@ -1048,7 +1057,103 @@ class digitalResource
         $archiveController = \laabs::newController('recordsManagement/archive');
         $archive = $archiveController->read($resource->archiveId);
         $archiveController->logHashMigration($resource, $prevHash, $archive, true);
+    }
 
-        return true;
+    /**
+     * Update hash on binaries by batch. New hashalgorithm is based on configuration
+     *
+     * @param integer $resourcesNumber Number of resources to update
+     * @param integer $duration        Maximum operation duration in seconds
+     *
+     */
+    public function updateHashBash(int $resourcesNumber, int $duration)
+    {
+        $resources = $this->getResourcesToUpdateForBatchByEvent('recordsManagement/hashMigration', $resourcesNumber);
+        $endTime = time() + $duration;
+        $nbFailed = 0;
+        $updatedResourceNumber = 0;
+        $lastHashUpdatedResourceId = null;
+
+        foreach ($resources as $resource) {
+            if (time() >= $endTime) {
+                $this->notifyUpdateBash("Time given of %s s to realize batch to update hash has ended", $duration);
+                break;
+            }
+
+            try {
+                $this->updateHash((string) $resource->resId);
+                $lastHashUpdatedResourceId = (string) $resource->resId;
+            } catch (Exception $e) {
+                $nbFailed++;
+            }
+            $updatedResourceNumber++;
+        }
+
+        $this->notifyUpdateBash("%s resource(s) to update hash\n", count($resources));
+        $this->notifyUpdateBash("%s resource(s) checked for update hash\n", $updatedResourceNumber);
+        $this->notifyUpdateBash("%s failed resource(s) to update hash\n", $nbFailed);
+        $this->notifyUpdateBash("Last resource with hash updated identifier : %s\n", $lastHashUpdatedResourceId);
+    }
+
+    private function notifyUpdateBash(string $message, int | string $value)
+    {
+        $logMessage = ["message" => $message, "variables" => $value];
+        \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
+        $out = fopen('php://output', 'w');
+        fputs(
+            $out,
+            sprintf($message, $value)
+        );
+        fclose($out);
+    }
+
+    private function getResourcesToUpdateForBatchByEvent(string $eventName, int|null $resourcesNumber): array
+    {
+        $nbResourcesUpdated = 0;
+        $lastUpdatedResId = null;
+        $lastUpdatedResourceCreated = null;
+
+        // last checked resource
+        $lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
+        $hashUpatedEvents = $lifeCycleJournalController->searchEvent($eventName);
+        if (!empty($hashUpatedEvents)) {
+            $lastHashUpdatedEvent = json_decode($hashUpatedEvents[0]->eventInfo);
+            $lastUpdatedResId = $lastHashUpdatedEvent[0];
+            $lastUpdatedResourceCreated = $lastHashUpdatedEvent[1];
+        }
+
+        // check resources
+        $queryParts = [];
+        $queryParams = [];
+
+        if ($lastUpdatedResId) {
+            $queryParts['resId'] = "resId > :lastUpdatedResId";
+            $queryParams['lastUpdatedResId'] = $lastUpdatedResId;
+        }
+
+        $queryString = implode(' AND ', $queryParts);
+
+        $sortBy = "<created, <resId";
+        $resources = $this->sdoFactory->find(
+            "digitalResource/digitalResource",
+            $queryString,
+            $queryParams,
+            $sortBy,
+            0,
+            $resourcesNumber
+        );
+        if (count($resources) < $resourcesNumber) {
+            $alreadyUpdatedResources = $this->sdoFactory->find(
+                'digitalResource/digitalResource',
+                null,
+                null,
+                $sortBy,
+                0,
+                $resourcesNumber - count($resources)
+            );
+            $resources = array_merge($resources, $alreadyUpdatedResources);
+        }
+
+        return $resources;
     }
 }
