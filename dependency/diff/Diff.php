@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright (C) 2017 Maarch
+ * Copyright (C) 2023 Maarch
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,6 +16,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+
 namespace dependency\diff;
 
 /**
@@ -28,12 +30,12 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     /**
      * @var array
      */
-    protected $value = [];
+    public $values = [];
 
     /**
      * Compares a new Diff with arbitrary changes
      */
-    public function compare($a, $b)
+    public function compare($a, $b): array
     {
         switch (gettype($a)) {
             case 'string':
@@ -45,20 +47,21 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
                 break;
 
             case 'array':
-                $this->diffArray($a, $b);
+                $this->diffAssoc($a, $b);
                 break;
 
             case 'object':
                 $this->diffAssoc(get_object_vars($a), get_object_vars($b));
                 break;
         }
+        return $this->values;
     }
 
     protected function diffScalar($a, $b)
     {
         if ($a != $b) {
-            $this->value[] = ['-', null, $a];
-            $this->value[] = ['+', null, $b];
+            $this->values[] = ['remove', null, $a];
+            $this->values[] = ['add', null, $b];
         }
     }
 
@@ -71,21 +74,20 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     {
         foreach ($a as $key => $aItem) {
             if (!array_key_exists($key, $b)) {
-                $this->value[] = ['-', $key, $a[$key]];
+                $this->values[] = ['remove', $key, $a[$key]];
 
                 continue;
             }
 
             $itemDiff = new Diff();
             $itemDiff->compare($a[$key], $b[$key]);
-            if (count($itemDiff)) {
-                $this->value[] = ['!', $key, $itemDiff];
+            if (!empty($itemDiff)) {
+                $this->values[] = ['modification', $key, $itemDiff];
             }
         }
-
         foreach ($b as $key => $bItem) {
             if (!array_key_exists($key, $a)) {
-                $this->value[] = ['+', $key, $bItem];
+                $this->values[] = ['add', $key, $bItem];
             }
         }
     }
@@ -95,7 +97,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     **************************************************************************/
     public function getIterator()
     {
-        return new \ArrayIterator($this->value);
+        return new \ArrayIterator($this->values);
     }
 
     /**************************************************************************
@@ -103,26 +105,26 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     **************************************************************************/
     public function offsetExists($offset)
     {
-        return isset($this->value[$offset]);
+        return isset($this->values[$offset]);
     }
 
     public function offsetGet($offset)
     {
-        return $this->value[$offset];
+        return $this->values[$offset];
     }
 
     public function offsetSet($offset, $value)
     {
         if (!empty($offset)) {
-            $this->value[$offset] = $value;
+            $this->values[$offset] = $value;
         } else {
-            $this->value[] = $value;
+            $this->values[] = $value;
         }
     }
 
     public function offsetUnset($offset)
     {
-        unset($this->value[$offset]);
+        unset($this->values[$offset]);
     }
 
     /**************************************************************************
@@ -130,7 +132,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     **************************************************************************/
     public function count()
     {
-        return count($this->value);
+        return count($this->values);
     }
 
     /**************************************************************************
@@ -138,7 +140,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     **************************************************************************/
     public function __toString()
     {
-        return implode(PHP_EOL, $this->value);
+        return implode(PHP_EOL, $this->values);
     }
 
     /**
@@ -153,9 +155,9 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
 
         while (($line = current($lines)) !== false) {
             list($type, $index, $value) = $this->parseLine($line);
-            
+
             switch ($type) {
-                case '!':
+                case 'modification':
                     $difflines = [];
                     next($lines);
                     while (($line = current($lines)) && $line[0] == ' ') {
@@ -165,13 +167,13 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
                     $value->load($difflines);
                     break;
 
-                case '+':
-                case '-':
+                case 'add':
+                case 'remove':
                 case ' ':
                     next($lines);
             }
-            
-            $this->value[] = new Change($type, $index, $value);
+
+            $this->values[] = new Change($type, $index, $value);
         }
     }
 
@@ -181,7 +183,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
         // Index 0 is the change type
         $type = $line[0];
         $line = substr($line, 1);
-        
+
         // Token 1 is the index type
         $it = $line[0];
         $line = substr($line, 1);
@@ -189,23 +191,23 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
             case 's':
                 // Get the length of the index string value
                 $il = strtok($line, ':');
-                $line = substr($line, strlen($il)+1);    
+                $line = substr($line, strlen($il) + 1);
 
                 // Get the index
                 $index = substr(strtok(''), 1, $il);
-                $line = substr($line, strlen($index)+3);  
+                $line = substr($line, strlen($index) + 3);
                 break;
 
             case '[':
                 $index = strtok(']');
                 $from = strtok($index, ' ');
                 $to = strtok('');
-                $line = substr($line, strlen($index)+1);
+                $line = substr($line, strlen($index) + 1);
                 break;
 
             case 'i':
                 $index = (int) strtok(';');
-                $line = substr($line, strlen($index)+1);
+                $line = substr($line, strlen($index) + 1);
                 break;
         }
 
