@@ -455,7 +455,8 @@ trait archiveModificationTrait
                                         }
                                     }
                                 } else {
-                                    if (count($archiveNewField) != count($archiveOldField)
+                                    if (
+                                        count($archiveNewField) != count($archiveOldField)
                                         || array_diff($archiveNewField, $archiveOldField)
                                     ) {
                                         throw new \bundle\recordsManagement\Exception\invalidArchiveException(
@@ -476,8 +477,8 @@ trait archiveModificationTrait
                     }
                 }
             }
-
-            if (!empty($archive->archivalProfileReference)
+            if (
+                !empty($archive->archivalProfileReference)
                 && is_object($descriptionObject)
                 && \laabs::configuration("recordsManagement")['archivalProfileType'] != 1
             ) {
@@ -486,12 +487,10 @@ trait archiveModificationTrait
                 $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
             }
 
-            $diff = \laabs::newService('dependency/diff/Diff');
-            $diff->compare($archive->descriptionObject, $descriptionObject);
-
-            var_dump($diff);exit;
-
+            $diffService = \laabs::newService('dependency/diff/Diff');
+            $archiveDiff = $diffService->compare($archive->descriptionObject, $descriptionObject);
             $archive->descriptionObject = $descriptionObject;
+            $archive->dataChanges = $archiveDiff;
 
             if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
                 $descriptionController->update($archive, $fullText);
