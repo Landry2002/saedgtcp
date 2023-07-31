@@ -104,12 +104,15 @@ eventInfo = {
                 $('#eventDescription').find('[name="description"]').text(response.description);
                 delete response.description;
 
-                var eventInfo = $('#eventInfo');
-                eventInfo.html('');
+                var eventInfoHtml = $('#eventInfo');
+                eventInfoHtml.html('');
                 $.each(response, function(key, value) {
                     if (value) {
-                        $('<dt></dt>').text(key).appendTo(eventInfo);
-                        $('<dd></dd>').html(value).css('word-break', 'break-all').appendTo(eventInfo);
+                        if (Array.isArray(value)) {
+                            value = JSON.stringify(value);
+                        }
+                        $('<dt></dt>').text(key).appendTo(eventInfoHtml);
+                        $('<dd></dd>').html(value).css('word-break', 'break-all').appendTo(eventInfoHtml);
                     }
                 });
 
