@@ -143,9 +143,14 @@ class journal
             }
 
             $eventFormat = $this->eventFormats[$event->eventType];
+
             foreach ($eventFormat->format as $item) {
                 if (isset($context[$item])) {
-                    $eventInfo[] = $context[$item];
+                    if (is_array($context[$item]) || is_object($context[$item])) {
+                        $eventInfo[] = json_encode($context[$item], JSON_HEX_QUOT | JSON_HEX_APOS);
+                    } else {
+                        $eventInfo[] = $context[$item];
+                    }
                     $arrayToMerge[] = $context[$item];
                 } else {
                     $eventInfo[] = "";
@@ -283,6 +288,14 @@ class journal
             // Get the eventId position on the journal file
             while ($row = fgetcsv($this->journalHandler)) {
                 if ($row[0] == (string) $eventFromBase->eventId) {
+                    foreach ($row as $k => $event) {
+                        if (
+                            substr($event, 0, 1) == '['
+                            || substr($event, 0, 1) == '{'
+                        ) {
+                            $row[$k] = str_replace('"', "'", $event);
+                        }
+                    }
                     $eventLine = '"' . implode('","', $row);
                     break;
                 }
@@ -1072,6 +1085,12 @@ class journal
             foreach ($eventFormat as $item) {
                 if (isset($eventArray[$i])) {
                     $event->{$item} = $eventArray[$i];
+                    if (
+                        substr($eventArray[$i], 0, 1) == '['
+                        || substr($eventArray[$i], 0, 1) == '{'
+                    ) {
+                        $event->{$item} = json_decode(str_replace("'", '"', $eventArray[$i]));
+                    }
                 } else {
                     $event->{$item} = null;
                 }

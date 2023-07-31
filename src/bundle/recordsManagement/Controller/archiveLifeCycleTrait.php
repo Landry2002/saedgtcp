@@ -85,7 +85,6 @@ trait archiveLifeCycleTrait
             }
         } else {
             $eventItems['address'] = $archive->storagePath;
-
             $res = $this->lifeCycleJournalController->logEvent(
                 $type,
                 'recordsManagement/archive',
@@ -453,10 +452,14 @@ trait archiveLifeCycleTrait
      */
     public function logMetadataModification($archive, $operationResult = true)
     {
-        $eventInfo = array(
+        $diffService = \laabs::newService('dependency/diff/Diff');
+        $eventInfo = [
             'originatorOrgRegNumber' => $archive->originatorOrgRegNumber,
             'archiverOrgRegNumber' => $archive->archiverOrgRegNumber,
-        );
+        ];
+        if (!empty($archive->dataChanges)) {
+            $eventInfo['dataChanges'] = (string) json_encode($archive->dataChanges);
+        }
 
         return $this->logLifeCycleEvent(
             $type = 'recordsManagement/metadataModification',
