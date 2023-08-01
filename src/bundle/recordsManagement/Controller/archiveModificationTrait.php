@@ -487,11 +487,18 @@ trait archiveModificationTrait
                 $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
             }
 
+            if (
+                is_array($descriptionObject)
+                && !empty($archive->descriptionClass)
+            ) {
+                foreach ($descriptionObject as $key => $value) {
+                    $descriptionObject[$key] = \laabs::castObject($value, $archive->descriptionClass);
+                }
+            }
             $diffService = \laabs::newService('dependency/diff/Diff');
             $archiveDiff = $diffService->compare($archive->descriptionObject, $descriptionObject);
-            $archive->descriptionObject = $descriptionObject;
             $archive->dataChanges = $archiveDiff;
-
+            $archive->descriptionObject = $descriptionObject;
             if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
                 $descriptionController->update($archive, $fullText);
             } else {

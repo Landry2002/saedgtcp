@@ -82,7 +82,9 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
             $itemDiff = new Diff();
             $itemDiff->compare($a[$key], $b[$key]);
             if (!empty($itemDiff)) {
-                $this->values[] = ['modification', $key, $itemDiff];
+                if (!empty($itemDiff->values)) {
+                    $this->values[] = ['modification', $key, $itemDiff];
+                }
             }
         }
         foreach ($b as $key => $bItem) {
