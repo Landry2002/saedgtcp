@@ -167,15 +167,31 @@ trait archiveModificationTrait
                 $retentionRule->previousDuration = $archive->retentionDuration;
                 $retentionRule->previousFinalDisposition = $archive->finalDisposition;
 
+                $oldArchiveRetentionRule = [
+                    "retentionStartDate" => $archive->retentionStartDate,
+                    "retentionDuration" => $archive->retentionDuration,
+                    "finalDisposition" => $archive->finalDisposition
+                ];
+
                 $archive->retentionStartDate = $retentionRule->retentionStartDate;
                 $archive->retentionDuration = $retentionRule->retentionDuration;
                 $archive->finalDisposition = $retentionRule->finalDisposition;
+
+                $newArchiveRetentionRule = [
+                    "retentionStartDate" => $archive->retentionStartDate,
+                    "retentionDuration" => $archive->retentionDuration,
+                    "finalDisposition" => $archive->finalDisposition
+                ];
 
                 array_push($res['success'], $archiveId);
 
                 $operationResult = true;
 
                 $archives[] = $archive;
+
+                $diffService = \laabs::newService('dependency/diff/Diff');
+                $archiveDiff = $diffService->compare($oldArchiveRetentionRule, $newArchiveRetentionRule);
+                $archive->dataChanges = $archiveDiff;
 
                 // Life cycle journal
                 $this->logRetentionRuleModification($archive, $retentionRule, $operationResult);
@@ -260,15 +276,29 @@ trait archiveModificationTrait
                 $accessRule->previousAccessRuleStartDate = $archive->accessRuleStartDate;
                 $accessRule->previousAccessRuleDuration = $archive->accessRuleDuration;
 
+                $oldArchiveAccessRule = [
+                    "accessRuleStartDate" => $archive->accessRuleStartDate,
+                    "accessRuleDuration" => $archive->accessRuleDuration,
+                    "accessRuleComDate" => $archive->accessRuleComDate
+                ];
                 $archive->accessRuleStartDate = $accessRule->accessRuleStartDate;
                 $archive->accessRuleDuration = $accessRule->accessRuleDuration;
                 $archive->accessRuleComDate = $accessRule->accessRuleComDate;
 
+                $newArchiveAccessRule = [
+                    "accessRuleStartDate" => $archive->accessRuleStartDate,
+                    "accessRuleDuration" => $archive->accessRuleDuration,
+                    "accessRuleComDate" => $archive->accessRuleComDate
+                ];
                 array_push($res['success'], $archiveId);
 
                 $operationResult = true;
 
                 $archives[] = $archive;
+
+                $diffService = \laabs::newService('dependency/diff/Diff');
+                $archiveDiff = $diffService->compare($oldArchiveAccessRule, $newArchiveAccessRule);
+                $archive->dataChanges = $archiveDiff;
 
                 // Life cycle journal
                 $this->logAccessRuleModification($archive, $accessRule, $operationResult);
