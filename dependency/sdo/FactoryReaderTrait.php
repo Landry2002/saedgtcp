@@ -32,7 +32,7 @@ trait FactoryReaderTrait
      * Count a set of mathcing the filter expression
      * @param string $className   The class of the objects to find
      * @param mixed  $queryString The query (search) expression, encoded in Laabs Query Language, as a string or an array with the string and the variables
-     * @param array  $queryParams An associative array of parameters for the query string 
+     * @param array  $queryParams An associative array of parameters for the query string
      *
      * @return integer
      */
@@ -360,7 +360,7 @@ trait FactoryReaderTrait
      * @param string $className The class of the objects to find
      * @param mixed  $keyValue  A scalar, associative array, indexed array or object representing the univoque key to use for object retrieval
      * @param bool   $lock      Lock objects in datasource
-     * 
+     *
      * @return object The requested object
      */
     public function read($className, $keyValue, $lock = false)
@@ -426,7 +426,9 @@ trait FactoryReaderTrait
 
             for ($i = 1; $i < count($objects); $i++) {
                 if ($objects[0] != $objects[$i]) {
-                    throw new Exception\clusterIntegrityException("Object of class $className identified by $keyValue was not identical on all clusters");
+                    throw new Exception\clusterIntegrityException(
+                        "Object of class $className identified by $keyValue was not identical on all clusters"
+                    );
                 }
             }
 
@@ -452,7 +454,9 @@ trait FactoryReaderTrait
             $keyValue = implode(LAABS_URI_SEPARATOR, $keyValue);
         }
 
-        throw new \core\Exception\NotFoundException("Object of class $className identified by $keyValue was not found");
+        throw new \core\Exception\NotFoundException(
+            "Object of class $className identified by $keyValue was not found"
+        );
     }
 
     /**
@@ -466,8 +470,14 @@ trait FactoryReaderTrait
      *
      * @return array An array of values matching the query and ordered as requested
      */
-    public function summarise($className, $propertyName, $propertySum=false, $queryString=false, $offset=0, $length=null)
-    {
+    public function summarise(
+        $className,
+        $propertyName,
+        $propertySum = false,
+        $queryString = false,
+        $offset = 0,
+        $length = null
+    ) {
         $lqlString = 'SUMMARISE';
 
         $lqlString .= ' ' . $className;
@@ -658,14 +668,18 @@ trait FactoryReaderTrait
 
         $class = \laabs::getClass($className);
         $query->setClass($class);
-        
+
         $selfKeys = $class->getForeignKeys($class->getName());
         if (count($selfKeys) == 0) {
             return array();
         }
         $selfKey = reset($selfKeys);
         foreach ($selfKey->getFields() as $keyField) {
-            $assert = new \core\Language\ComparisonOperation(LAABS_T_EQUAL, $class->getProperty($keyField), new \core\Language\NullOperand(null));
+            $assert = new \core\Language\ComparisonOperation(
+                LAABS_T_EQUAL,
+                $class->getProperty($keyField),
+                new \core\Language\NullOperand(null)
+            );
             $query->addAssert($assert);
         }
 
@@ -685,22 +699,22 @@ trait FactoryReaderTrait
 
         /* Execute statement */
         $result = $this->execute($stmt);
-        
+
         /* Fetch all objects */
         if (!$result) {
             return array();
         }
-            
+
         $roots = $stmt->fetchAll();
 
         $query = new \core\Language\Query();
         $query->setCode(LAABS_T_READ);
-        
+
         $query->setClass($class);
-        
+
         $selfKeyAssert = $selfKey->getChildAssert();
         $query->addAssert($selfKeyAssert);
-        
+
         /* Prepare statement */
         if ($this->isCluster()) {
             $stmt = $this->das[0]->prepare($query);
@@ -711,10 +725,10 @@ trait FactoryReaderTrait
         foreach ($roots as $root) {
             $this->readBranches($class, $selfKey, $root, $stmt);
         }
-            
+
         return $roots;
     }
-    
+
     /**
      * Read branches of a given tree root
      * @param object $class        The class definition
@@ -739,7 +753,7 @@ trait FactoryReaderTrait
         if (!$result) {
             return;
         }
-        
+
         $branchName = \laabs\basename($class->getBaseName());
         $branchObjects = $stmt->fetchAll();
         $parentObject->$branchName = $branchObjects;
@@ -752,10 +766,10 @@ trait FactoryReaderTrait
 
     /**
      * Get the ancestor objects on an homogenic tree
-     * @param string $className The class of the object 
+     * @param string $className The class of the object
      * @param string $object    The reference object
      *
-     * @return array 
+     * @return array
      */
     public function readAncestors($className, $object)
     {
@@ -769,7 +783,7 @@ trait FactoryReaderTrait
 
     /**
      * Get the descendant objects in an homogenic hierechical tree
-     * @param string $className The class of the object 
+     * @param string $className The class of the object
      * @param string $object    The reference object
      *
      * @return array The descendant objects
@@ -777,7 +791,7 @@ trait FactoryReaderTrait
     public function readDescendants($className, $object)
     {
         $class = \laabs::getClass($className);
-                
+
         $selfKeys = $class->getForeignKeys($class->getName());
         if (count($selfKeys) == 0) {
             return;
@@ -787,17 +801,17 @@ trait FactoryReaderTrait
         $query = new \core\Language\Query();
         $query->setCode(LAABS_T_READ);
         $query->setClass($class);
-        
+
         $selfKeyAssert = $selfKey->getChildAssert();
         $query->addAssert($selfKeyAssert);
-        
+
         /* Prepare statement */
         if ($this->isCluster()) {
             $stmt = $this->das[0]->prepare($query);
         } else {
             $stmt = $this->das->prepare($query);
         }
-        
+
         $descendants = $this->recursiveReadDescendants($class, $selfKey, $object, $stmt);
 
         return $descendants;
@@ -811,7 +825,7 @@ trait FactoryReaderTrait
      * @param object $stmt    The statement to select objects
      *
      * @return array
-     * @author 
+     * @author
      */
     protected function recursiveReadDescendants($class, $selfKey, $self, $stmt)
     {
@@ -828,7 +842,10 @@ trait FactoryReaderTrait
         $descendants = $stmt->fetchAll($class->getName());
 
         foreach ($descendants as $descendant) {
-            $descendants = array_merge($descendants, $this->recursiveReadDescendants($class, $selfKey, $descendant, $stmt));
+            $descendants = array_merge(
+                $descendants,
+                $this->recursiveReadDescendants($class, $selfKey, $descendant, $stmt)
+            );
         }
 
         return $descendants;
