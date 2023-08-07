@@ -85,10 +85,10 @@ trait archiveAccessTrait
         $checkAccess = true,
         $maxResults = null
     ) {
-        if(is_null($originatorArchiveId)) {
+        if (is_null($originatorArchiveId)) {
             $originatorArchiveId = $archiverArchiveId;
         }
-        
+
         $accountController = \laabs::newController('auth/userAccount');
         $accountController->isAuthorized('user');
 

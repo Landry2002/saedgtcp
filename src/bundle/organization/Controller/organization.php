@@ -29,10 +29,13 @@ use core\Exception;
  */
 class organization
 {
-    protected $sdoFactory;
-    protected $csv;
+    use OrganizationLifeCycleTrait;
+
     protected $accountController;
+    protected $csv;
     protected $hasSecurityLevel;
+    protected $lifeCycleJournalController;
+    protected $sdoFactory;
 
     /**
      * Constructor
@@ -46,7 +49,8 @@ class organization
         $this->sdoFactory = $sdoFactory;
         $this->csv = $csv;
         $this->accountController = \laabs::newController('auth/userAccount');
-        $this->hasSecurityLevel = isset(\laabs::configuration('auth')['useSecurityLevel']) ? (bool) \laabs::configuration('auth')['useSecurityLevel'] : false;
+        $this->hasSecurityLevel = (bool) \laabs::configuration('auth')['useSecurityLevel'] ?? false;
+        $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 
     /**
@@ -59,7 +63,21 @@ class organization
      */
     public function index($limit = null, $query = null)
     {
-        return $this->sdoFactory->index("organization/organization", array("orgId", "displayName", "isOrgUnit", "registrationNumber", "parentOrgId", "ownerOrgId"), $query, null, null, $limit);
+        return $this->sdoFactory->index(
+            "organization/organization",
+            [
+                "orgId",
+                "displayName",
+                "isOrgUnit",
+                "registrationNumber",
+                "parentOrgId",
+                "ownerOrgId"
+            ],
+            $query,
+            null,
+            null,
+            $limit
+        );
     }
 
     /**
@@ -147,10 +165,10 @@ class organization
         }
 
         if ($term) {
-            $queryParts['term'] = "(registrationNumber ='*".$term."*'
-            OR orgName = '*".$term."*'
-            OR displayName = '*".$term."*'
-            OR parentOrgId = '*".$term."*')";
+            $queryParts['term'] = "(registrationNumber ='*" . $term . "*'
+            OR orgName = '*" . $term . "*'
+            OR displayName = '*" . $term . "*'
+            OR parentOrgId = '*" . $term . "*')";
         }
 
         if ($enabled !== 'all') {
@@ -164,7 +182,14 @@ class organization
         }
 
         $length = \laabs::configuration('presentation.maarchRM')['maxResults'];
-        $organizationList = $this->sdoFactory->find("organization/organization", $queryString, $queryParams, null, 0, $length);
+        $organizationList = $this->sdoFactory->find(
+            "organization/organization",
+            $queryString,
+            $queryParams,
+            null,
+            0,
+            $length
+        );
         $organizationList = \laabs::castMessageCollection($organizationList, "organization/organizationList");
 
         if ($term || $enabled !== 'all') {
@@ -182,7 +207,7 @@ class organization
                     $organization->parentOrgName = $this->sdoFactory->index(
                         'organization/organization',
                         ['displayName'],
-                        "orgId='". $parentOrgId . "'"
+                        "orgId='" . $parentOrgId . "'"
                     )[$parentOrgId];
                 }
                 $organizations[] = $organization;
@@ -205,9 +230,13 @@ class organization
             if (empty($parentOrgId) && $owner) {
                 $tree[] = $organization;
                 continue;
-            } elseif (!$owner && (
-                (string)$organization->orgId == (string)$currentOrg->ownerOrgId)
-                || (string)$organization->orgId == (string) $user->ownerOrgId) {
+            } elseif (
+                !$owner
+                && (
+                    (string) $organization->orgId == (string) $currentOrg->ownerOrgId
+                )
+                || (string)$organization->orgId == (string) $user->ownerOrgId
+            ) {
                 $tree[] = $organization;
                 continue;
             }
@@ -219,7 +248,7 @@ class organization
             $organization->parentOrgName = $this->sdoFactory->index(
                 'organization/organization',
                 ['displayName'],
-                "orgId='". $parentOrgId . "'"
+                "orgId='" . $parentOrgId . "'"
             )[$parentOrgId];
             $organizationByParent[$parentOrgId][] = $organization;
         }
@@ -280,9 +309,13 @@ class organization
             if (empty($parentOrgId) && $owner) {
                 $tree[] = $organization;
                 continue;
-            } elseif (!$owner && (
-                    (string)$organization->orgId == (string)$currentOrg->ownerOrgId)
-                || (string)$organization->orgId == (string) $user->ownerOrgId) {
+            } elseif (
+                !$owner
+                && (
+                    (string)$organization->orgId == (string)$currentOrg->ownerOrgId
+                )
+                || (string)$organization->orgId == (string) $user->ownerOrgId
+            ) {
                 $tree[] = $organization;
                 continue;
             }
@@ -342,14 +375,13 @@ class organization
 
             if ($securityLevel == $user::SECLEVEL_FUNCADMIN) {
                 $userOrgIds = [$user->ownerOrgId];
-                foreach($this->readDescendantOrg($user->ownerOrgId) as $org){
+                foreach ($this->readDescendantOrg($user->ownerOrgId) as $org) {
                     $userOrgIds[] = (string) $org->orgId;
                 }
                 if (!in_array($organization->ownerOrgId, $userOrgIds)){
                     throw new \core\Exception\ForbiddenException("You are not allowed to do this action");
                 }
             }
-
         } else {
             $this->accountController->isAuthorized('gen_admin');
         }
@@ -368,7 +400,9 @@ class organization
                 try {
                     $this->read($organization->parentOrgId);
                 } catch (\Exception $e) {
-                    throw new \core\Exception\NotFoundException("Organization identified by " . $organization->parentOrgId . " was not find");
+                    throw new \core\Exception\NotFoundException(
+                        "Organization identified by " . $organization->parentOrgId . " was not find"
+                    );
                 }
             }
         }
@@ -399,7 +433,10 @@ class organization
         $organization->users = $this->readUserPositions($orgId);
         $organization->services = $this->readServicePositions($orgId);
         $organization->contacts = $this->getContacts($orgId);
-        $organization->archivalProfileAccess = $this->sdoFactory->find('organization/archivalProfileAccess', "orgId='$orgId'");
+        $organization->archivalProfileAccess = $this->sdoFactory->find(
+            'organization/archivalProfileAccess',
+            "orgId='$orgId'"
+        );
 
         return \laabs::castMessage($organization, "organization/organization");
     }
@@ -412,7 +449,10 @@ class organization
      */
     public function getOrgByRegNumber($registrationNumber)
     {
-        $organization = $this->sdoFactory->read("organization/organization", array('registrationNumber' => $registrationNumber));
+        $organization = $this->sdoFactory->read(
+            "organization/organization",
+            ['registrationNumber' => $registrationNumber]
+        );
 
         return \laabs::castMessage($organization, "organization/organization");
     }
@@ -444,7 +484,16 @@ class organization
             $queryString .= "orgRoleCodes = '*$role*'";
         }
 
-        return $this->sdoFactory->index("organization/organization", array("displayName", "registrationNumber"), $queryString, null, array('registrationNumber'));
+        return $this->sdoFactory->index(
+            "organization/organization",
+            [
+                "displayName",
+                "registrationNumber"
+            ],
+            $queryString,
+            null,
+            ['registrationNumber']
+        );
     }
 
     /**
@@ -463,7 +512,13 @@ class organization
 
         $queryString .= "isOrgUnit = 'true'";
 
-        return $this->sdoFactory->index("organization/organization", array("displayName", "registrationNumber"), $queryString, null, array('registrationNumber'));
+        return $this->sdoFactory->index(
+            "organization/organization",
+            ["displayName", "registrationNumber"],
+            $queryString,
+            null,
+            ['registrationNumber']
+        );
     }
 
     /**
@@ -570,21 +625,38 @@ class organization
 
 
         if (isset($organization->orgRoleCodes) && $organization->orgRoleCodes->contains("owner")) {
-            if ($this->sdoFactory->count("organization/organization", "registrationNumber!='$organization->registrationNumber' AND orgRoleCodes='*owner*'")) {
+            if (
+                $this->sdoFactory->count(
+                    "organization/organization",
+                    "registrationNumber!='$organization->registrationNumber' AND orgRoleCodes='*owner*'"
+                )
+            ) {
                 throw new \core\Exception("An owner is already defined.");
             }
         }
 
         // bloque la suppression du rôle autorité de contrôle si déclaré comme autorité de contrôle
-        if ($this->sdoFactory->count("medona/controlAuthority", "controlAuthorityOrgUnitId='$orgId'") && (!isset($organization->orgRoleCodes) || isset($organization->orgRoleCodes) && !$organization->orgRoleCodes->contains("controlAuthority"))) {
-            throw new \core\Exception("This service is declared as an authority control. Remove it from the authority control panel before deleting this role.");
+        if (
+            $this->sdoFactory->count(
+                "medona/controlAuthority",
+                "controlAuthorityOrgUnitId='$orgId'"
+            )
+            && (
+                !isset($organization->orgRoleCodes)
+                || isset($organization->orgRoleCodes)
+                && !$organization->orgRoleCodes->contains("controlAuthority")
+            )
+        ) {
+            throw new \core\Exception(
+                "This service is declared as an authority control. Remove it from the authority control panel before deleting this role."
+            );
         }
 
         // bloque la suppression du rôle producteur si dans un accord de versement
         if (isset($organization->orgRoleCodes) && !$organization->orgRoleCodes->contains("originator")) {
-            foreach($this->sdoFactory->index("medona/archivalAgreement", "originatorOrgIds") as $readingOriginatorOrgIds) {
-                $readingOriginatorOrgIds = preg_split("/[\s]/",$readingOriginatorOrgIds);
-                foreach($readingOriginatorOrgIds as $currentOriginatorOrgId) {
+            foreach ($this->sdoFactory->index("medona/archivalAgreement", "originatorOrgIds") as $readingOriginatorOrgIds) {
+                $readingOriginatorOrgIds = preg_split("/[\s]/", $readingOriginatorOrgIds);
+                foreach ($readingOriginatorOrgIds as $currentOriginatorOrgId) {
                     if ($currentOriginatorOrgId == $orgId) {
                         throw new \core\Exception("This service belongs to an archival agreement.");
                     };
@@ -593,18 +665,43 @@ class organization
         }
 
         // bloque la suppression du rôle service versant si dans un accord de versement
-        if (isset($organization->orgRoleCodes) && ($this->sdoFactory->count("medona/archivalAgreement", "depositorOrgRegNumber='$organization->registrationNumber'")>0) && !$organization->orgRoleCodes->contains("depositor")) {
+        if (
+            isset($organization->orgRoleCodes)
+            && (
+                $this->sdoFactory->count(
+                    "medona/archivalAgreement",
+                    "depositorOrgRegNumber='$organization->registrationNumber'"
+                ) > 0
+            )
+            && !$organization->orgRoleCodes->contains("depositor")
+        ) {
             throw new \core\Exception("This service belongs to an archival agreement.");
         }
 
         // bloque la suppression du rôle service archives si dans un accord de versement
-        if (isset($organization->orgRoleCodes) && ($this->sdoFactory->count("medona/archivalAgreement", "archiverOrgRegNumber='$organization->registrationNumber'")>0) && !$organization->orgRoleCodes->contains("archiver")) {
+        if (
+            isset($organization->orgRoleCodes)
+            && (
+                $this->sdoFactory->count(
+                    "medona/archivalAgreement",
+                    "archiverOrgRegNumber='$organization->registrationNumber'"
+                ) > 0
+            )
+            && !$organization->orgRoleCodes->contains("archiver")
+        ) {
             throw new \core\Exception("This service belongs to an archival agreement.");
         }
 
         // bloque la suppression du rôle service archives si au moins une archive
-        $numberOfArchives = (string)$this->sdoFactory->count("recordsManagement/archive", "archiverOrgRegNumber='$organization->registrationNumber'");
-        if (isset($organization->orgRoleCodes) && ($numberOfArchives > 0) && !$organization->orgRoleCodes->contains("archiver")) {
+        $numberOfArchives = (string) $this->sdoFactory->count(
+            "recordsManagement/archive",
+            "archiverOrgRegNumber='$organization->registrationNumber'"
+        );
+        if (
+            isset($organization->orgRoleCodes)
+            && ($numberOfArchives > 0)
+            && !$organization->orgRoleCodes->contains("archiver")
+        ) {
             throw new \core\Exception\ForbiddenException(
                 "This service has %s archive(s).",
                 403,
@@ -614,8 +711,15 @@ class organization
         }
 
         // bloque la suppression du rôle producteur si au moins une archive
-        $numberOfArchives = (string)$this->sdoFactory->count("recordsManagement/archive", "originatorOrgRegNumber='$organization->registrationNumber'");
-        if (isset($organization->orgRoleCodes) && ($numberOfArchives > 0) && !$organization->orgRoleCodes->contains("archiver")) {
+        $numberOfArchives = (string) $this->sdoFactory->count(
+            "recordsManagement/archive",
+            "originatorOrgRegNumber='$organization->registrationNumber'"
+        );
+        if (
+            isset($organization->orgRoleCodes)
+            && ($numberOfArchives > 0)
+            && !$organization->orgRoleCodes->contains("archiver")
+        ) {
             throw new \core\Exception\ForbiddenException(
                 "This service has %s archive(s).",
                 403,
@@ -665,10 +769,10 @@ class organization
 
         if ($securityLevel == $account::SECLEVEL_FUNCADMIN) {
             $userOrgIds = [$account->ownerOrgId];
-            foreach($this->readDescendantOrg($account->ownerOrgId) as $org){
+            foreach ($this->readDescendantOrg($account->ownerOrgId) as $org) {
                 $userOrgIds[] = (string) $org->orgId;
             }
-            if (!in_array($organization->ownerOrgId, $userOrgIds)){
+            if (!in_array($organization->ownerOrgId, $userOrgIds)) {
                 throw new \core\Exception\ForbiddenException("You are not allowed to do this action");
             }
         }
@@ -724,7 +828,8 @@ class organization
                 }
             }
 
-            if ($oldParentOrg->orgId === null
+            if (
+                $oldParentOrg->orgId === null
                 || ($oldParentOrg->orgId !== null
                     && $oldParentOrg->orgId != $newParentOrg->orgId
                 )
@@ -752,7 +857,9 @@ class organization
 
             foreach ($descendants as $descendantOrg) {
                 if ((string)$descendantOrg->orgId == $organization->orgId) {
-                    throw new \bundle\organization\Exception\orgMoveException("Organization can't be moved to a descendent organization");
+                    throw new \bundle\organization\Exception\orgMoveException(
+                        "Organization can't be moved to a descendent organization"
+                    );
                 }
 
                 if ($descendantOrg->isOrgUnit && $descendantOrg->ownerOrgId != $newOwnerOrgId) {
@@ -893,7 +1000,10 @@ class organization
             $userPosition->default = true;
         }
 
-        return $this->sdoFactory->create($userPosition, 'organization/userPosition');
+        $isUserPositionCreationSuccess = $this->sdoFactory->create($userPosition, 'organization/userPosition');
+        $this->logUserPositionCreation($userPosition);
+
+        return $userPosition;
     }
 
     /**
@@ -908,31 +1018,16 @@ class organization
         $this->accountController->isAuthorized('func_admin');
 
         $userPositions = $this->sdoFactory->find("organization/userPosition", "userAccountId='$userAccountId'");
-        $default = null;
-
-        foreach ($userPositions as $userPosition) {
-            if ($userPosition->default) {
-                $default = $userPosition->orgId;
-            }
-        }
-
         try {
             if ($userPositions) {
                 $this->sdoFactory->deleteCollection($userPositions, "organization/userPosition");
+                foreach ($userPositions as $userPosition) {
+                    $this->logUserPositionRemoval($userPosition);
+                }
             }
 
             foreach ($orgId as $id) {
-                $userPosition = \laabs::newInstance('organization/userPosition');
-                $userPosition->userAccountId = $userAccountId;
-                $userPosition->orgId = $id;
-
-                if ($id == $default) {
-                    $userPosition->default = true;
-                } else {
-                    $userPosition->default = false;
-                }
-
-                $userPosition = $this->sdoFactory->create($userPosition, 'organization/userPosition');
+                $userPosition = $this->addUserPosition($userAccountId, $id);
             }
         } catch (Exception $e) {
             $this->sdoFactory->rollback();
@@ -970,7 +1065,9 @@ class organization
     public function setDefaultUserPosition($orgId, $userAccountId)
     {
         $previousDefaultUserPosition = $this->sdoFactory->find(
-            'organization/userPosition', "userAccountId='$userAccountId' AND default=true");
+            'organization/userPosition',
+            "userAccountId='$userAccountId' AND default=true"
+        );
 
         if (!empty($previousDefaultUserPosition)) {
             $previousDefaultUserPosition = $previousDefaultUserPosition[0];
@@ -1072,9 +1169,8 @@ class organization
             try {
                 $contactController = \laabs::newController('contact/contact');
                 $contact = $contactController->get($orgContact->contactId);
-                $contacts[] = (object)array_merge((array)$contact, (array)$orgContact);
+                $contacts[] = (object) array_merge((array) $contact, (array) $orgContact);
             } catch (\Exception $e) {
-
             }
         }
 
@@ -1108,7 +1204,6 @@ class organization
             $orgContact->isSelf = (bool)$isSelf;
 
             $this->sdoFactory->create($orgContact);
-
         } catch (\Exception $e) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -1269,8 +1364,14 @@ class organization
     public function createArchivalprofileaccess($archivalProfileAccess)
     {
         $archivalProfiles = $this->getArchivalProfileAccess($archivalProfileAccess->orgId);
-        
-        if (is_array($archivalProfiles) && array_search($archivalProfileAccess->archivalProfileReference, array_column($archivalProfiles, 'archivalProfileReference')) !== false){
+
+        if (
+            is_array($archivalProfiles)
+            && array_search(
+                $archivalProfileAccess->archivalProfileReference,
+                array_column($archivalProfiles, 'archivalProfileReference')
+            ) !== false
+        ) {
             throw new \core\Exception\ConflictException("Organization Archival Profile Access already exists.");
         }
 
@@ -1290,7 +1391,8 @@ class organization
             );
         }
 
-        if ($archivalProfileAccess->archivalProfileReference !== '*'
+        if (
+            $archivalProfileAccess->archivalProfileReference !== '*'
             && !$archivalProfileController->getByReference($archivalProfileAccess->archivalProfileReference)
         ) {
             throw new \core\Exception\NotFoundException(
@@ -1318,13 +1420,15 @@ class organization
      */
     public function updateArchivalprofileaccess($archivalProfileAccess)
     {
-        if (!$this->sdoFactory->exists(
-            'organization/archivalProfileAccess',
-            [
-                'orgId' => $archivalProfileAccess->orgId,
-                'archivalProfileReference' => $archivalProfileAccess->archivalProfileReference
-            ]
-        )) {
+        if (
+            !$this->sdoFactory->exists(
+                'organization/archivalProfileAccess',
+                [
+                    'orgId' => $archivalProfileAccess->orgId,
+                    'archivalProfileReference' => $archivalProfileAccess->archivalProfileReference
+                ]
+            )
+        ) {
             throw new \core\Exception("Organization Archival Profile Access can't be update ");
         }
 
@@ -1350,13 +1454,15 @@ class organization
      */
     public function deleteArchivalProfileAccess($orgId, $archivalProfileReference)
     {
-        if (!$this->sdoFactory->exists(
-            'organization/archivalProfileAccess',
-            [
-                'orgId' => $orgId,
-                'archivalProfileReference' => $archivalProfileReference
-            ]
-        )) {
+        if (
+            !$this->sdoFactory->exists(
+                'organization/archivalProfileAccess',
+                [
+                    'orgId' => $orgId,
+                    'archivalProfileReference' => $archivalProfileReference
+                ]
+            )
+        ) {
             throw new \core\Exception("Organization Archival Profile Access can't be delete");
         }
 
@@ -1378,7 +1484,7 @@ class organization
      *
      * @return organization/archivalProfileAccess[]
      */
-    public function getArchivalProfileAccess($orgId=null, $archivalProfileReference=null)
+    public function getArchivalProfileAccess($orgId = null, $archivalProfileReference = null)
     {
         $assert = $params = [];
         if (!empty($orgId)) {
@@ -1547,10 +1653,10 @@ class organization
 
         $filter = "";
         if ($term) {
-            $filter = "(registrationNumber ~ '*".$term."*'
-            OR orgName ~ '*".$term."*'
-            OR displayName ~ '*".$term."*'
-            OR parentOrgId ~ '*".$term."*')";
+            $filter = "(registrationNumber ~ '*" . $term . "*'
+            OR orgName ~ '*" . $term . "*'
+            OR displayName ~ '*" . $term . "*'
+            OR parentOrgId ~ '*" . $term . "*')";
         }
 
         $organizationController = \laabs::newController('organization/organization');
@@ -1582,7 +1688,7 @@ class organization
                 if ($term) {
                     $query .= " AND $filter";
                 }
-                
+
                 $originators = $organizationController->index(
                     null,
                     $query
@@ -1663,7 +1769,10 @@ class organization
 
         $originatorOrgIds = [];
 
-        $userOrgUnitOrgRegNumbers = array_merge(array($currentService->registrationNumber), $userPositionController->readDescandantService((string)$currentService->orgId));
+        $userOrgUnitOrgRegNumbers = array_merge(
+            [$currentService->registrationNumber],
+            $userPositionController->readDescandantService((string) $currentService->orgId)
+        );
         foreach ($userOrgUnitOrgRegNumbers as $userOrgUnitOrgRegNumber) {
             $userOrgUnit = $this->getOrgByRegNumber($userOrgUnitOrgRegNumber);
             $userOrgUnits[] = $userOrgUnit;
@@ -1678,7 +1787,10 @@ class organization
                         foreach ($allArchivalAgreements as $archivalAgreement) {
                             if ($archivalAgreement->archiverOrgRegNumber == $userOrgUnitOrgRegNumber) {
                                 if ($archivalAgreement->originatorOrgIds) {
-                                    $myOriginatorOrgs = array_merge($myOriginatorOrgs, $archivalAgreement->originatorOrgIds->jsonSerialize());
+                                    $myOriginatorOrgs = array_merge(
+                                        $myOriginatorOrgs,
+                                        $archivalAgreement->originatorOrgIds->jsonSerialize()
+                                    );
                                 }
                             }
                         }
@@ -1689,15 +1801,30 @@ class organization
 
         foreach ($userOrgUnits as $userOrgUnit) {
             foreach ($orgUnits as $orgUnit) {
-                if (// Owner = all originators
-                $owner
+                if (
+                    // Owner = all originators
+                    $owner
                     // Archiver = all originators for the same org
-                || ($archiver && ($orgUnit->ownerOrgId == $userOrgUnit->ownerOrgId || in_array($orgUnit->orgId, $myOriginatorOrgs)))
+                    || (
+                        $archiver
+                        && (
+                            $orgUnit->ownerOrgId == $userOrgUnit->ownerOrgId
+                            || in_array($orgUnit->orgId, $myOriginatorOrgs)
+                        )
+                    )
                     // Originator = all originators at position and sub-services
-                || ($role == 'originator' && $orgUnit->registrationNumber == $userOrgUnit->registrationNumber)
+                    || (
+                        $role == 'originator'
+                        && $orgUnit->registrationNumber == $userOrgUnit->registrationNumber
+                    )
                     // Depositor = all
-                || $role == 'depositor') {
-                    if (!isset($userOrgs[(string)$orgUnit->ownerOrgId])) {
+                    || $role == 'depositor'
+                ) {
+                    if (
+                        !isset($userOrgs[
+                            (string) $orgUnit->ownerOrgId
+                        ])
+                    ) {
                         $orgObject = $this->read((string)$orgUnit->ownerOrgId);
 
                         $userOrgs[(string)$orgObject->orgId] = new \stdClass();
@@ -1722,10 +1849,16 @@ class organization
             $organization = \laabs::castMessage($organization, 'organization/organizationImportExport');
 
             if ($parentOrgId) {
-                $organization->parentOrgRegNumber = $this->sdoFactory->read('organization/organization', $parentOrgId)->registrationNumber;
+                $organization->parentOrgRegNumber = $this->sdoFactory->read(
+                    'organization/organization',
+                    $parentOrgId
+                )->registrationNumber;
             }
             if ($ownerOrgId) {
-                $organization->ownerOrgRegNumber = $this->sdoFactory->read('organization/organization', $ownerOrgId)->registrationNumber;
+                $organization->ownerOrgRegNumber = $this->sdoFactory->read(
+                    'organization/organization',
+                    $ownerOrgId
+                )->registrationNumber;
             }
 
             $organizations[$key] = $organization;
@@ -1746,7 +1879,6 @@ class organization
      */
     public function import($data, $isReset = false)
     {
-        
         $organizations = $this->csv->readStream($data, 'organization/organizationImportExport', $messageType = true);
         $transactionControl = !$this->sdoFactory->inTransaction();
 
@@ -1907,9 +2039,15 @@ class organization
             try {
                 // force id of organization of user reseting organization
                 if ($isReset || $orgAlreadyExists) {
-                    if (!is_null($currentUserPosition) && $currentUserPosition->orgRegistrationNumber == $org->registrationNumber) {
+                    if (
+                        !is_null($currentUserPosition)
+                        && $currentUserPosition->orgRegistrationNumber == $org->registrationNumber
+                    ) {
                         $organization->orgId = (string) $currentUserPosition->orgId;
-                    } elseif (!is_null($currentUserPosition) && $currentUserPosition->ownerOrgRegistrationNumber == $org->registrationNumber) {
+                    } elseif (
+                        !is_null($currentUserPosition)
+                        && $currentUserPosition->ownerOrgRegistrationNumber == $org->registrationNumber
+                    ) {
                         $organization->orgId = $currentUserPosition->ownerOrgId;
                     }
                     $this->sdoFactory->create($organization, 'organization/organization');
@@ -1934,14 +2072,29 @@ class organization
     private function createParentRelationship($organizations, $isReset)
     {
         foreach ($organizations as $key => $org) {
-            if (!is_null($org->ownerOrgRegNumber)
-                && !$this->sdoFactory->exists("organization/organization", ['registrationNumber' => $org->ownerOrgRegNumber])) {
+            if (
+                !is_null($org->ownerOrgRegNumber)
+                && !$this->sdoFactory->exists(
+                    "organization/organization",
+                    ['registrationNumber' => $org->ownerOrgRegNumber]
+                )
+            ) {
                 throw new \core\Exception("Owner Organization is mandatory if not orgUnit", 400);
             }
 
-            if (!is_null($org->parentOrgRegNumber)
-                && !$this->sdoFactory->exists("organization/organization", ['registrationNumber' => $org->parentOrgRegNumber])) {
-                throw new \core\Exception("Parent organization %s does not exists", 400, null, [$org->parentOrgRegNumber]);
+            if (
+                !is_null($org->parentOrgRegNumber)
+                && !$this->sdoFactory->exists(
+                    "organization/organization",
+                    ['registrationNumber' => $org->parentOrgRegNumber]
+                )
+            ) {
+                throw new \core\Exception(
+                    "Parent organization %s does not exists",
+                    400,
+                    null,
+                    [$org->parentOrgRegNumber]
+                );
             }
 
             $organization = $this->getOrgByRegNumber($org->registrationNumber);

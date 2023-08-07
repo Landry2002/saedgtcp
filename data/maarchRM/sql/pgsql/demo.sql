@@ -193,6 +193,15 @@ INSERT INTO "digitalResource"."conversionRule" ("conversionRuleId","puid","conve
 ;
 
 INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification") VALUES
+('auth/userAddRole', 'userId accountName roleId roleName roleAddedByAccountName', 'Ajout d''un rôle à un utilisateur', false),
+('auth/userCreation', 'userId accountName createdByAccountName dataChanges', 'Création d''un utilisateur', false),
+('auth/userDisabled', 'userId accountName disabledByAccountName', 'Désactivation d''un utilisateur', false),
+('auth/userEnabled', 'userId accountName enabledByAccountName', 'Activation d''un utilisateur', false),
+('auth/userLock', 'userId accountName lockByAccountName', 'Verrouillage d''un utilisateur', false),
+('auth/userModification', 'userId accountName modifiedByAccountName dataChanges', 'Modification d''un utilisateur', false),
+('auth/userPasswordModification', 'userId accountName previousHash currentHash', 'Modification du mot de passe d''un utilisateur', false),
+('auth/userRemoveRole', 'userId accountName roleId roleName roleRemovedByAccountName', 'Retrait d''un rôle à un utilisateur', false),
+('auth/userUnlock', 'userId accountName unlockByAccountName', 'Déverrouillage d''un utilisateur', false),
 ('digitalResource/integrityCheck', 'repositoryReference addressesToCheck checkedAddresses failed', 'Contrôle d''intégrité des ressources présentes dans %6$s', false),
 ('medona/acceptance', 'type senderOrgRegNumber senderOrgName recipientOrgRegNumber recipientOrgName reference', 'Message %14$s de type %9$s accepté par %13$s (%12$s)', false),
 ('medona/acknowledgement', 'type senderOrgRegNumber senderOrgName recipientOrgRegNumber recipientOrgName reference code info', 'Acquittement du message %14$s : %16$s (%15$s)', false),
@@ -203,9 +212,11 @@ INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification")
 ('medona/retry', 'type senderOrgRegNumber senderOrgName recipientOrgRegNumber recipientOrgName reference', 'Message %14$s de type %9$s réinitialisé par %13$s (%12$s)', false),
 ('medona/sending', 'type senderOrgRegNumber senderOrgName recipientOrgRegNumber recipientOrgName reference code info', 'Envoi du message %14$s de type %9$s de %11$s (%10$s) à %13$s (%12$s)', false),
 ('medona/validation', 'type senderOrgRegNumber senderOrgName recipientOrgRegNumber recipientOrgName reference code info', 'Validation du message %14$s : %16$s (%15$s)', false),
+('organization/addUserPosition', 'userId accountName orgId orgName userPositionAddedByAccountName', 'Ajout d''un utilisateur dans une organisation',  false),
 ('organization/counting', 'orgName ownerOrgId', 'Compter le nombre d''objets numériques dans l''activité %6$s', false),
 ('organization/journal', 'orgName ownerOrgId', 'Lecture du journal de l''organisation %6$s', false),
 ('organization/listing', 'orgName ownerOrgId', 'Lister les identifiants d''objets numériques de l''activité %6$s', false),
+('organization/removeUserPosition', 'userId accountName orgId orgName userPositionRemovedByAccountName', 'Retrait d''un utilisateur d''une organisation', false),
 ('recordsManagement/accessRuleModification', 'resId hashAlgorithm hash address accessRuleStartDate accessRuleDuration previousAccessRuleStartDate previousAccessRuleDuration originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges', 'Modification de la règle de communicabilité de l''archive %6$s', false),
 ('recordsManagement/addRelationship', 'resId hashAlgorithm hash address originatorOrgRegNumber archiverOrgRegNumber relatedArchiveId originatorArchiveId', 'Relation ajoutée avec l''archive %6$s', false),
 ('recordsManagement/archivalProfileModification', 'archivalProfileReference', 'Modification du profil %6$s.', false),
