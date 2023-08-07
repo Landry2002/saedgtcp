@@ -42,7 +42,9 @@ trait FactoryWriterTrait
                 $class = \laabs::getClass($object);
             }
             if (!$class) {
-                throw new \Exception("Can't create object: You must provide either an object of required class or a class name.");
+                throw new \Exception(
+                    "Can't create object: You must provide either an object of required class or a class name."
+                );
             }
 
             $className = $class->getName();
@@ -109,7 +111,6 @@ trait FactoryWriterTrait
             if ($transactionControl) {
                 $this->commit();
             }
-
         } else {
             /* Bind object for data */
             $stmt->bindObject($className, $object, $class);
@@ -182,10 +183,11 @@ trait FactoryWriterTrait
                         $created = $stmt->rowCount();
 
                         if ($created !== 1) {
-                            throw new Exception\objectNotFoundException("Object of class $className could not be created");
+                            throw new Exception\objectNotFoundException(
+                                "Object of class $className could not be created"
+                            );
                         }
                     }
-
                 } else {
                     /* Bind object for data */
                     $stmt->bindObject($className, $object, $class);
@@ -199,7 +201,6 @@ trait FactoryWriterTrait
                     }
                 }
             }
-
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->rollback();
@@ -244,7 +245,9 @@ trait FactoryWriterTrait
         }
 
         if (!$class) {
-            throw new \Exception("Can't update object: You must provide either an object of required class or a class name.");
+            throw new \Exception(
+                "Can't update object: You must provide either an object of required class or a class name."
+            );
         }
 
         $query->setClass($class);
@@ -300,7 +303,6 @@ trait FactoryWriterTrait
             if ($transactionControl) {
                 $this->commit();
             }
-
         } else {
             $stmt = $this->das->prepare($query);
 
@@ -329,15 +331,15 @@ trait FactoryWriterTrait
      *
      * @return bool The success of failure of operation
      */
-    public function updateCollection($className = false, $object = false, $queryString=false)
+    public function updateCollection($className = false, $object = false, $queryString = false)
     {
         $object = (object) $object;
         $lqlString = 'UPDATE';
-                
+
         $lqlString .= ' ' . $className;
 
         if ($queryString) {
-            $lqlString .= " (" . $queryString .")";
+            $lqlString .= " (" . $queryString . ")";
         }
 
         if (isset($this->preparedStmts[$lqlString])) {
@@ -345,7 +347,7 @@ trait FactoryWriterTrait
         } else {
             // Get query object
             $query = \core\Language\Query::parse($lqlString);
-            
+
             $class = \laabs::getClass($className);
             $query->setClass($class);
 
@@ -393,7 +395,10 @@ trait FactoryWriterTrait
         }
 
         if (!isset($class)) {
-            throw new \Exception("Can't delete object: You must provide either an object of required class or a class name.");
+            throw new \Exception(
+                "Can't delete object: "
+                . "You must provide either an object of required class or a class name."
+            );
         }
 
         $query->setClass($class);
@@ -440,7 +445,6 @@ trait FactoryWriterTrait
             if ($transactionControl) {
                 $this->commit();
             }
-
         } else {
             $stmt = $this->das->prepare($query);
 
@@ -508,7 +512,9 @@ trait FactoryWriterTrait
                         $deleted = $stmt->rowCount();
 
                         if ($deleted !== 1) {
-                            throw new Exception\objectNotFoundException("Object of class $className could not be deleted");
+                            throw new Exception\objectNotFoundException(
+                                "Object of class $className could not be deleted"
+                            );
                         }
                     }
                 } else {
@@ -521,12 +527,12 @@ trait FactoryWriterTrait
                     $deleted = $stmt->rowCount();
 
                     if ($deleted !== 1) {
-                        throw new Exception\objectNotFoundException("Object of class $className could not be deleted");
+                        throw new Exception\objectNotFoundException(
+                            "Object of class $className could not be deleted"
+                        );
                     }
                 }
-
             }
-
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $rollbacked = $this->rollback();
@@ -565,7 +571,10 @@ trait FactoryWriterTrait
                 $parentClassName = \laabs::getClassName($parentObject);
             }
             if (!$parentClassName) {
-                throw new \Exception("Can't delete child objects: You must provide either a parent object of required class or a parent class name.");
+                throw new \Exception(
+                    "Can't delete child objects: "
+                    . "You must provide either a parent object of required class or a parent class name."
+                );
             }
         }
 
@@ -613,7 +622,6 @@ trait FactoryWriterTrait
             if ($transactionControl) {
                 $this->commit();
             }
-
         } else {
             $stmt = $this->das->prepare($query);
 
@@ -623,7 +631,6 @@ trait FactoryWriterTrait
             $executed = $this->execute($stmt);
 
             $deleted = $stmt->rowCount();
-
         }
 
 
@@ -654,7 +661,10 @@ trait FactoryWriterTrait
                 $childClass = \laabs::getClass($childObject);
             }
             if (!$childClass) {
-                throw new \Exception("Can't delete parent: You must provide either a child object of required class or a child class name.");
+                throw new \Exception(
+                    "Can't delete parent: "
+                    . "You must provide either a child object of required class or a child class name."
+                );
             }
         }
 
@@ -700,7 +710,6 @@ trait FactoryWriterTrait
             if ($transactionControl) {
                 $this->commit();
             }
-
         } else {
             $stmt = $this->das->prepare($query);
 

@@ -29,7 +29,9 @@ namespace bundle\auth\Controller;
  */
 class roleMember
 {
+    use UserLifeCycleTrait;
 
+    protected $lifeCycleJournalController;
     public $sdoFactory;
 
     /**
@@ -39,6 +41,7 @@ class roleMember
     public function __construct(\dependency\sdo\Factory $sdoFactory)
     {
         $this->sdoFactory = $sdoFactory;
+        $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 
     /**
@@ -98,7 +101,6 @@ class roleMember
      */
     public function create($roleId, $userAccountId)
     {
-
         $roleMember = \laabs::newInstance("auth/roleMember");
         $roleMember->userAccountId = $userAccountId;
         $roleMember->roleId = $roleId;
@@ -108,6 +110,8 @@ class roleMember
         } catch (\Exception $e) {
             throw \laabs::newException("auth/sdoException");
         }
+
+        $this->logUserAddRole($roleMember);
 
         return true;
     }
@@ -122,6 +126,8 @@ class roleMember
     {
         $roleMember = \laabs::cast($roleMember, "auth/roleMember");
         $param = $this->sdoFactory->delete($roleMember);
+
+        $this->logUserRemoveRole($roleMember);
 
         return $param;
     }
