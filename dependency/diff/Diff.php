@@ -73,6 +73,11 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     protected function diffAssoc($a, $b)
     {
         foreach ($a as $key => $aItem) {
+            if (is_null($b)) {
+                $this->values[] = ['remove', $key, $a[$key]];
+
+                continue;
+            }
             if (!array_key_exists($key, $b)) {
                 $this->values[] = ['remove', $key, $a[$key]];
 
@@ -87,9 +92,11 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
                 }
             }
         }
-        foreach ($b as $key => $bItem) {
-            if (!array_key_exists($key, $a)) {
-                $this->values[] = ['add', $key, $bItem];
+        if (!is_null($b)) {
+            foreach ($b as $key => $bItem) {
+                if (!array_key_exists($key, $a)) {
+                    $this->values[] = ['add', $key, $bItem];
+                }
             }
         }
     }
