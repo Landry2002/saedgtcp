@@ -3,6 +3,7 @@
 UPDATE "lifeCycle"."eventFormat" SET format = 'resId hashAlgorithm hash address originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges' WHERE type = 'recordsManagement/metadataModification';
 UPDATE "lifeCycle"."eventFormat" SET format = 'resId hashAlgorithm hash address retentionStartDate retentionDuration finalDisposition previousStartDate previousDuration previousFinalDisposition originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges' WHERE type = 'recordsManagement/retentionRuleModification';
 UPDATE "lifeCycle"."eventFormat" SET format = 'resId hashAlgorithm hash address accessRuleStartDate accessRuleDuration previousAccessRuleStartDate previousAccessRuleDuration originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges'  WHERE type = 'recordsManagement/accessRuleModification';
+UPDATE "lifeCycle"."eventFormat" SET format = 'archivalProfileReference dataChanges archivalProfileModifiedByAccountName'  WHERE type = 'recordsManagement/archivalProfileModification';
 
 INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification") VALUES
 	('auth/userAddRole', 'userId accountName roleId roleName roleAddedByAccountName', 'Ajout d''un rôle à un utilisateur', false),
