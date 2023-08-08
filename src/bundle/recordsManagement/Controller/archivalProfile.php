@@ -44,8 +44,12 @@ class archivalProfile
      * @param bool                    $notifyModification The state of the fonction of notification modification
      * @param string                  $profilesDirectory  The profile directory
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, \dependency\csv\Csv $csv = null, $notifyModification, $profilesDirectory)
-    {
+    public function __construct(
+        \dependency\sdo\Factory $sdoFactory,
+        \dependency\csv\Csv $csv = null,
+        $notifyModification,
+        $profilesDirectory
+    ) {
         $this->sdoFactory = $sdoFactory;
         $this->csv = $csv;
         $this->lifeCycleJournalController = \laabs::newController('lifeCycle/journal');
@@ -71,7 +75,14 @@ class archivalProfile
      */
     public function index($limit = null, $query = null)
     {
-        $archivalProfiles = $this->sdoFactory->find('recordsManagement/archivalProfile', $query, null, null, null, $limit);
+        $archivalProfiles = $this->sdoFactory->find(
+            'recordsManagement/archivalProfile',
+            $query,
+            null,
+            null,
+            null,
+            $limit
+        );
 
         foreach ($archivalProfiles as $archivalProfile) {
             $archivalProfile->containedProfiles = $this->getContentsProfiles($archivalProfile->archivalProfileId, true);
@@ -125,7 +136,10 @@ class archivalProfile
             return null;
         }
         try {
-            $archivalProfile = $this->sdoFactory->read('recordsManagement/archivalProfile', array('reference' => $reference));
+            $archivalProfile = $this->sdoFactory->read(
+                'recordsManagement/archivalProfile',
+                ['reference' => $reference]
+            );
 
             $this->readDetail($archivalProfile);
 
@@ -147,7 +161,10 @@ class archivalProfile
      */
     public function getByDescriptionClass($archivalProfileDescriptionClass)
     {
-        $archivalProfiles = $this->sdoFactory->find('recordsManagement/archivalProfile', "descriptionClass='$archivalProfileDescriptionClass'");
+        $archivalProfiles = $this->sdoFactory->find(
+            'recordsManagement/archivalProfile',
+            "descriptionClass='$archivalProfileDescriptionClass'"
+        );
 
         foreach ($archivalProfiles as $archivalProfile) {
             $this->readDetail($archivalProfile);
@@ -164,35 +181,48 @@ class archivalProfile
     {
         // Read retention rule
         if ($archivalProfile->retentionRuleCode) {
-            $archivalProfile->retentionRule = $this->sdoFactory->read('recordsManagement/retentionRule', $archivalProfile->retentionRuleCode);
+            $archivalProfile->retentionRule = $this->sdoFactory->read(
+                'recordsManagement/retentionRule',
+                $archivalProfile->retentionRuleCode
+            );
         }
 
         // Read access rule
         if (!empty($archivalProfile->accessRuleCode)) {
-            $archivalProfile->accessRule = $this->sdoFactory->read('recordsManagement/accessRule', $archivalProfile->accessRuleCode);
+            $archivalProfile->accessRule = $this->sdoFactory->read(
+                'recordsManagement/accessRule',
+                $archivalProfile->accessRuleCode
+            );
         }
 
         // Read profile description
-        $archivalProfile->archiveDescription = $this->sdoFactory->readChildren('recordsManagement/archiveDescription', $archivalProfile, null, 'position');
+        $archivalProfile->archiveDescription = $this->sdoFactory->readChildren(
+            'recordsManagement/archiveDescription',
+            $archivalProfile,
+            null,
+            'position'
+        );
         usort($archivalProfile->archiveDescription, function ($a, $b) {
             return $a->position > $b->position ? 1 : -1;
         });
-        
-        $descriptionFields = $this->descriptionSchemeController->getDescriptionFields($archivalProfile->descriptionClass);
+
+        $descriptionFields = $this->descriptionSchemeController->getDescriptionFields(
+            $archivalProfile->descriptionClass
+        );
         foreach ($archivalProfile->archiveDescription as $archiveDescription) {
             if (isset($descriptionFields[$archiveDescription->fieldName])) {
                 $archiveDescription->descriptionField = $descriptionFields[$archiveDescription->fieldName];
             }
         }
-        
-        $profileFile = $this->profilesDirectory.DIRECTORY_SEPARATOR.$archivalProfile->reference;
-        if (file_exists($profileFile.'.rng')) {
-            $archivalProfile->profileFile = $profileFile.'.rng';
-        } elseif (file_exists($profileFile.'.xsd')) {
-            $archivalProfile->profileFile = $profileFile.'.xsd';
+
+        $profileFile = $this->profilesDirectory . DIRECTORY_SEPARATOR . $archivalProfile->reference;
+        if (file_exists($profileFile . '.rng')) {
+            $archivalProfile->profileFile = $profileFile . '.rng';
+        } elseif (file_exists($profileFile . '.xsd')) {
+            $archivalProfile->profileFile = $profileFile . '.xsd';
         }
-        if (file_exists($profileFile.'.json')) {
-            $archivalProfile->transformationFile = $profileFile.'.json';
+        if (file_exists($profileFile . '.json')) {
+            $archivalProfile->transformationFile = $profileFile . '.json';
         }
     }
 
@@ -205,17 +235,26 @@ class archivalProfile
      */
     public function getContentsProfiles($archivalProfileId, $recursively = false)
     {
-        $containedProfiles = []; 
-        $contents = $this->sdoFactory->find('recordsManagement/archivalProfileContents', "parentProfileId ='$archivalProfileId'");
+        $containedProfiles = [];
+        $contents = $this->sdoFactory->find(
+            'recordsManagement/archivalProfileContents',
+            "parentProfileId ='$archivalProfileId'"
+        );
 
         if (count($contents)) {
             foreach ($contents as $content) {
-                $containedProfile = $this->sdoFactory->read('recordsManagement/archivalProfile', $content->containedProfileId);
+                $containedProfile = $this->sdoFactory->read(
+                    'recordsManagement/archivalProfile',
+                    $content->containedProfileId
+                );
 
                 $this->readDetail($containedProfile);
 
                 if ($recursively) {
-                    $containedProfile->containedProfiles = $this->getContentsProfiles($content->containedProfileId, $recursively);
+                    $containedProfile->containedProfiles = $this->getContentsProfiles(
+                        $content->containedProfileId,
+                        $recursively
+                    );
                 }
 
                 $containedProfiles[] = $containedProfile;
@@ -245,10 +284,15 @@ class archivalProfile
             $this->sdoFactory->create($archivalProfile, 'recordsManagement/archivalProfile');
 
             $this->createDetail($archivalProfile);
-            
+
             // Life cycle journal
-            $eventItems = array('archivalProfileReference' => $archivalProfile->reference);
-            $this->lifeCycleJournalController->logEvent('recordsManagement/profileCreation', 'recordsManagement/archivalProfile', $archivalProfile->archivalProfileId, $eventItems);
+            $eventItems = ['archivalProfileReference' => $archivalProfile->reference];
+            $this->lifeCycleJournalController->logEvent(
+                'recordsManagement/profileCreation',
+                'recordsManagement/archivalProfile',
+                $archivalProfile->archivalProfileId,
+                $eventItems
+            );
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -288,9 +332,24 @@ class archivalProfile
             // archival profile
             $this->sdoFactory->update($archivalProfile, "recordsManagement/archivalProfile");
 
+            $accountToken = \laabs::getToken('AUTH');
+            $currentUserAccount = $this->sdoFactory->read("auth/account", $accountToken->accountId);
+
+            $diffService = \laabs::newService('dependency/diff/Diff');
+            $archivalProfileDiff = $diffService->compare($oldArchivalProfile, $archivalProfile);
+
             // Life cycle journal
-            $eventItems = array('archivalProfileReference' => $archivalProfile->reference);
-            $this->lifeCycleJournalController->logEvent('recordsManagement/archivalProfileModification', 'recordsManagement/archivalProfile', $archivalProfile->archivalProfileId, $eventItems);
+            $eventItems = [
+                "archivalProfileReference" => $archivalProfile->reference,
+                "dataChanges" => $archivalProfileDiff,
+                "archivalProfileModifiedByAccountName" => $currentUserAccount->accountName
+            ];
+            $this->lifeCycleJournalController->logEvent(
+                'recordsManagement/archivalProfileModification',
+                'recordsManagement/archivalProfile',
+                $archivalProfile->archivalProfileId,
+                $eventItems
+            );
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -304,7 +363,7 @@ class archivalProfile
 
         return true;
     }
- 
+
     /**
      * delete an archival profile
      * @param string $archivalProfileId The identifier of the archival profile
@@ -316,27 +375,46 @@ class archivalProfile
         $archivalProfile = $this->sdoFactory->read('recordsManagement/archivalProfile', $archivalProfileId);
 
         if ($this->isUsed($archivalProfile)) {
-            throw new \core\Exception\ForbiddenException("The archival profile %s currently in use.", 403, null, [$archivalProfile->reference]);
+            throw new \core\Exception\ForbiddenException(
+                "The archival profile %s currently in use.",
+                403,
+                null,
+                [$archivalProfile->reference]
+            );
         }
 
         $this->deleteDetail($archivalProfile);
 
-        $archivalProfileContents = $this->sdoFactory->find('recordsManagement/archivalProfileContents', "parentProfileId='$archivalProfileId' OR containedProfileId='$archivalProfileId'");
+        $archivalProfileContents = $this->sdoFactory->find(
+            'recordsManagement/archivalProfileContents',
+            "parentProfileId='$archivalProfileId' OR containedProfileId='$archivalProfileId'"
+        );
         if (!empty($archivalProfileContents)) {
-            $this->sdoFactory->deleteCollection($archivalProfileContents, 'recordsManagement/archivalProfileContents');
+            $this->sdoFactory->deleteCollection(
+                $archivalProfileContents,
+                'recordsManagement/archivalProfileContents'
+            );
         }
-        
+
         $organizationController = \laabs::newController('organization/organization');
-        $archivalProfileAccesses = $organizationController->getArchivalProfileAccess($orgId=null, $archivalProfileId);
+        $archivalProfileAccesses = $organizationController->getArchivalProfileAccess($orgId = null, $archivalProfileId);
         foreach ($archivalProfileAccesses as $archivalProfileAccess) {
-            $organizationController->deleteArchivalProfileAccess($archivalProfileAccess->orgId, $archivalProfile->reference);
+            $organizationController->deleteArchivalProfileAccess(
+                $archivalProfileAccess->orgId,
+                $archivalProfile->reference
+            );
         }
 
         $this->sdoFactory->delete($archivalProfile);
 
         // Life cycle journal
         $eventItems = array('archivalProfileReference' => $archivalProfile->reference);
-        $this->lifeCycleJournalController->logEvent('recordsManagement/profileDestruction', 'recordsManagement/archivalProfile', $archivalProfile->archivalProfileId, $eventItems);
+        $this->lifeCycleJournalController->logEvent(
+            'recordsManagement/profileDestruction',
+            'recordsManagement/archivalProfile',
+            $archivalProfile->archivalProfileId,
+            $eventItems
+        );
 
         return true;
     }
@@ -350,7 +428,8 @@ class archivalProfile
     public function descriptionForm($archivalProfileReference)
     {
         $archivalProfile = $this->getByReference($archivalProfileReference);
-        $descriptionObject = \laabs::newController($archivalProfile->descriptionClass)->form($archivalProfile->archiveDescription);
+        $descriptionObject = \laabs::newController($archivalProfile->descriptionClass)
+            ->form($archivalProfile->archiveDescription);
         $descriptionObject->descriptionClass =  $archivalProfile->descriptionClass;
 
         return $descriptionObject;
@@ -372,19 +451,20 @@ class archivalProfile
         }
 
         $archivalProfileAccessController = \laabs::newController('organization/organization');
-        $archivalProfileAccess = $archivalProfileAccessController->getArchivalProfileAccess(null,$archivalProfileReference);
+        $archivalProfileAccess = $archivalProfileAccessController->getArchivalProfileAccess(null, $archivalProfileReference);
         if (!empty($archivalProfileAccess)) {
             return true;
         }
 
-        if((bool) $this->sdoFactory->count('recordsManagement/archivalProfileContents', "containedProfileId = '$archivalProfile->archivalProfileId'")) {
-            return true;
-        }                
-
-        if((bool) $this->sdoFactory->count('recordsManagement/archive', "archivalProfileReference = '$archivalProfileReference'")) {
+        if ((bool) $this->sdoFactory->count('recordsManagement/archivalProfileContents', "containedProfileId = '$archivalProfile->archivalProfileId'")) {
             return true;
         }
-        return false; 
+
+        if ((bool) $this->sdoFactory->count('recordsManagement/archive', "archivalProfileReference = '$archivalProfileReference'")) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -405,7 +485,7 @@ class archivalProfile
             }
         }
 
-        // Contents profiles       
+        // Contents profiles
         if (!empty($archivalProfile->containedProfiles)) {
             foreach ($archivalProfile->containedProfiles as $containedProfileId) {
                 try {
@@ -413,13 +493,18 @@ class archivalProfile
                 } catch (\Exception $e) {
                     throw new \core\Exception\NotFoundException("%s can't be found.", 404, null, [$containedProfileId]);
                 }
-                
+
                 $archivalProfileContents = \laabs::newInstance('recordsManagement/archivalProfileContents');
                 $contentProfiles = $this->getContentsProfiles($containedProfileId);
                 if (!empty($contentProfiles)) {
                     foreach ($contentProfiles as $contentProfile) {
                         if ($contentProfile->archivalProfileId == $archivalProfile->archivalProfileId) {
-                            throw new \core\Exception\BadRequestException("%s cannot be recursively called.", 404, null, [$contentProfile->name]);
+                            throw new \core\Exception\BadRequestException(
+                                "%s cannot be recursively called.",
+                                404,
+                                null,
+                                [$contentProfile->name]
+                            );
                         }
                     }
                 }
@@ -438,9 +523,17 @@ class archivalProfile
      */
     protected function deleteDetail($archivalProfile)
     {
-        $this->sdoFactory->deleteChildren('recordsManagement/archiveDescription', $archivalProfile, 'recordsManagement/archivalProfile');
+        $this->sdoFactory->deleteChildren(
+            'recordsManagement/archiveDescription',
+            $archivalProfile,
+            'recordsManagement/archivalProfile'
+        );
 
-        $this->sdoFactory->deleteChildren('recordsManagement/archivalProfileContents', $archivalProfile, 'recordsManagement/archivalProfile');
+        $this->sdoFactory->deleteChildren(
+            'recordsManagement/archivalProfileContents',
+            $archivalProfile,
+            'recordsManagement/archivalProfile'
+        );
     }
 
     /**
@@ -458,7 +551,7 @@ class archivalProfile
         }
 
         $profilesDirectory = $this->profilesDirectory;
-        $profilesDirectory .= DIRECTORY_SEPARATOR.$profileReference.'.'.$format ;
+        $profilesDirectory .= DIRECTORY_SEPARATOR . $profileReference . '.' . $format ;
         $content = base64_decode($content);
 
         if (!$archivalProfile->archivalProfileId) {
@@ -491,7 +584,7 @@ class archivalProfile
     public function exportFile($profileReference, $format)
     {
         $profilesDirectory = $this->profilesDirectory;
-        $fileDirectory = $profilesDirectory.DIRECTORY_SEPARATOR.$profileReference.".".$format;
+        $fileDirectory = $profilesDirectory . DIRECTORY_SEPARATOR . $profileReference . "." . $format;
 
         $file = file_get_contents($fileDirectory);
 
@@ -500,14 +593,26 @@ class archivalProfile
 
     public function exportCsv($limit = null)
     {
-        $archivalProfiles = $this->sdoFactory->find('recordsManagement/archivalProfile', null, null, null, null, $limit);
+        $archivalProfiles = $this->sdoFactory->find(
+            'recordsManagement/archivalProfile',
+            null,
+            null,
+            null,
+            null,
+            $limit
+        );
         foreach ($archivalProfiles as $key => $archivalProfile) {
             $containedProfiles = $this->getContentsProfiles($archivalProfile->archivalProfileId);
-            $archiveDescription = $this->sdoFactory->readChildren('recordsManagement/archiveDescription', $archivalProfile, null, 'position');
+            $archiveDescription = $this->sdoFactory->readChildren(
+                'recordsManagement/archiveDescription',
+                $archivalProfile,
+                null,
+                'position'
+            );
 
             $archivalProfile = \laabs::castMessage($archivalProfile, 'recordsManagement/archivalProfileImportExport');
             if ($containedProfiles) {
-                $lastIndex = count($containedProfiles) -1;
+                $lastIndex = count($containedProfiles) - 1;
                 foreach ($containedProfiles as $index => $containedProfile) {
                     $archivalProfile->childrenProfiles .= $containedProfile->reference;
 
@@ -523,7 +628,12 @@ class archivalProfile
         }
 
         $handler = fopen('php://temp', 'w+');
-        $this->csv->writeStream($handler, (array) $archivalProfiles, 'recordsManagement/archivalProfileImportExport', true);
+        $this->csv->writeStream(
+            $handler,
+            (array) $archivalProfiles,
+            'recordsManagement/archivalProfileImportExport',
+            true
+        );
         return $handler;
     }
 
@@ -540,11 +650,25 @@ class archivalProfile
                 $archivalProfiles = $this->index();
 
                 foreach ($archivalProfiles as $archivalProfile) {
-                    $this->sdoFactory->deleteChildren('recordsManagement/archivalProfileContents', $archivalProfile, 'recordsManagement/archivalProfile');
-                    $this->sdoFactory->deleteChildren('recordsManagement/archiveDescription', $archivalProfile, 'recordsManagement/archivalProfile');
-                    $archivalProfileContents = $this->sdoFactory->find('recordsManagement/archivalProfileContents', "parentProfileId='$archivalProfile->archivalProfileId' OR containedProfileId='$archivalProfile->archivalProfileId'");
+                    $this->sdoFactory->deleteChildren(
+                        'recordsManagement/archivalProfileContents',
+                        $archivalProfile,
+                        'recordsManagement/archivalProfile'
+                    );
+                    $this->sdoFactory->deleteChildren(
+                        'recordsManagement/archiveDescription',
+                        $archivalProfile,
+                        'recordsManagement/archivalProfile'
+                    );
+                    $archivalProfileContents = $this->sdoFactory->find(
+                        'recordsManagement/archivalProfileContents',
+                        "parentProfileId='$archivalProfile->archivalProfileId' OR containedProfileId='$archivalProfile->archivalProfileId'"
+                    );
                     if (!empty($archivalProfileContents)) {
-                        $this->sdoFactory->deleteCollection($archivalProfileContents, 'recordsManagement/archivalProfileContents');
+                        $this->sdoFactory->deleteCollection(
+                            $archivalProfileContents,
+                            'recordsManagement/archivalProfileContents'
+                        );
                     }
                     $this->sdoFactory->delete($archivalProfile, 'recordsManagement/archivalProfile');
                 }
@@ -554,8 +678,12 @@ class archivalProfile
             $archivalProfileContents = [];
             $archivalProfilesReferences = [];
             foreach ($archivalProfiles as $key => $archivalProfile) {
-                if ($isReset
-                    || !$this->sdoFactory->exists('recordsManagement/archivalProfile', array('reference' => $archivalProfile->reference))
+                if (
+                    $isReset
+                    || !$this->sdoFactory->exists(
+                        'recordsManagement/archivalProfile',
+                        ['reference' => $archivalProfile->reference]
+                    )
                 ) {
                     $archiveProfileId = $this->importArchivalProfile($archivalProfile, 'create');
                 } else {
@@ -563,7 +691,10 @@ class archivalProfile
                 }
 
                 if ($archivalProfile->childrenProfiles) {
-                    $archivalProfileContents[$archivalProfile->reference] = explode(';', $archivalProfile->childrenProfiles);
+                    $archivalProfileContents[$archivalProfile->reference] = explode(
+                        ';',
+                        $archivalProfile->childrenProfiles
+                    );
                 }
                 $archivalProfilesReferences[$archivalProfile->reference] = (string) $archiveProfileId;
             }
@@ -591,12 +722,16 @@ class archivalProfile
         return true;
     }
 
-    private function importArchivalProfile($importArchivalProfile, $type) {
+    private function importArchivalProfile($importArchivalProfile, $type)
+    {
         if ($type === 'create') {
             $archivalProfile = \laabs::newInstance('recordsManagement/archivalProfile');
             $archivalProfile->archivalProfileId = \laabs::newId();
         } else {
-            $archivalProfile = $this->sdoFactory->find('recordsManagement/archivalProfile', "reference ='".$importArchivalProfile->reference."'")[0];
+            $archivalProfile = $this->sdoFactory->find(
+                'recordsManagement/archivalProfile',
+                "reference ='" . $importArchivalProfile->reference . "'"
+            )[0];
         }
 
         $archivalProfile->reference = $importArchivalProfile->reference;
@@ -616,8 +751,16 @@ class archivalProfile
         } else {
             $this->sdoFactory->update($archivalProfile, 'recordsManagement/archivalProfile');
 
-            $this->sdoFactory->deleteChildren('recordsManagement/archivalProfileContents', $archivalProfile, 'recordsManagement/archivalProfile');
-            $this->sdoFactory->deleteChildren('recordsManagement/archiveDescription', $archivalProfile, 'recordsManagement/archivalProfile');
+            $this->sdoFactory->deleteChildren(
+                'recordsManagement/archivalProfileContents',
+                $archivalProfile,
+                'recordsManagement/archivalProfile'
+            );
+            $this->sdoFactory->deleteChildren(
+                'recordsManagement/archiveDescription',
+                $archivalProfile,
+                'recordsManagement/archivalProfile'
+            );
         }
 
         if ($importArchivalProfile->archiveDescriptions) {
@@ -632,10 +775,10 @@ class archivalProfile
                 $newArchivalDescription->isRetained = $archiveDescription->isRetained;
                 $newArchivalDescription->isInList = $archiveDescription->isInList;
 
-                $this->sdoFactory->create($newArchivalDescription,'recordsManagement/archiveDescription');
+                $this->sdoFactory->create($newArchivalDescription, 'recordsManagement/archiveDescription');
             }
         }
-            
+
         return $archivalProfile->archivalProfileId;
     }
 }
