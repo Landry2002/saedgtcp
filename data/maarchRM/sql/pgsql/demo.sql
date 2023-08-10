@@ -50,8 +50,8 @@ INSERT INTO "auth"."role" ("roleId","roleName","description","securityLevel","en
 ('PRODUCTEUR', 'Producteur', 'Groupe des producteurs, versants', 'user', true),
 ('RESPONSABLE_ACTIVITE', 'Responsable d''activité', 'Groupe des responsables de service et des activités', 'user', true),
 ('UTILISATEUR', 'Utilisateur', 'Groupe des utilisateurs, consultation et navigation', 'user', true)
-;
-
+;('auth/addPrivilegeToRole', 'roleId roleName privilegeUserStory privilegeAddedByAccountName', 'Ajout d''un privilège à un rôle', false),
+	('auth/removePrivilegeToRole', 'roleId roleName privilegeUserStory privilegeRemovedByAccountName', 'Retrait d''un privilège à un rôle', false),
 INSERT INTO "auth"."privilege" ("roleId","userStory") VALUES
 ('ADMIN_FONCTIONNEL', 'adminFunc/adminAuthorization'),
 ('ADMIN_FONCTIONNEL', 'adminFunc/adminOrganization'),
@@ -194,6 +194,8 @@ INSERT INTO "digitalResource"."conversionRule" ("conversionRuleId","puid","conve
 ;
 
 INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification") VALUES
+('auth/addPrivilegeToRole', 'roleId roleName privilegeUserStory privilegeAddedByAccountName', 'Ajout d''un privilège à un rôle', false),
+('auth/removePrivilegeToRole', 'roleId roleName privilegeUserStory privilegeRemovedByAccountName', 'Retrait d''un privilège à un rôle', false),
 ('auth/userAddRole', 'userId accountName roleId roleName roleAddedByAccountName', 'Ajout d''un rôle à un utilisateur', false),
 ('auth/userCreation', 'userId accountName createdByAccountName dataChanges', 'Création d''un utilisateur', false),
 ('auth/userDisabled', 'userId accountName disabledByAccountName', 'Désactivation d''un utilisateur', false),
