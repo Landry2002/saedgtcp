@@ -31,9 +31,11 @@ use bundle\digitalSafe\Exception\Exception;
  */
 class role
 {
+    use RoleLifeCycleTrait;
+
     public $sdoFactory;
     protected $csv;
-    protected $hasSecurityLevel;
+    protected $lifeCycleJournalController;
 
     /**
      * Constructor of adminRole class
@@ -44,7 +46,8 @@ class role
     {
         $this->sdoFactory = $sdoFactory;
         $this->csv = $csv;
-        $this->hasSecurityLevel = isset(\laabs::configuration('auth')['useSecurityLevel']) ? (bool) \laabs::configuration('auth')['useSecurityLevel'] : false;
+        $this->hasSecurityLevel = (bool) \laabs::configuration('auth')['useSecurityLevel'] ?? false;
+        $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 
     /**
@@ -75,22 +78,29 @@ class role
             if ($this->hasSecurityLevel) {
                 switch ($role->securityLevel) {
                     case $role::SECLEVEL_GENADMIN:
-                        $query[] = "securityLevel ='". $role::SECLEVEL_GENADMIN ."'";
-                        $query[] = "securityLevel ='". $role::SECLEVEL_FUNCADMIN ."'";
+                        $query[] = "securityLevel ='" . $role::SECLEVEL_GENADMIN . "'";
+                        $query[] = "securityLevel ='" . $role::SECLEVEL_FUNCADMIN . "'";
                         $query[] = "securityLevel = null";
                         break;
                     case $role::SECLEVEL_FUNCADMIN:
-                        $query[] = "securityLevel ='". $role::SECLEVEL_FUNCADMIN ."'";
-                        $query[] = "securityLevel ='". $role::SECLEVEL_USER ."'";
+                        $query[] = "securityLevel ='" . $role::SECLEVEL_FUNCADMIN . "'";
+                        $query[] = "securityLevel ='" . $role::SECLEVEL_USER . "'";
                         $query[] = "securityLevel = null";
                         break;
                     case $role::SECLEVEL_USER:
-                        $query[] = "securityLevel ='". $role::SECLEVEL_USER ."'";
+                        $query[] = "securityLevel ='" . $role::SECLEVEL_USER . "'";
                         $query[] = "securityLevel = null";
                 }
             }
         }
-        $roles = $this->sdoFactory->find("auth/role", \laabs\implode(' OR ', array_unique($query)), null, null, null, $limit);
+        $roles = $this->sdoFactory->find(
+            "auth/role",
+            \laabs\implode(' OR ', array_unique($query)),
+            null,
+            null,
+            null,
+            $limit
+        );
 
         return $roles;
     }
@@ -165,7 +175,6 @@ class role
                     $roleMemberController->create($roleInstance->roleId, $userAccountId);
                 }
             }
-
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -193,21 +202,47 @@ class role
         $this->sdoFactory->beginTransaction();
 
         try {
+            $oldRole = $this->edit($roleId);
+            // $this->edit returs (string) of userStories and not auth/privilege object
+            $oldRole->privileges = $this->getPrivileges($oldRole->roleId);
+            $oldRole->roleFullMembers = $this->sdoFactory->readChildren("auth/roleMember", $oldRole);
+
             $this->sdoFactory->update($role, 'auth/role');
 
-            $this->sdoFactory->deleteChildren("auth/privilege", $role, "auth/role");
             if (!empty($role->privileges)) {
-                foreach ($role->privileges as $userStory) {
-                    $this->addPrivilege($role, $userStory);
+                foreach ($role->privileges as $privilege) {
+                    if (!in_array($privilege, $oldRole->privileges)) {
+                        $this->addPrivilege($role, $privilege);
+                    }
                 }
             }
 
-            $this->sdoFactory->deleteChildren("auth/roleMember", $role, "auth/role");
+            if (!empty($oldRole->privileges)) {
+                $role->privileges = $role->privileges ?? [];
+                // $this->edit returs (string) of userStories and not auth/privilege object
+                $oldRole->privileges = $this->getPrivileges($oldRole->roleId);
+                foreach ($oldRole->privileges as $privilege) {
+                    if (!in_array($privilege->userStory, $role->privileges)) {
+                        $this->deletePrivilege($privilege);
+                    }
+                }
+            }
 
             if (!empty($role->roleMembers)) {
                 foreach ($role->roleMembers as $member) {
-                    $roleMemberController = \laabs::newController('auth/roleMember');
-                    $roleMemberController->create($roleId, $member);
+                    if (!in_array($member, $oldRole->roleMembers)) {
+                        $roleMemberController = \laabs::newController('auth/roleMember');
+                        $roleMemberController->create((string) $roleId, $member);
+                    }
+                }
+            }
+            if (!empty($oldRole->roleFullMembers)) {
+                $role->roleMembers = $role->roleMembers ?? [];
+                foreach ($oldRole->roleFullMembers as $oldRoleFullMember) {
+                    if (!in_array($oldRoleFullMember->userAccountId, $role->roleMembers)) {
+                        $roleMemberController = \laabs::newController('auth/roleMember');
+                        $roleMemberController->delete($oldRoleFullMember);
+                    }
                 }
             }
         } catch (\Exception $exception) {
@@ -282,7 +317,7 @@ class role
         $queryPredicats = array();
         foreach ($queryProperties as $queryProperty) {
             foreach ($queryTokens as $queryToken) {
-                $queryPredicats[] = $queryProperty."="."'*".$queryToken."*'";
+                $queryPredicats[] = $queryProperty . "=" . "'*" . $queryToken . "*'";
             }
         }
         $queryString = implode(" OR ", $queryPredicats);
@@ -311,6 +346,21 @@ class role
     }
 
     /**
+     * Get the list of user story
+     * @param string $roleId The identifier of the role
+     *
+     * @return array The list of privileges
+     */
+    public function getPrivileges($roleId)
+    {
+        $role = $this->sdoFactory->read("auth/role", $roleId);
+        $userStories = array();
+        $privileges = $this->sdoFactory->readChildren("auth/privilege", $role);
+
+        return $privileges;
+    }
+
+    /**
      * Create privileges
      * @param role     $role   The role where privilege is added
      * @param string $userStory Privilege userStory
@@ -319,7 +369,8 @@ class role
      */
     public function addPrivilege($role, $userStory)
     {
-        if (isset(\laabs::configuration('auth')['privileges'])
+        if (
+            isset(\laabs::configuration('auth')['privileges'])
             && isset(\laabs::configuration('auth')['securityLevel'])
             && $this->hasSecurityLevel
         ) {
@@ -348,7 +399,8 @@ class role
                     }
 
                     $domainPrivileges = strtok($privilege, LAABS_URI_SEPARATOR);
-                    if ($domain . '/*' == $userStory
+                    if (
+                        $domain . '/*' == $userStory
                         && $domain == $domainPrivileges
                     ) {
                         continue 2;
@@ -362,7 +414,10 @@ class role
         $privilege->userStory = $userStory;
         $privilege->roleId = $role->roleId;
 
-        return $this->sdoFactory->create($privilege);
+        $hasPrivilegeBeenUpdated = $this->sdoFactory->create($privilege);
+        $this->logRoleAddPrivilege($role, $privilege);
+
+        return $hasPrivilegeBeenUpdated;
     }
 
     /**
@@ -385,6 +440,7 @@ class role
 
         try {
             $this->sdoFactory->delete($privilege);
+            $this->logRoleRemovePrivilege($privilege);
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -399,14 +455,15 @@ class role
         return true;
     }
 
-    public function exportCsv($limit = null) {
+    public function exportCsv($limit = null)
+    {
         $roles = $this->sdoFactory->find('auth/role', null, null, null, null, $limit);
         $roles = \laabs::castMessageCollection($roles, 'auth/roleImportExport');
 
         foreach ($roles as $role) {
             $privileges = $this->getPrivilege($role->roleId);
             if (!empty($privileges)) {
-                $lastIndex = count($privileges) -1;
+                $lastIndex = count($privileges) - 1;
                 foreach ($privileges as $index => $privilege) {
                     $role->privileges .= $privilege;
 
@@ -450,7 +507,8 @@ class role
 
             $roles = $this->csv->readStream($data, 'auth/roleImportExport', true);
             foreach ($roles as $key => $role) {
-                if ($isReset
+                if (
+                    $isReset
                     || !$this->sdoFactory->exists('auth/role', $role->roleId)
                 ) {
                     $newRole = \laabs::newInstance('auth/role');
