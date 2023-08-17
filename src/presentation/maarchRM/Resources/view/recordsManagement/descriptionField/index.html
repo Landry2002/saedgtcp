@@ -270,7 +270,7 @@ file that was distributed with this source code.
                     <div class="pull-right" id="descriptionField_formBtn">
                         <button type="button" class="btn btn-default"
                             id="descriptionField_formCancelBtn">Cancel</button>
-                        <button type="button" class="btn btn-success" id="descriptionField_formSaveBtn">Save</button>
+                        <button type="button" class="btn btn-success" id="descriptionFi••••••••••••••••eld_formSaveBtn">Save</button>
                         <button type="button" class="btn btn-warning hide"
                             id="descriptionField_formModifyBtn">Modify</button>
                     </div>
@@ -397,7 +397,6 @@ file that was distributed with this source code.
             contentType: 'application/json',
             success: function (response) {
                 gritter.show(response.message, response.status, response.errors);
-                console.log(response)
                 if (response.status) {
                     load('/descriptionFields');
                 }
@@ -434,7 +433,6 @@ file that was distributed with this source code.
             gritter.show($("#message_requiredFields").text(), false);
             return;
         }
-        console.log(data.descriptionField)
         $.ajax({
             url: '/descriptionField/' + data.descriptionField.name,
             type: 'PUT',
@@ -566,7 +564,6 @@ file that was distributed with this source code.
     }
 
     function mergeForm(descriptionField) {
-        console.log(descriptionField.sensitiveData)
         $('#documentDescriptionPropertiesType').find('input[type=radio][name=type][value=' + descriptionField.type + ']').parent().addClass("active");
         $('#propertyLabel').find('input').val(descriptionField.label);
         $('#fieldName').find('input').val(descriptionField.name).attr("disabled", true);
