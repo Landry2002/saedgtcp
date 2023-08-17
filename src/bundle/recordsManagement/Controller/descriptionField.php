@@ -107,13 +107,13 @@ class descriptionField
         if (!empty($descriptionField->enumeration)) {
             $descriptionField->enumeration = json_encode($descriptionField->enumeration);
         }
-
         try {
             return $this->sdoFactory->create($descriptionField, 'recordsManagement/descriptionField');
         } catch (\Exception $e) {
             throw $e;
         }
     }
+
 
     /**
      * Read a field
@@ -130,7 +130,6 @@ class descriptionField
             if (!empty($descriptionField->enumeration)) {
                 $descriptionField->enumeration = json_decode($descriptionField->enumeration);
             }
-
             return $descriptionField;
         } catch (\Exception $e) {
 
@@ -165,7 +164,9 @@ class descriptionField
      * @return boolean The request result
      */
     public function update($descriptionField)
-    {
+    {   
+
+       
         if (!empty($descriptionField->enumNames)) {
             //throw exception if number of enumNames is different from enumeration
             // array_filter without callback function, it removes all entries equals to FALSE (cf. https://www.php.net/manual/en/function.array-filter.php)
@@ -198,6 +199,7 @@ class descriptionField
         if (!empty($descriptionField->enumeration)) {
             $descriptionField->enumeration = json_encode($descriptionField->enumeration);
         }
+     
         try {
             $res = $this->sdoFactory->update($descriptionField, 'recordsManagement/descriptionField');
         } catch (\core\Exception $e) {
@@ -206,6 +208,7 @@ class descriptionField
 
         return $res;
     }
+
 
     /**
      * Delete a description field

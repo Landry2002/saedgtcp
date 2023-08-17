@@ -97,6 +97,7 @@ class descriptionField
     /**
      * @var string
      */
+
     public $format;
 
     /**
