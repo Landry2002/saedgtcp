@@ -97,5 +97,11 @@ class descriptionField
     /**
      * @var string
      */
+
     public $format;
+
+    /**
+     * @var boolean
+     */
+    public $sensitiveData;
 }

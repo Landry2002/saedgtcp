@@ -106,6 +106,7 @@ CREATE TABLE "recordsManagement"."descriptionField"
   "facets" jsonb,
   "pattern" text,
   "isArray" boolean default false,
+  "sensitiveData" boolean,
   PRIMARY KEY ("name")
 );
 
