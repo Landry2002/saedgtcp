@@ -5,7 +5,7 @@ This file is part of the digitalResource package.
 For the full copyright and license information, please view the LICENSE
 file that was distributed with this source code.
 #-->
-<div id="contain" >
+<div id="contain">
     <div class="container-fluid" data-translate-catalog="recordsManagement/descriptionField">
         <div class="page-header">
             <h1>
@@ -20,7 +20,9 @@ file that was distributed with this source code.
                 <div class="panel panel-primary">
                     <div class="panel-heading clearfix">
                         <div class="pull-left">
-                            <h4><span id='tableItemNumber'><?merge descriptionFields.count() ?></span> description field(s)</h4>
+                            <h4><span id='tableItemNumber'>
+                                    <?merge descriptionFields.count() ?>
+                                </span> description field(s)</h4>
                         </div>
                     </div>
                     <div class="panel-body" style="padding: 0;">
@@ -36,24 +38,38 @@ file that was distributed with this source code.
                             <tbody>
                                 <?merge descriptionFields ?>
                                 <tr>
-                                    <td><?merge .name ?></td>
-                                    <td><?merge .label ?></td>
+                                    <td>
+                                        <?merge .name ?>
+                                    </td>
+                                    <td>
+                                        <?merge .label ?>
+                                    </td>
                                     <?merge .translateType.bool() ?>
-                                    <td><?merge .translateType ?></td>
+                                    <td>
+                                        <?merge .translateType ?>
+                                    </td>
                                     <?merge .translateType.bool().not() ?>
-                                    <td><?merge .type ?></td>
+                                    <td>
+                                        <?merge .type ?>
+                                    </td>
                                     <td class="action_btn">
                                         <?merge .extended.not() ?>
                                         <div class="btn-group pull-right">
-                                            <button type="button" data-descriptionFieldName="[?merge .name ?]" class="editDescriptionField btn btn-warning" title="Edit">
+                                            <button type="button" data-descriptionFieldName="[?merge .name ?]"
+                                                class="editDescriptionField btn btn-warning" title="Edit">
                                                 <span class="fa fa-fw fa-edit"></span>
                                             </button>
-                                            <button type="button" data-descriptionFieldName="[?merge .name ?]" class="deleteDescriptionField btn btn-danger" title="Delete">
+                                            <button type="button" data-descriptionFieldName="[?merge .name ?]"
+                                                class="deleteDescriptionField btn btn-danger" title="Delete">
                                                 <span class="fa fa-fw fa-trash"></span>
                                             </button>
+
+
                                         </div>
                                         <?merge .extended ?>
-                                        <button type="button" data-descriptionFieldName="[?merge .name ?]" class="extendedDescriptionField btn btn-info pull-right" title="This field is defined on an extension and can not be managed in this panel. Contact the system operator to know more.">
+                                        <button type="button" data-descriptionFieldName="[?merge .name ?]"
+                                            class="extendedDescriptionField btn btn-info pull-right"
+                                            title="This field is defined on an extension and can not be managed in this panel. Contact the system operator to know more.">
                                             <span class="fa fa-fw fa-info"></span>
                                         </button>
                                     </td>
@@ -74,44 +90,55 @@ file that was distributed with this source code.
                             <div class="col-md-9">
                                 <div class="btn-group" data-toggle="buttons" id="documentDescriptionPropertiesType">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="type" autocomplete="off" value="name"/>Keyword
+                                        <input type="radio" name="type" autocomplete="off" value="name" />Keyword
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="type" autocomplete="off" value="text"/>Text
+                                        <input type="radio" name="type" autocomplete="off" value="text" />Text
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="type" autocomplete="off" value="date"/>Date
+                                        <input type="radio" name="type" autocomplete="off" value="date" />Date
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="type" autocomplete="off" value="number"/>Number
+                                        <input type="radio" name="type" autocomplete="off" value="number" />Number
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="type" autocomplete="off" value="boolean"/>Boolean
+                                        <input type="radio" name="type" autocomplete="off" value="boolean" />Boolean
                                     </label>
+
                                 </div>
                             </div>
                         </div>
                         <div class="form-group" id="fieldName">
                             <label class="col-md-2 control-label">Name<span style="color:red">&nbsp;*</span></label>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="fieldName" placeholder="Name"/>
-                                <small class="help-block">The first and last character must be a letter. You must use only letters and the special character '_'</small>
+                                <input type="text" class="form-control" name="fieldName" placeholder="Name" />
+                                <small class="help-block">The first and last character must be a letter. You must use
+                                    only letters and the special character '_'</small>
                             </div>
                         </div>
                         <div class="form-group" id="propertyLabel">
                             <label class="col-md-2 control-label">Label<span style="color:red">&nbsp;*</span></label>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="label" placeholder="Label"/>
+                                <input type="text" class="form-control" name="label" placeholder="Label" />
                             </div>
                         </div>
-
+                        <div class="form-group" id="fieldSensitive">
+                            <label id="toggleText" class="col-md-2 control-label">sensitiveData</label>
+                            <div class="col-md-8">
+                                <input type="checkbox" class="disableToggle" name="sensitiveData" id="sensitiveDataCheked"
+                                    data-toggle="toggle">
+                            </div>
+                        </div>
+                    
                         <!-- Keyword -->
                         <div class="form-group hide" id="keywordDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="defaultValue" placeholder="Default value"/>
+                                <input type="text" class="form-control" name="defaultValue"
+                                    placeholder="Default value" />
                             </div>
                         </div>
+
 
                         <div class="form-group hide" id="keywordSelectDefault">
                             <label class="col-md-2 control-label">Default value</label>
@@ -122,50 +149,63 @@ file that was distributed with this source code.
                             </div>
                         </div>
 
-                        <div class="form-group hide" id="keywordInputModeForm" data-translate-catalog="recordsManagement/descriptionField">
+                        <div class="form-group hide" id="keywordInputModeForm"
+                            data-translate-catalog="recordsManagement/descriptionField">
                             <label class="col-md-2 control-label">Input mode</label>
                             <div class="col-md-8">
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordDefault" value="keywordDefault" checked>Input
+                                        <input type="radio" name="keywordInputMode" id="keywordDefault"
+                                            value="keywordDefault" checked>Input
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordValueList" value="keywordValueList">Simple list
+                                        <input type="radio" name="keywordInputMode" id="keywordValueList"
+                                            value="keywordValueList">Simple list
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordKeyValueList" value="keywordKeyValueList">List with labels
+                                        <input type="radio" name="keywordInputMode" id="keywordKeyValueList"
+                                            value="keywordKeyValueList">List with labels
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordExternalRef" value="keywordExternalRef">External repository
+                                        <input type="radio" name="keywordInputMode" id="keywordExternalRef"
+                                            value="keywordExternalRef">External repository
                                     </label>
                                 </div>
                                 <br>
-                                
+
                             </div>
                         </div>
-                        <div class="form-group hide" id="keywordEnumForm" data-translate-catalog="recordsManagement/descriptionField">
+
+                        <div class="form-group hide" id="keywordEnumForm"
+                            data-translate-catalog="recordsManagement/descriptionField">
                             <label class="col-md-2 control-label">Values</label>
                             <div class="col-md-8">
                                 <div class="input-group" style="border-radius: 4px 0 0 4px;">
                                     <span class="input-group-addon" style="width: 0; padding: 0; border: 0;"></span>
-                                    <input type='text' id="inputAddEnumeration" class="form-control col-md-6" name="keywordEnumField" placeholder="Identifier" style="border-radius: 4px 0 0 4px;" />
+                                    <input type='text' id="inputAddEnumeration" class="form-control col-md-6"
+                                        name="keywordEnumField" placeholder="Identifier"
+                                        style="border-radius: 4px 0 0 4px;" />
                                     <span class="input-group-addon" style="width: 0; padding: 0; border:0;"></span>
-                                    <input type='text' id="inputAddEnumName" class="form-control col-md-6" name="keywordEnumField" placeholder="Label" style="display: none;" />
+                                    <input type='text' id="inputAddEnumName" class="form-control col-md-6"
+                                        name="keywordEnumField" placeholder="Label" style="display: none;" />
                                     <div class="input-group-btn">
-                                        <button type="button" class="btn btn-success" id="btnAddEnumField"><span class="fa fa-plus"></span></button>
+                                        <button type="button" class="btn btn-success" id="btnAddEnumField"><span
+                                                class="fa fa-plus"></span></button>
                                     </div>
                                 </div>
                             </div>
                             <ul class="col-md-offset-2 col-md-8" id="keywordEnumList"></ul>
                         </div>
 
-                        <div class="form-group hide" id="keywordRefForm" data-translate-catalog="recordsManagement/descriptionField">
+
+                        <div class="form-group hide" id="keywordRefForm"
+                            data-translate-catalog="recordsManagement/descriptionField">
                             <label class="col-md-2 control-label">Reference</label>
                             <?hinclude recordsManagement/descriptionField/fileUpload.html ?>
                         </div>
@@ -174,7 +214,8 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="textPropertyDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="defaultValue" placeholder="Default value"/>
+                                <input type="text" class="form-control" name="defaultValue"
+                                    placeholder="Default value" />
                             </div>
                         </div>
 
@@ -182,7 +223,8 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="numberPropertyDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
                             <div class="col-md-8">
-                                <input type='number' class="form-control" name="defaultValue" placeholder="Default value"/>
+                                <input type='number' class="form-control" name="defaultValue"
+                                    placeholder="Default value" />
                             </div>
                         </div>
 
@@ -192,13 +234,16 @@ file that was distributed with this source code.
                             <div class="col-md-8">
                                 <div class="btn-group" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="defaultValue" autocomplete="off" value="0"><i class="fa fa-times"></i>
+                                        <input type="radio" name="defaultValue" autocomplete="off" value="0"><i
+                                            class="fa fa-times"></i>
                                     </label>
                                     <label class="btn btn-default active">
-                                        <input type="radio" name="defaultValue" autocomplete="off" value="" checked>&nbsp;
+                                        <input type="radio" name="defaultValue" autocomplete="off" value=""
+                                            checked>&nbsp;
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="defaultValue" autocomplete="off" value="1"><i class="fa fa-check"></i>
+                                        <input type="radio" name="defaultValue" autocomplete="off" value="1"><i
+                                            class="fa fa-check"></i>
                                     </label>
                                 </div>
                             </div>
@@ -208,22 +253,26 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="defaultTodayDateGroup">
                             <label id="toggleText" class="col-md-2 control-label">Today's date by default</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="defaultTodayDate" id="defaultTodayDate" data-toggle="toggle" >
+                                <input type="checkbox" class="disableToggle" name="defaultTodayDate"
+                                    id="defaultTodayDate" data-toggle="toggle">
                             </div>
                         </div>
                         <div class="form-group hide" id="dateWithTimeGroup">
                             <label id="toggleText" class="col-md-2 control-label">With time</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime" data-toggle="toggle" >
+                                <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime"
+                                    data-toggle="toggle">
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="col-md-10">
                     <div class="pull-right" id="descriptionField_formBtn">
-                        <button type="button" class="btn btn-default" id="descriptionField_formCancelBtn">Cancel</button>
+                        <button type="button" class="btn btn-default"
+                            id="descriptionField_formCancelBtn">Cancel</button>
                         <button type="button" class="btn btn-success" id="descriptionField_formSaveBtn">Save</button>
-                        <button type="button" class="btn btn-warning hide" id="descriptionField_formModifyBtn">Modify</button>
+                        <button type="button" class="btn btn-warning hide"
+                            id="descriptionField_formModifyBtn">Modify</button>
                     </div>
                 </div>
             </div>
@@ -255,12 +304,9 @@ file that was distributed with this source code.
     $("#descriptionField_tableList").on('click', '.extendedDescriptionField', function () {
         clearForm();
     });
-
     $("#descriptionField_tableList").on('click', '.editDescriptionField', function () {
         var descriptionFieldName = $(this).attr("data-descriptionFieldName");
-
-        $("#descriptionField_tableList > button").prop("disabled", true);
-
+        
         $.ajax({
             url: '/descriptionField/' + descriptionFieldName,
             type: 'GET',
@@ -270,10 +316,17 @@ file that was distributed with this source code.
                     clearForm();
                     $("#descriptionField_formModifyBtn").removeClass("hide");
                     $("#descriptionField_formSaveBtn").addClass("hide")
+                    if(response.descriptionField.sensitiveData == true ){
+                        $('#sensitiveDataCheked').bootstrapToggle('on');
+                    }else{
+                        $('#sensitiveDataCheked').bootstrapToggle('off');
+                    }
+
                     mergeForm(response.descriptionField);
+                 
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -287,7 +340,6 @@ file that was distributed with this source code.
         }*/
 
         var descriptionFieldName = $(this).attr("data-descriptionFieldName");
-
         $("#descriptionField_tableList > button").prop("disabled", true);
 
         $.ajax({
@@ -300,7 +352,7 @@ file that was distributed with this source code.
                     load('/descriptionFields');
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -315,17 +367,26 @@ file that was distributed with this source code.
 
         var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
 
-        if(!data.descriptionField.name) {
+        if (!data.descriptionField.name) {
             gritter.show($("#message_requiredFields").text(), false);
         }
 
-        if(!pattern.test(data.descriptionField.name)) {
+        if (!pattern.test(data.descriptionField.name)) {
             return;
         }
 
         if (!checkRequiredFields(data.descriptionField)) {
             gritter.show($("#message_requiredFields").text(), false);
             return;
+        }
+        var checkbox = document.getElementById('sensitiveDataCheked');
+
+        var isChecked = checkbox.checked;
+
+        if (isChecked) {
+            data.descriptionField.sensitiveData = true
+        } else {
+            data.descriptionField.sensitiveData = false
         }
 
         $.ajax({
@@ -336,36 +397,49 @@ file that was distributed with this source code.
             contentType: 'application/json',
             success: function (response) {
                 gritter.show(response.message, response.status, response.errors);
+                console.log(response)
                 if (response.status) {
                     load('/descriptionFields');
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
     });
 
+ 
     $("#descriptionField_formBtn").on('click', "#descriptionField_formModifyBtn", function () {
-        var data = new Object();
-        data.descriptionField = serialize();
+            var data = new Object();
+            data.descriptionField = serialize();
 
-        var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
+            var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
 
-        if(!pattern.test(data.descriptionField.name)) {
-            return;
-        }
+            if (!pattern.test(data.descriptionField.name)) {
+                return;
+            }            
+           
+        
+            var checkbox =  $("#sensitiveDataCheked")
+           
 
+            var isChecked = ($("#sensitiveDataCheked").prop('checked'))
+    
+            if (isChecked) {
+                data.descriptionField.sensitiveData = true
+            } else {
+                data.descriptionField.sensitiveData = false
+            }
         if (!checkRequiredFields(data.descriptionField)) {
             gritter.show($("#message_requiredFields").text(), false);
             return;
         }
-
+        console.log(data.descriptionField)
         $.ajax({
-            url: '/descriptionField/'+data.descriptionField.name,
+            url: '/descriptionField/' + data.descriptionField.name,
             type: 'PUT',
-            data: JSON.stringify(data),
             dataType: 'json',
+            data: JSON.stringify(data),
             contentType: 'application/json',
             success: function (response) {
                 gritter.show(response.message, response.status, response.errors);
@@ -373,7 +447,7 @@ file that was distributed with this source code.
                     load('/descriptionFields');
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -383,7 +457,7 @@ file that was distributed with this source code.
         var label = $(this).closest(".list-group-item").find('.keywordEnumeration').text();
 
         $(this).closest(".list-group-item").remove();
-        $('#keywordSelectDefault').find('[value="'+label+'"]').remove();
+        $('#keywordSelectDefault').find('[value="' + label + '"]').remove();
 
         var nbResult = $("#keywordEnumList").find(".list-group-item").length;
         if (nbResult == 0) {
@@ -410,11 +484,11 @@ file that was distributed with this source code.
             option = $("<option></option>").val(inputAddEnumeration).text(inputAddEnumeration);
         }
         template.find(".keywordEnumeration")
-                .text(inputAddEnumeration)
-                .attr('data-Enumeration', inputAddEnumeration)
-                .attr('data-EnumNames', inputAddEnumName);
+            .text(inputAddEnumeration)
+            .attr('data-Enumeration', inputAddEnumeration)
+            .attr('data-EnumNames', inputAddEnumName);
         template.find(".keywordEnumName")
-                .text(inputAddEnumName);
+            .text(inputAddEnumName);
 
         $("#keywordEnumList").append(template);
         $('#keywordDefaultValue').addClass('hide');
@@ -427,33 +501,33 @@ file that was distributed with this source code.
     });
 
     // Properties form
-    $('input[type=radio][name=type]').on('change', function() {
+    $('input[type=radio][name=type]').on('change', function () {
         var type = $(this).val();
         $('#keywordDefaultValue, #textPropertyDefaultValue, #numberPropertyDefaultValue, #booleanPropertyDefaultValue, #keywordInputModeForm, #keywordRefForm, #keywordSelectDefault, #dateWithTimeGroup, #defaultTodayDateGroup, #keywordEnumForm').addClass('hide');
         $('#keywordEnumList').empty();
         $('#keywordSelectDefault').find("[name='defaultValue'] option:not(:first)").remove();
 
         switch (type) {
-            case "name" :
+            case "name":
                 $('#keywordInputModeForm').removeClass('hide');
                 $('#keywordDefaultValue').removeClass('hide');
                 $('#keywordDefault').prop('checked', true);
                 break;
 
-            case "text" :
+            case "text":
                 $('#textPropertyDefaultValue').removeClass('hide');
                 break;
 
-            case "date" :
+            case "date":
                 $('#dateWithTimeGroup').removeClass('hide');
                 $('#defaultTodayDateGroup').removeClass('hide');
                 break;
 
-            case "number" :
+            case "number":
                 $('#numberPropertyDefaultValue').removeClass('hide');
                 break;
 
-            case "boolean" :
+            case "boolean":
                 $('#booleanPropertyDefaultValue').removeClass('hide');
                 break;
         }
@@ -481,7 +555,7 @@ file that was distributed with this source code.
         $('#keywordDefaultValue, #keywordSelectDefault, #textPropertyDefaultValue, #numberPropertyDefaultValue, #booleanPropertyDefaultValue, #descriptionField_formModifyBtn, #dateWithTimeGroup, #defaultTodayDateGroup, #keywordEnumForm').addClass('hide');
 
         $('#descriptionField_formSaveBtn').removeClass('hide');
-        
+
         $("#keywordSelectDefault").find("select").empty();
         $("#keywordSelectDefault").find("select").append('<option></option>');
 
@@ -492,21 +566,23 @@ file that was distributed with this source code.
     }
 
     function mergeForm(descriptionField) {
-        $('#documentDescriptionPropertiesType').find('input[type=radio][name=type][value='+descriptionField.type+']').parent().addClass("active");
+        console.log(descriptionField.sensitiveData)
+        $('#documentDescriptionPropertiesType').find('input[type=radio][name=type][value=' + descriptionField.type + ']').parent().addClass("active");
         $('#propertyLabel').find('input').val(descriptionField.label);
-        $('#fieldName').find('input').val(descriptionField.name).attr("disabled",true);
+        $('#fieldName').find('input').val(descriptionField.name).attr("disabled", true);
         let formGroup = $('#fieldName').closest('.form-group');
         formGroup.removeClass('has-error');
         formGroup.removeClass('has-success');
+     
         switch (descriptionField.type) {
-            case "text" :
+            case "text":
                 $('#textPropertyDefaultValue').removeClass('hide');
                 $('#textPropertyDefaultValue').find("input").val(descriptionField.default);
                 break;
 
-            case "name" :
+            case "name":
                 $("#keywordInputModeForm").removeClass("hide");
-                
+
                 var hasEnum = false;
                 if (descriptionField.enumeration !== "" && descriptionField.enumeration !== null && descriptionField.enumeration !== undefined) {
                     hasEnum = true;
@@ -517,7 +593,7 @@ file that was distributed with this source code.
                     $('#inputAddEnumName').hide();
 
                     $('#keywordValueList').prop('checked', true);
-                    
+
                     if (descriptionField.enumNames !== "" && descriptionField.enumNames !== null && descriptionField.enumNames !== undefined) {
                         hasEnumNames = true;
                         $('#keywordKeyValueList').prop('checked', true);
@@ -549,7 +625,7 @@ file that was distributed with this source code.
 
                 break;
 
-            case "date" :
+            case "date":
                 $('#dateWithTimeGroup').removeClass('hide');
                 $('#defaultTodayDateGroup').removeClass('hide');
                 if (descriptionField.format == 'datetime') {
@@ -560,29 +636,33 @@ file that was distributed with this source code.
                 }
                 break;
 
-            case "number" :
+            case "number":
                 $('#numberPropertyDefaultValue').removeClass('hide');
                 $('#numberPropertyDefaultValue').find("input").val(descriptionField.default);
                 break;
 
-            case "boolean" :
+            case "boolean":
                 $('#booleanPropertyDefaultValue').removeClass('hide');
                 $('#booleanPropertyDefaultValue').find('.active').removeClass("active");
 
                 if (descriptionField.default == 1 || descriptionField.default == 0) {
-                    $('#booleanPropertyDefaultValue').find('[value="'+descriptionField.default+'"]').parent().addClass("active");
+                    $('#booleanPropertyDefaultValue').find('[value="' + descriptionField.default + '"]').parent().addClass("active");
                 } else {
                     $('#booleanPropertyDefaultValue').find('[value=""]').parent().addClass("active");
                 }
                 break;
+
         }
+
+       
+
     }
 
     function checkRequiredFields(descriptionField) {
         var requiredFields = ["name", "label", "type"];
 
         var error = 0;
-        $.each(requiredFields, function( i, val ) {
+        $.each(requiredFields, function (i, val) {
             if (descriptionField[val] == null || descriptionField[val] == "undefined" || descriptionField[val] == "") {
                 error++;
                 return;
@@ -596,18 +676,19 @@ file that was distributed with this source code.
         return true;
     }
 
-    function serialize () {
+    function serialize() {
         var type = $('.active > input[type=radio][name=type]').val();
 
         var field = {
-            name         : $('#fieldName').find('input').val(),
-            label        : $('#propertyLabel').find('input').val(),
-            type         : type,
+            name: $('#fieldName').find('input').val(),
+            label: $('#propertyLabel').find('input').val(),
+            type: type,
+            sensitiveData: "",
         };
 
 
         // Default value
-        switch(field['type']) {
+        switch (field['type']) {
             case "name":
                 field = serializeName(field);
                 break;
@@ -633,7 +714,7 @@ file that was distributed with this source code.
 
             case "date":
                 if ($('#dateWithTime').prop('checked') === true) {
-                    field['format'] ='datetime';
+                    field['format'] = 'datetime';
                 }
                 if ($('#defaultTodayDate').prop('checked') === true) {
                     field['default'] = "now";
@@ -672,12 +753,12 @@ file that was distributed with this source code.
         return field;
     }
 
-    $("#descriptionField_formContent").on("keyup","[name='fieldName']", function(){
+    $("#descriptionField_formContent").on("keyup", "[name='fieldName']", function () {
         var input = $(this);
         var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
         var formGroup = input.closest('.form-group');
 
-        if(!input.val()) {
+        if (!input.val()) {
             formGroup.removeClass('has-error');
             formGroup.removeClass('has-success');
         } else if (pattern.test(input.val())) {
@@ -687,7 +768,7 @@ file that was distributed with this source code.
         }
     });
 
-    $('#keywordInputModeForm .radio').on('change', function(e) {
+    $('#keywordInputModeForm .radio').on('change', function (e) {
         var value = $(this).find('input').val();
         switch (value) {
             case 'keywordValueList':
