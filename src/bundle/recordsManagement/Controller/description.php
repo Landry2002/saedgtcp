@@ -159,7 +159,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      *
      * @return array The result of the research
      */
-    public function search($description = null, $text = null, array $archiveArgs = [], $checkAccess = true, $maxResults = null)
+    public function search($description = null, $text = null, array $archiveArgs = [], $Create = true, $maxResults = null)
     {
         list($queryString, $queryParams) = $this->getQueryStringAndParams($description, $text, $archiveArgs, $checkAccess);
 

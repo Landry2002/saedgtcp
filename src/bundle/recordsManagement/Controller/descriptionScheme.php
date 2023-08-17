@@ -145,7 +145,7 @@ class descriptionScheme
     {
         $descriptionField = \laabs::newInstance('recordsManagement/descriptionField');
         $descriptionField->name = $schemeProperty->name;
-
+        $descriptionField->sensitiveData = $schemeProperty->sensitiveData;
         if (!empty($schemeProperty->summary)) {
             $descriptionField->label = $schemeProperty->summary;
         } else {
