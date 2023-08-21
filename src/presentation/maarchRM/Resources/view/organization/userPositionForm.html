@@ -68,7 +68,6 @@
             datumTokenizer: Bloodhound.tokenizers.obj.whitespace('displayName'),
             queryTokenizer: Bloodhound.tokenizers.whitespace,
             prefetch: {url: '/user/todisplay', ttl: '0'},
-            limit: 100
         });
         users.initialize();
 
@@ -106,6 +105,7 @@
                         cb(suggestions);
                     });
                 },
+                limit: Number.MAX_VALUE,
                 skipCache: true
             }
         ).on('typeahead:selected', function($event, suggestion, source) {

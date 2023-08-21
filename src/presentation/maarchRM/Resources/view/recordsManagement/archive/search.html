@@ -155,6 +155,11 @@
         background-color: #23aae5;
         border-color: #199cd5;
     }
+    #orgTypeahead {
+  min-height: 300px;
+  max-height: 400px;  
+  overflow-y: auto;
+}
 </style>
 <script src="/public/js/bootstrap-toggle/bootstrap-toggle.js"></script>
 <script>
@@ -908,7 +913,6 @@
             url: '/organizations/todisplay?orgUnit=true',
             ttl: '0'
         },
-        limit: 100
     });
 
     window.localStorage.clear();
@@ -918,7 +922,8 @@
     $('#orgTypeahead').typeahead({
         hint: true,
         highlight: true,
-        minLength: 2
+        minLength: 2,
+        maxHeight:10
     }, {
         name: 'organizations',
         displayKey: 'displayName',
@@ -952,6 +957,7 @@
                 cb(suggestions);
             });
         },
+        limit: Number.MAX_VALUE,
         skipCache: true
     }).on('typeahead:selected', function ($event, suggestion, source) {
         if (suggestion.orgId) {

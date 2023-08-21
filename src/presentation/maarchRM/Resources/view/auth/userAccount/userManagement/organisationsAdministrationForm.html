@@ -29,10 +29,15 @@
         </div>
     </div>
 </div>
-<span class="hide" id="whatAmI"><?merge whatAmI ?></span>
-<span class="hide" id="ownerOrgId"><?merge user.ownerOrgId ?></span>
+<span class="hide" id="whatAmI">
+    <?merge whatAmI ?>
+</span>
+<span class="hide" id="ownerOrgId">
+    <?merge user.ownerOrgId ?>
+</span>
 <span class="hide" id="noServiceFound">No service found</span>
 <span class="hide" id="editMyProfile">true</span>
+
 
 <script>
 
@@ -95,7 +100,7 @@
                     cb(suggestions);
                 });
             },
-            limit: Number.MAX_VALUE,
+            limit: 2,
             skipCache: true
         }
     ).on('typeahead:selected', function($event, suggestion, source) {
