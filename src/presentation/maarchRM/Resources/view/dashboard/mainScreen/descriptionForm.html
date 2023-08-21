@@ -293,12 +293,15 @@ input:invalid {
             formGroup.data('description', descriptionField);
 
             div.append(field);
+            console.log(descriptionField)
 
             if (descriptionField.required) {
                 label.append($("<span style='color: red'>").text(" *"));
                 field.attr("data-required", descriptionField.required);
             }
-
+            if (descriptionField.sensitiveData == true) {
+                 label.append($(" <i class='fa fa-user' />"));
+            }
             if (descriptionField.readonly) {
                 field.attr("data-readonly", descriptionField.readonly);
             }
