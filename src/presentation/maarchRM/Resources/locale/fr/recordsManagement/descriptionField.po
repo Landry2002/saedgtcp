@@ -146,8 +146,8 @@ msgstr "Non"
 msgid "Yes"
 msgstr "Oui"
 
-msgid "sensitiveData"
-msgstr " donnée sensible"
+msgid "SensitiveData"
+msgstr "Donnée sensible"
 
 msgid "This field is defined on an extension and can not be managed in this panel. Contact the system operator to know more."
 msgstr "Ce champ est défini dans une configuration d'extension et ne peut être géré à partir de cet écran. Contactez l'opérateur du système pour en savoir plus."
