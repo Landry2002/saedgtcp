@@ -32,18 +32,25 @@ class Certificate implements archiveDescriptionInterface
 {
     protected $sdoFactory;
 
+    public $view;
+
     /**
      * Constructor
+     *
      * @param \dependency\sdo\Factory                      $sdoFactory The sdo factory
      * @param \dependency\localisation\TranslatorInterface $translator Translator
+     * @param \dependency\html\Document $view         The view
+     * @param \dependency\json\JsonObject                  $json
      */
     public function __construct(
         \dependency\sdo\Factory $sdoFactory,
-        \dependency\localisation\TranslatorInterface $translator
+        \dependency\localisation\TranslatorInterface $translator,
+        \dependency\html\Document $view
     ) {
         $this->sdoFactory = $sdoFactory;
         $this->translator = $translator;
         $this->translator->setCatalog('certificate/messages');
+        $this->view = $view;
     }
 
     public function createCertificate($message)
@@ -60,24 +67,40 @@ class Certificate implements archiveDescriptionInterface
         }
         $certificate->certificateType = $message->type;
         $certificate->certificationDate = \laabs::newTimestamp();
-        $pdf = $this->createCertificatePdf($certificate);
-        $certificateArchive = $this->sendCertificate($message, $pdf);
+        $certificate->messageReference = $message->reference;
+        $certificate->senderOrgOrgName = $message->senderOrg->orgName;
+        $certificate->senderContact = $message->recipientOrg->contact ?? [];
+        $certificate->recipientOrgOrgName = $message->recipientOrg->orgName;
+        $certificate->recipientContact = $message->senderOrg->contact ?? [];
+        $certificate->archives = $message->archive ?? [];
+        // TODO ajouter la taille totale (en prenant en compte les sous-archives) en temps voulu
+        // if (!empty($certificate->archives)) {
+        //     foreach ($certificate->archives as $archive) {
+        //         $archive->totalSize = 0;
+        //         foreach ($archive->digitalResources as $digitalResource) {
+        //             $archive->totalSize += $digitalResource->size;
+        //         }
+        //     }
+        // }
+
+        $certificatePdfPath = $this->createCertificatePdf($certificate);
+        $certificateArchive = $this->sendCertificate($message, $certificatePdfPath);
 
         return $certificateArchive->archiveId;
     }
 
-    public function sendCertificate($message, string $certificate)
+    public function sendCertificate($message, string $certificatePdfPath)
     {
         $archiveController = \laabs::newController("recordsManagement/archive");
         $archive = $archiveController->newArchive();
         $archive->descriptionClass = 'lifeCycle/Certificate';
 
         $digitalResourceController = \laabs::newController("digitalResource/digitalResource");
-        $messageResource = $digitalResourceController->createFromContents($certificate);
+        $messageResource = $digitalResourceController->createFromFile($certificatePdfPath);
         $messageResource->archiveId = $archive->archiveId;
-        $messageResource->puid = "fmt/17";
-        $messageResource->mimetype = "application/pdf";
-        $digitalResourceController->getHash($messageResource, "SHA256");
+        $messageResource->hashAlgorithm = "SHA256";
+        $messageResource->hash = \laabs\hash_stream($messageResource->hashAlgorithm, $messageResource->gethandler());
+
         $archive->digitalResources[] = $messageResource;
 
         $archive->archiverOrgRegNumber = (string) $message->senderOrgRegNumber;
@@ -100,8 +123,15 @@ class Certificate implements archiveDescriptionInterface
         $context = array_merge(get_object_vars($message), get_object_vars($archive));
         $filePlanPosition = $archiveController->resolveStoragePath($context);
 
+        try {
+            $certificateArchive = $archiveController->deposit($archive, $filePlanPosition);
+        } catch (Exception $e) {
+            \laabs::newException("lifeCycle/certificate", "error while creating certificate");
+        }
 
-        return $archiveController->deposit($archive, $filePlanPosition);
+        unlink($certificatePdfPath);
+
+        return $certificateArchive;
     }
 
     /**
@@ -111,52 +141,30 @@ class Certificate implements archiveDescriptionInterface
      *
      * @return string return a pdf as a string
      */
-    public function createCertificatePdf($certificate)
+    public function createCertificatePdf($certificate = null)
     {
-        $logoPath = dirname(getcwd()) . '/src/presentation/maarchRM/Resources/public/img/RM.jpg';
-        $title = \laabs::configuration('presentation.maarchRM')['title'];
+        $wkhtmltopdf = \laabs::newService('dependency/fileSystem/plugins/wkhtmltopdf');
+        $fragment = $this->view->createDocumentFragment();
+        $fragment->appendHtmlFile("lifeCycle/automaticCertificate.html");
 
-        $fpdf = \laabs::newService('dependency/PDF/Factory')->getFpdf();
-        $fpdf->AddPage();
-        $fpdf->Image($logoPath, 10, 12, 20);
-        $fpdf->SetFont('Arial', '', 20);
-        $fpdf->SetX(40);
-        $fpdf->Write(10, utf8_decode($this->translator->getText($certificate->certificateType)));
-        $fpdf->Ln();
+        $certificate->certificateType = $this->translator->getText($certificate->certificateType);
+        $this->view->setSource('logo',  \laabs::configuration('presentation.maarchRM')['logo'];
+        $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
+        $this->view->setSource("certificate", $certificate);
 
-        $fpdf->setY($fpdf->GetY() + 20);
-        $fpdf->SetFont('Arial', 'B', 12);
-        $fpdf->Write(12, utf8_decode($this->translator->getText("Archiver : ")));
-        $fpdf->SetFont('Arial', '', 12);
-        $fpdf->Write(12, utf8_decode($certificate->archiverDisplayName));
-        $fpdf->Ln();
+        $this->view->translate();
+        $this->view->merge($fragment);
+        $html = $this->view->saveHtml($fragment);
 
-        // $fpdf->setY($fpdf->GetY() + 20);
-        $fpdf->SetFont('Arial', 'B', 12);
-        $fpdf->Write(12, utf8_decode($this->translator->getText("Operation Type : ")));
-        $fpdf->SetFont('Arial', '', 12);
-        $fpdf->Write(12, utf8_decode($certificate->certificateType));
-        $fpdf->Ln();
+        $exportDirectory = \laabs\tempdir();
+        $htmlFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.html';
+        $pathToPdfFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.pdf';
+        file_put_contents($htmlFile, $html);
 
-        $fpdf->SetFont('Arial', 'B', 12);
-        $fpdf->Write(12, utf8_decode($this->translator->getText("Related archive(s) : ")));
-        $fpdf->Ln();
-        $fpdf->SetFont('Arial', '', 12);
-        foreach ($certificate->archiveUnits as $archiveUnit) {
-            $fpdf->SetX(15);
-            $fpdf->Write(12, utf8_decode($this->translator->getText("Identifier : ") . $archiveUnit['archiveId']));
-            $fpdf->Ln();
-        }
+        $wkhtmltopdf->send($htmlFile, $pathToPdfFile);
+        unlink($htmlFile);
 
-        // $fpdf->setY($fpdf->GetY() + 20);
-        $fpdf->SetFont('Arial', 'B', 12);
-        $fpdf->Write(12, utf8_decode($this->translator->getText("Operation date : ")));
-        $fpdf->SetFont('Arial', '', 12);
-        $fpdf->Write(12, utf8_decode($certificate->certificationDate));
-        $fpdf->Ln();
-
-        return $fpdf->Output('S');
-        // $fpdf->Output('F', '/var/www/laabs/data/maarchRM/tmp/test.pdf', true);
+        return $pathToPdfFile;
     }
 
     /**

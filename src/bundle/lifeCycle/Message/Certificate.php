@@ -56,9 +56,51 @@ class Certificate
     public $certificateType;
 
     /**
-     * The list of event's column
+     * Date of certification
      *
      * @var timestamp
      */
     public $certificationDate;
+
+    /**
+     * Message reference
+     *
+     * @var string
+     */
+    public $messageReference;
+
+    /**
+     * Name of senderOrd
+     *
+     * @var string
+     */
+    public $senderOrgOrgName;
+
+    /**
+     * Sender Contact
+     *
+     * @var array
+     */
+    public $senderContact;
+
+    /**
+     * Recipient OrgName
+     *
+     * @var string
+     */
+    public $recipientOrgOrgName;
+
+     /**
+     * Recipient Contact
+     *
+     * @var array
+     */
+    public $recipientContact;
+
+    /**
+     * Array of linked archives
+     *
+     * @var array
+     */
+    public $archives;
 }

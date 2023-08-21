@@ -234,6 +234,8 @@ class message
             $dataTable->setSorting(array(array(0, 'desc')));
         }
 
+        $certificateArchive = null;
+
         foreach ($messages as $message) {
             $message->size = number_format($message->size, 0, '', ' ');
 
@@ -247,7 +249,7 @@ class message
             }
 
             if (in_array($message->status, ['error', 'processError', 'validationError'])) {
-                $message->retryButton = "/medona/message/". $message->messageId . "/retry";
+                $message->retryButton = "/medona/message/" . $message->messageId . "/retry";
             }
 
             if (is_array($message->unitIdentifier)) {
@@ -354,8 +356,10 @@ class message
         } else {
             $this->view->setSource("displayableFormat", json_encode(array()));
         }
+
         $this->view->setSource('messages', $messages);
         $this->view->setSource('unitIdentifiers', $unitIdentifiers);
+        $this->view->setSource('certificateArchive', $certificateArchive);
         $this->view->merge();
 
         $this->view->translate();
