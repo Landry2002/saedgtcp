@@ -100,7 +100,7 @@
                     cb(suggestions);
                 });
             },
-            limit: 2,
+            limit: Number.MAX_VALUE,
             skipCache: true
         }
     ).on('typeahead:selected', function($event, suggestion, source) {
