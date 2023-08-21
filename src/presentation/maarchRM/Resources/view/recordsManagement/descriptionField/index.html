@@ -20,9 +20,11 @@ file that was distributed with this source code.
                 <div class="panel panel-primary">
                     <div class="panel-heading clearfix">
                         <div class="pull-left">
-                            <h4><span id='tableItemNumber'>
-                                    <?merge descriptionFields.count() ?>
-                                </span> description field(s)</h4>
+                            <h4>
+                                <span id='tableItemNumber'>
+                                    <?merge descriptionFields.count()  ?>
+                                </span> description field(s)
+                            </h4>
                         </div>
                     </div>
                     <div class="panel-body" style="padding: 0;">
@@ -112,8 +114,7 @@ file that was distributed with this source code.
                             <label class="col-md-2 control-label">Name<span style="color:red">&nbsp;*</span></label>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" name="fieldName" placeholder="Name" />
-                                <small class="help-block">The first and last character must be a letter. You must use
-                                    only letters and the special character '_'</small>
+                                <small class="help-block">The first and last character must be a letter. You must use only letters and the special character '_'</small>
                             </div>
                         </div>
                         <div class="form-group" id="propertyLabel">
@@ -134,8 +135,7 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="keywordDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="defaultValue"
-                                    placeholder="Default value" />
+                                <input type="text" class="form-control" name="defaultValue" placeholder="Default value" />
                             </div>
                         </div>
 
@@ -149,54 +149,43 @@ file that was distributed with this source code.
                             </div>
                         </div>
 
-                        <div class="form-group hide" id="keywordInputModeForm"
-                            data-translate-catalog="recordsManagement/descriptionField">
+                        <div class="form-group hide" id="keywordInputModeForm"  data-translate-catalog="recordsManagement/descriptionField">
                             <label class="col-md-2 control-label">Input mode</label>
                             <div class="col-md-8">
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordDefault"
-                                            value="keywordDefault" checked>Input
+                                        <input type="radio" name="keywordInputMode" id="keywordDefault" value="keywordDefault" checked>Input
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordValueList"
-                                            value="keywordValueList">Simple list
+                                        <input type="radio" name="keywordInputMode" id="keywordValueList"value="keywordValueList">Simple list
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordKeyValueList"
-                                            value="keywordKeyValueList">List with labels
+                                        <input type="radio" name="keywordInputMode" id="keywordKeyValueList" value="keywordKeyValueList">List with labels
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label>
-                                        <input type="radio" name="keywordInputMode" id="keywordExternalRef"
-                                            value="keywordExternalRef">External repository
+                                        <input type="radio" name="keywordInputMode" id="keywordExternalRef" value="keywordExternalRef">External repository
                                     </label>
                                 </div>
                                 <br>
-
                             </div>
                         </div>
 
-                        <div class="form-group hide" id="keywordEnumForm"
-                            data-translate-catalog="recordsManagement/descriptionField">
+                        <div class="form-group hide" id="keywordEnumForm" data-translate-catalog="recordsManagement/descriptionField">
                             <label class="col-md-2 control-label">Values</label>
                             <div class="col-md-8">
                                 <div class="input-group" style="border-radius: 4px 0 0 4px;">
                                     <span class="input-group-addon" style="width: 0; padding: 0; border: 0;"></span>
-                                    <input type='text' id="inputAddEnumeration" class="form-control col-md-6"
-                                        name="keywordEnumField" placeholder="Identifier"
-                                        style="border-radius: 4px 0 0 4px;" />
+                                    <input type='text' id="inputAddEnumeration" class="form-control col-md-6"  name="keywordEnumField" placeholder="Identifier" style="border-radius: 4px 0 0 4px;" />
                                     <span class="input-group-addon" style="width: 0; padding: 0; border:0;"></span>
-                                    <input type='text' id="inputAddEnumName" class="form-control col-md-6"
-                                        name="keywordEnumField" placeholder="Label" style="display: none;" />
+                                    <input type='text' id="inputAddEnumName" class="form-control col-md-6" name="keywordEnumField" placeholder="Label" style="display: none;" />
                                     <div class="input-group-btn">
-                                        <button type="button" class="btn btn-success" id="btnAddEnumField"><span
-                                                class="fa fa-plus"></span></button>
+                                        <button type="button" class="btn btn-success" id="btnAddEnumField"><span  class="fa fa-plus"></span></button>
                                     </div>
                                 </div>
                             </div>
@@ -204,8 +193,7 @@ file that was distributed with this source code.
                         </div>
 
 
-                        <div class="form-group hide" id="keywordRefForm"
-                            data-translate-catalog="recordsManagement/descriptionField">
+                        <div class="form-group hide" id="keywordRefForm" data-translate-catalog="recordsManagement/descriptionField">
                             <label class="col-md-2 control-label">Reference</label>
                             <?hinclude recordsManagement/descriptionField/fileUpload.html ?>
                         </div>
@@ -214,8 +202,7 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="textPropertyDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="defaultValue"
-                                    placeholder="Default value" />
+                                <input type="text" class="form-control" name="defaultValue"  placeholder="Default value" />
                             </div>
                         </div>
 
@@ -223,8 +210,7 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="numberPropertyDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
                             <div class="col-md-8">
-                                <input type='number' class="form-control" name="defaultValue"
-                                    placeholder="Default value" />
+                                <input type='number' class="form-control" name="defaultValue" placeholder="Default value" />
                             </div>
                         </div>
 
@@ -234,16 +220,13 @@ file that was distributed with this source code.
                             <div class="col-md-8">
                                 <div class="btn-group" data-toggle="buttons">
                                     <label class="btn btn-default">
-                                        <input type="radio" name="defaultValue" autocomplete="off" value="0"><i
-                                            class="fa fa-times"></i>
+                                        <input type="radio" name="defaultValue" autocomplete="off" value="0"><i  class="fa fa-times"></i>
                                     </label>
                                     <label class="btn btn-default active">
-                                        <input type="radio" name="defaultValue" autocomplete="off" value=""
-                                            checked>&nbsp;
+                                        <input type="radio" name="defaultValue" autocomplete="off" value=""  checked>&nbsp;
                                     </label>
                                     <label class="btn btn-default">
-                                        <input type="radio" name="defaultValue" autocomplete="off" value="1"><i
-                                            class="fa fa-check"></i>
+                                        <input type="radio" name="defaultValue" autocomplete="off" value="1"><i class="fa fa-check"></i>
                                     </label>
                                 </div>
                             </div>
@@ -253,26 +236,22 @@ file that was distributed with this source code.
                         <div class="form-group hide" id="defaultTodayDateGroup">
                             <label id="toggleText" class="col-md-2 control-label">Today's date by default</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="defaultTodayDate"
-                                    id="defaultTodayDate" data-toggle="toggle">
+                                <input type="checkbox" class="disableToggle" name="defaultTodayDate"id="defaultTodayDate" data-toggle="toggle">
                             </div>
                         </div>
                         <div class="form-group hide" id="dateWithTimeGroup">
                             <label id="toggleText" class="col-md-2 control-label">With time</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime"
-                                    data-toggle="toggle">
+                                <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime" data-toggle="toggle">
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="col-md-10">
                     <div class="pull-right" id="descriptionField_formBtn">
-                        <button type="button" class="btn btn-default"
-                            id="descriptionField_formCancelBtn">Cancel</button>
+                        <button type="button" class="btn btn-default" id="descriptionField_formCancelBtn">Cancel</button>
                         <button type="button" class="btn btn-success" id="descriptionFi••••••••••••••••eld_formSaveBtn">Save</button>
-                        <button type="button" class="btn btn-warning hide"
-                            id="descriptionField_formModifyBtn">Modify</button>
+                        <button type="button" class="btn btn-warning hide" id="descriptionField_formModifyBtn">Modify</button>
                     </div>
                 </div>
             </div>
@@ -383,11 +362,7 @@ file that was distributed with this source code.
 
         var isChecked = checkbox.checked;
 
-        if (isChecked) {
-            data.descriptionField.sensitiveData = true
-        } else {
-            data.descriptionField.sensitiveData = false
-        }
+        data.descriptionField.sensitiveData = checkbox.checked;
 
         $.ajax({
             url: '/descriptionField',
@@ -424,11 +399,8 @@ file that was distributed with this source code.
 
             var isChecked = ($("#sensitiveDataCheked").prop('checked'))
     
-            if (isChecked) {
-                data.descriptionField.sensitiveData = true
-            } else {
-                data.descriptionField.sensitiveData = false
-            }
+            data.descriptionField.sensitiveData = checkbox.checked;
+            
         if (!checkRequiredFields(data.descriptionField)) {
             gritter.show($("#message_requiredFields").text(), false);
             return;
