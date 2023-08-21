@@ -81,6 +81,55 @@ class journal
             $bundle = strtok($eventType, '/');
             $name = strtok('');
             switch ($bundle) {
+                case 'auth':
+                    $domainLabel = 'Authorization';
+                    switch ($name) {
+                        case 'addPrivilegeToRole':
+                            $objectType = 'auth/addPrivilegeToRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'removePrivilegeToRole':
+                            $objectType = 'auth/removePrivilegeToRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'userAddRole':
+                            $objectType = 'auth/userAddRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'userCreation':
+                            $objectType = 'auth/userCreation';
+                            // $domainLabel = '';
+                            break;
+                        case 'userDisabled':
+                            $objectType = 'auth/userDisabled';
+                            // $domainLabel = '';
+                            break;
+                        case 'userEnabled':
+                            $objectType = 'auth/userEnabled';
+                            // $domainLabel = '';
+                            break;
+                        case 'userLock':
+                            $objectType = 'auth/userLock';
+                            // $domainLabel = '';
+                            break;
+                        case 'userModification':
+                            $objectType = 'auth/userModification';
+                            // $domainLabel = '';
+                            break;
+                        case 'userPasswordModification':
+                            $objectType = 'auth/userPasswordModification';
+                            // $domainLabel = '';
+                            break;
+                        case 'userRemoveRole':
+                            $objectType = 'auth/userRemoveRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'userUnlock':
+                            $objectType = 'auth/userUnlock';
+                            // $domainLabel = '';
+                            break;
+                    }
+                    break;
                 case 'recordsManagement':
                     $domainLabel = 'Archive';
                     $objectType = 'recordsManagement/archive';

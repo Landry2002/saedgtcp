@@ -21,7 +21,7 @@
                     <li>
                         <a href="#messageLifeCycleTab" data-toggle="tab">Historique</a>
                     </li>
-                    <?merge messages[0].certificateArchiveIdentifier.isnotnull() ?>
+                    <?merge certificateArchive.isnotnull() ?>
                         <li>
                             <a href="#messageCertificateTab" data-toggle="tab" id="messageCertificateTabHandler">Certificate</a>
                         </li>
@@ -42,7 +42,7 @@
                         <?merge messages[0].lifeCycleEvent $lifeCycleEvent ?>
                         <?hinclude lifeCycle/objectLifeCycle.html ?>
                     </div>
-                    <?merge messages[0].certificateArchiveIdentifier.isnotnull() ?>
+                    <?merge certificateArchive.isnotnull() ?>
                         <div class="tab-pane" id="messageCertificateTab" style="padding:14px;">
                             <?hinclude dashboard/mainScreen/documentInformation.html ?>
                         </div>

@@ -234,6 +234,8 @@ class message
             $dataTable->setSorting(array(array(0, 'desc')));
         }
 
+        $certificateArchive = null;
+
         foreach ($messages as $message) {
             if (is_null($message->size)) {
                 $message->size = 0;
@@ -357,8 +359,10 @@ class message
         } else {
             $this->view->setSource("displayableFormat", json_encode(array()));
         }
+
         $this->view->setSource('messages', $messages);
         $this->view->setSource('unitIdentifiers', $unitIdentifiers);
+        $this->view->setSource('certificateArchive', $certificateArchive);
         $this->view->merge();
 
         $this->view->translate();
