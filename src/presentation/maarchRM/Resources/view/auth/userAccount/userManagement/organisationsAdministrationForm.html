@@ -43,7 +43,6 @@
         datumTokenizer: Bloodhound.tokenizers.obj.whitespace('displayName'),
         queryTokenizer: Bloodhound.tokenizers.whitespace,
         prefetch: {url: displayOrganizationsUrl, ttl: '0'},
-        limit: 100
     });
 
     organizations.initialize();
@@ -96,6 +95,7 @@
                     cb(suggestions);
                 });
             },
+            limit: Number.MAX_VALUE,
             skipCache: true
         }
     ).on('typeahead:selected', function($event, suggestion, source) {
@@ -142,7 +142,9 @@
 
     //add Organizations
     $("#addOrg").on('click', function() {
+
         if(suggestion = $("#orgTypeahead").prop('org')) {
+            
             addOrg(suggestion.displayName, suggestion.orgId, suggestion.ownerOrgName, suggestion.ownerOrgId);
             $("#orgTypeahead").val('');
         }
