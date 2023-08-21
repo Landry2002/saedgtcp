@@ -113,8 +113,7 @@ class descriptionField
             throw $e;
         }
     }
-
-
+    
     /**
      * Read a field
      * @param string $name The field name
