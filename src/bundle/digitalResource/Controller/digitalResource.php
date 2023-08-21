@@ -288,6 +288,8 @@ class digitalResource
 
         $resource->hashAlgorithm = $hashAlgorithm;
         $resource->hash = \laabs\hash_stream($hashAlgorithm, $resource->gethandler());
+
+        return $resource;
     }
 
     /**

@@ -46,12 +46,12 @@ class journal
      * @param \dependency\localisation\TranslatorInterface $translator
      */
     public function __construct(
-            \dependency\html\Document $view,
-            \dependency\sdo\Factory $sdoFactory,
-            $eventsFormat,
-            \dependency\json\JsonObject $json,
-            \dependency\localisation\TranslatorInterface $translator)
-    {
+        \dependency\html\Document $view,
+        \dependency\sdo\Factory $sdoFactory,
+        $eventsFormat,
+        \dependency\json\JsonObject $json,
+        \dependency\localisation\TranslatorInterface $translator
+    ) {
         $this->view = $view;
         $this->sdoFactory = $sdoFactory;
         $this->eventsFormat = $eventsFormat;
@@ -82,6 +82,55 @@ class journal
             $name = strtok('');
 
             switch ($bundle) {
+                case 'auth':
+                    $domainLabel = 'Authorization';
+                    switch ($name) {
+                        case 'addPrivilegeToRole':
+                            $objectType = 'auth/addPrivilegeToRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'removePrivilegeToRole':
+                            $objectType = 'auth/removePrivilegeToRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'userAddRole':
+                            $objectType = 'auth/userAddRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'userCreation':
+                            $objectType = 'auth/userCreation';
+                            // $domainLabel = '';
+                            break;
+                        case 'userDisabled':
+                            $objectType = 'auth/userDisabled';
+                            // $domainLabel = '';
+                            break;
+                        case 'userEnabled':
+                            $objectType = 'auth/userEnabled';
+                            // $domainLabel = '';
+                            break;
+                        case 'userLock':
+                            $objectType = 'auth/userLock';
+                            // $domainLabel = '';
+                            break;
+                        case 'userModification':
+                            $objectType = 'auth/userModification';
+                            // $domainLabel = '';
+                            break;
+                        case 'userPasswordModification':
+                            $objectType = 'auth/userPasswordModification';
+                            // $domainLabel = '';
+                            break;
+                        case 'userRemoveRole':
+                            $objectType = 'auth/userRemoveRole';
+                            // $domainLabel = '';
+                            break;
+                        case 'userUnlock':
+                            $objectType = 'auth/userUnlock';
+                            // $domainLabel = '';
+                            break;
+                    }
+                    break;
                 case 'recordsManagement':
                     $domainLabel = 'Archive';
                     $objectType = 'recordsManagement/archive';
