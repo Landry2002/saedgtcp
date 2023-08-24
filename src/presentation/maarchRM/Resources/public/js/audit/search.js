@@ -191,7 +191,7 @@ $('#eventName').typeahead(
                 var display =
                     "<span>"
                     + name
-                    + "</span><br>";
+                    + "</span><br>$folderId";
                 return display;
             }
         },
