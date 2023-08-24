@@ -37,8 +37,11 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      *
      * @return void
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, $fuzzyDateSearchFields = [], $fuzzyIdSearchFields = [])
-    {
+    public function __construct(
+        \dependency\sdo\Factory $sdoFactory,
+        $fuzzyDateSearchFields = [],
+        $fuzzyIdSearchFields = []
+    ) {
         $this->sdoFactory = $sdoFactory;
         $this->fuzzyDateSearchFields = $fuzzyDateSearchFields;
         $this->fuzzyIdSearchFields = $fuzzyIdSearchFields;
@@ -69,7 +72,10 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         $descriptionObject->text .= $this->convertReturnCharToSpace($this->getText($archive->descriptionObject));
 
         if ($fullText) {
-            $descriptionObject->text .= PHP_EOL . $this->convertReturnCharToSpace($fullText);
+            // Substring fulltext return in order to be sure indexation is realized.
+            // Postgresql tsvector length must be less  than 1 Mo
+            // cf https://www.postgresql.org/docs/current/textsearch-limitations.html
+            $descriptionObject->text .= PHP_EOL . substr($this->convertReturnCharToSpace($fullText), 0, 9000);
         }
 
         $descriptionObject->description = json_encode($archive->descriptionObject);
@@ -159,11 +165,28 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      *
      * @return array The result of the research
      */
-    public function search($description = null, $text = null, array $archiveArgs = [], $checkAccess = true, $maxResults = null)
-    {
-        list($queryString, $queryParams) = $this->getQueryStringAndParams($description, $text, $archiveArgs, $checkAccess);
+    public function search(
+        $description = null,
+        $text = null,
+        array $archiveArgs = [],
+        $checkAccess = true,
+        $maxResults = null
+    ) {
+        list($queryString, $queryParams) = $this->getQueryStringAndParams(
+            $description,
+            $text,
+            $archiveArgs,
+            $checkAccess
+        );
 
-        $archiveUnits = $this->sdoFactory->find('recordsManagement/archiveUnit', $queryString, $queryParams, false, false, $maxResults);
+        $archiveUnits = $this->sdoFactory->find(
+            'recordsManagement/archiveUnit',
+            $queryString,
+            $queryParams,
+            false,
+            false,
+            $maxResults
+        );
 
         foreach ($archiveUnits as $archiveUnit) {
             if (!empty($archiveUnit->description)) {
@@ -180,7 +203,11 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         array $archiveArgs = [],
         $checkAccess = true
     ) {
-        $queryParts = \laabs::newController('recordsManagement/archive')->getArchiveQueryParts($archiveArgs, $queryParams, $checkAccess);
+        $queryParts = \laabs::newController('recordsManagement/archive')->getArchiveQueryParts(
+            $archiveArgs,
+            $queryParams,
+            $checkAccess
+        );
         $queryParts['embedded'] = '(description!=null and text!=null)';
 
         // Json
@@ -188,7 +215,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
             $parser = new \core\Language\parser();
             $assert = $parser->parseAssert($description);
 
-            $queryParts['description'] = '<?SQL '.$this->getAssertExpression($assert).' ?>';
+            $queryParts['description'] = '<?SQL ' . $this->getAssertExpression($assert) . ' ?>';
         }
         // Fulltext
         if (!empty($text)) {
@@ -197,7 +224,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
             // Normalize SQL expression for special chars, MUST FIT WITH INDEX
             $specialChars = implode('', array_keys(\laabs::NORMALIZATION_MAP));
             $translateChars = implode('', \laabs::NORMALIZATION_MAP);
-            $textPropertyExpr = "translate(text, '".$specialChars."', '".$translateChars."')";
+            $textPropertyExpr = "translate(text, '" . $specialChars . "', '" . $translateChars . "')";
 
             // Normalize searched text
             $protectedText = preg_replace('/[^\w\-\_\*]+/', ' ', \laabs::normalize($text));

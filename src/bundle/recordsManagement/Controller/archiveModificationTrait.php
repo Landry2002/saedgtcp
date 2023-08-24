@@ -960,7 +960,10 @@ trait archiveModificationTrait
                 }
                 $this->sdoFactory->update($archive, 'recordsManagement/archiveIndexationStatus');
             } catch (\Exception $e) {
-                throw new Exception("Error Processing Request", 1);
+                throw \laabs::newException(
+                    'recordsManagement/fullText',
+                    "Error while extracting full text"
+                );
             }
 
             // $logMessage = ["message" => "Archive %s extracted", "variables"=> $archive->archiveName];
