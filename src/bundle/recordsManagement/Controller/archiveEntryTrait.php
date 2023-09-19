@@ -655,6 +655,8 @@ trait archiveEntryTrait
                     $qname = \laabs\explode("/", $archive->retentionStartDate);
                     if ($qname[0] == "description" && isset($archive->descriptionObject->{$qname[1]})) {
                         $archive->retentionStartDate = \laabs::newDate($archive->descriptionObject->{$qname[1]});
+                    } elseif (strtotime($archive->retentionStartDate)) {
+                        $archive->retentionStartDate = \laabs::newDate($archive->retentionStartDate);
                     } else {
                         $archive->retentionStartDate = null;
                     }
