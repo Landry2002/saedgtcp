@@ -71,7 +71,7 @@ class AuthorizationRequestReply extends abstractMessage
         $message->schema = $requestMessage->schema;
         $message->status = "sent";
 
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
 
         $message->reference = $requestMessage->reference.'_Reply_'.date("Y-m-d_H-i-s");

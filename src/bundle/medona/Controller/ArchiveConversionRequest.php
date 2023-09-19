@@ -49,7 +49,7 @@ class ArchiveConversionRequest extends abstractMessage
         $message->schema = "medona";
         $message->type = "ArchiveConversionRequest";
         $message->status = 'processWait';
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->reference = $reference;
 
