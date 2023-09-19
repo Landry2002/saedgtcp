@@ -29,15 +29,10 @@
         </div>
     </div>
 </div>
-<span class="hide" id="whatAmI">
-    <?merge whatAmI ?>
-</span>
-<span class="hide" id="ownerOrgId">
-    <?merge user.ownerOrgId ?>
-</span>
+<span class="hide" id="whatAmI"><?merge whatAmI ?></span>
+<span class="hide" id="ownerOrgId"><?merge user.ownerOrgId ?></span>
 <span class="hide" id="noServiceFound">No service found</span>
 <span class="hide" id="editMyProfile">true</span>
-
 
 <script>
 
@@ -147,9 +142,7 @@
 
     //add Organizations
     $("#addOrg").on('click', function() {
-
         if(suggestion = $("#orgTypeahead").prop('org')) {
-            
             addOrg(suggestion.displayName, suggestion.orgId, suggestion.ownerOrgName, suggestion.ownerOrgId);
             $("#orgTypeahead").val('');
         }
