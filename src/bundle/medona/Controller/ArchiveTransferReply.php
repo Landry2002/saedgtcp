@@ -50,7 +50,7 @@ class ArchiveTransferReply extends abstractMessage
         $message->type = "ArchiveTransferReply";
         $message->schema = $transferMessage->schema;
         $message->status = "sent";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->replyCode = $replyCode;
 
@@ -66,7 +66,7 @@ class ArchiveTransferReply extends abstractMessage
         }
 
         $message->requestReference = $transferMessage->reference;
-        $message->operationDate = \laabs::newDatetime(null, "UTC");
+        $message->operationDate = \laabs::newTimestamp();
 
         $message->senderOrgRegNumber = $transferMessage->recipientOrgRegNumber;
         $message->recipientOrgRegNumber = $transferMessage->senderOrgRegNumber;

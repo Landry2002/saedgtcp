@@ -176,7 +176,7 @@ class ArchiveRestitutionRequest extends abstractMessage
         }
 
         $message->type = "ArchiveRestitutionRequest";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->reference = $reference;
         $message->status = "sent";
@@ -254,7 +254,7 @@ class ArchiveRestitutionRequest extends abstractMessage
 
         $message->schema = $requestMessage->schema;
         $message->type = "ArchiveRestitutionRequest";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->reference = $reference;
         $message->status = "sent";
 

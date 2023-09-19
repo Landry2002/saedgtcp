@@ -196,7 +196,7 @@ class ArchiveTransferSending extends abstractMessage
         }
 
         $message->type = "ArchiveTransfer";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->reference = $reference;
         $message->status = "sent";

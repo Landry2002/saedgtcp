@@ -155,7 +155,7 @@ class ArchiveDestructionRequest extends abstractMessage
         $message->schema = $schema;
         $message->type = "ArchiveDestructionRequest";
         $message->status = 'sent';
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->reference = $reference;
 
@@ -377,7 +377,7 @@ class ArchiveDestructionRequest extends abstractMessage
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
             $message->status = "processed";
-            $message->operationDate = \laabs::newDatetime(null, "UTC");
+            $message->operationDate = \laabs::newTimestamp();
 
             $operationResult = true;
             $this->update($message);
