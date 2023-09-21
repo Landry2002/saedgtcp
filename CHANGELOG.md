@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Version 2.9.6
+ - `Fixed` Erreurs dans le calcul de la date de prochaine exécution du planificateur de tâches
+ - `Fixed` Prise en compte de la date de départ de la durée de conservation dans les bordereaux medona
+ - `Fixed` Augmentation du nombre de résultats dans les propositions de saisie assistées
+ - `Changed` Modification du calcul de la propriété date des messages medona
+ - `Changed` Utilisation de la dépendance SOAP pour utiliser php-soap à la place de PEAR
+ - `Changed` Modification de la quantité d'information enregistrée en fulltext à 1mo afin d'éviter un bug de postgres
+
 ## Version 2.9.5
  - `Fixed` Erreur de libellé dans le détail des événements medona, "sender" traduit en "Producteur" au lieu de "émetteur"
  - `Fixed` Niveau de service non renseigné lors des versements par SIP sans précision de niveau de service, d'accord de versement (dans le SIP) ou de lien profil-producteur (dans le plan de classement)

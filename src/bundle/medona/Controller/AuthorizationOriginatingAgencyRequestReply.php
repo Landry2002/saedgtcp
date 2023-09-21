@@ -44,7 +44,7 @@ class AuthorizationOriginatingAgencyRequestReply extends abstractMessage
         $message->type = "AuthorizationOriginatingAgencyRequestReply";
         $message->schema = $requestMessage->schema;
         $message->status = "sent";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->replyCode = $replyCode;
 

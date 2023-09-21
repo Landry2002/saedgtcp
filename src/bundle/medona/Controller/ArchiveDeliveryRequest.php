@@ -297,7 +297,7 @@ class ArchiveDeliveryRequest extends abstractMessage
         $message->schema = $schema;
         $message->type = "ArchiveDeliveryRequest";
         $message->status = 'new';
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->reference = $reference;
 

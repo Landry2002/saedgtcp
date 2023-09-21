@@ -112,7 +112,7 @@ class ArchiveDeliveryRequestReply extends abstractMessage
         $message->type = "ArchiveDeliveryRequestReply";
         $message->schema = $requestMessage->schema;
         $message->status = "sent";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
 
         if ($authorizationMessage) {

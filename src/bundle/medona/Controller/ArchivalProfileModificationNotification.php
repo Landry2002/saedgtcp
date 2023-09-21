@@ -66,7 +66,7 @@ class ArchivalProfileModificationNotification extends ArchiveNotification
             $message->type = "ArchivalProfileModificationNotification";
             $message->schema = "medona";
             $message->status = "sent";
-            $message->date = \laabs::newDatetime(null, "UTC");
+            $message->date = \laabs::newTimestamp();
             $message->receptionDate = $message->date;
 
             $message->reference = $reference."_".$recipient->registrationNumber;

@@ -1036,9 +1036,11 @@ class ArchiveTransfer extends abstractMessage
                 }
 
                 if (!empty($archive->retentionRuleCode) || (!empty($archive->retentionDuration) && !empty($archive->retentionStartDate))) {
+                    if (is_string($archive->retentionDuration)) {
+                        $archive->retentionDuration = \laabs::cast($archive->retentionDuration, 'duration');
+                    }
                     $this->archiveController->completeRetentionRule($archive);
                 }
-
                 $this->archiveController->completeServiceLevel($archive);
 
                 $this->archiveController->manageFileplanPosition($archive);
