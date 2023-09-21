@@ -514,6 +514,9 @@ msgstr "Se connecter"
 msgid "Password must change"
 msgstr "Le mot de passe doit être changé"
 
+msgid "Password has been invalided and must be changed"
+msgstr "Le mot de passe a été invalidé et doit être changé"
+
 msgid "Caps Lock On"
 msgstr "Verrouillage majuscule activé"
 

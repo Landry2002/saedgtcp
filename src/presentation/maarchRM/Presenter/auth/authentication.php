@@ -175,6 +175,17 @@ class authentication
         $json = $this->json;
         $json->status = false;
         $json->passwordChangeRequired = true;
+        $json->passwordValidityEnded = false;
+
+        return $json->save();
+    }
+
+    public function userPasswordValidityExpiredRequestException()
+    {
+        $json = $this->json;
+        $json->status = false;
+        $json->passwordChangeRequired = true;
+        $json->passwordValidityEnded = true;
 
         return $json->save();
     }

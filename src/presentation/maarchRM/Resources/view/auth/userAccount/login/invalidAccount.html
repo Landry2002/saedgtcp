@@ -1,0 +1,104 @@
+<div class="modal fade" id="invalidAccountModal">
+    <div class="modal-dialog">
+        <form id="invalidAccountForm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" style="float:left;">
+                        <i class="fa fa-fw fa-warning">&nbsp;</i>Password has been invalided and must be changed
+                    </h4>
+                    <span style="float:right;width:100px;height:30px;text-align:right;background:url('[?merge logo ?]');background-size:100% 100%;"></span>
+                    <div style="clear:both;"></div>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <input type="text" placeholder="Username" class="form-control" name="invalidAccountUsername" id="invalidAccountUsername">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" placeholder="Email" class="form-control" name="invalidAccountEmail" id="invalidAccountEmail">
+                    </div>
+                    <div class="form-group text-danger">
+                        <p class="" id="invalidAccountMessage"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-lg btn-info btn-block" id="invalidAccountSendButton" type="button" title="Save">Save</button>
+                    <br/>
+                    <center>
+                        <a class="center" id="invalidAccountCancelButton">Cancel</a>
+                    </center>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<span class="hide" id="invalidEmail_text">Email malformed</span>
+<script type="text/javascript">
+    $("#loginForm").on("click", "#invalidAccount", function() {
+        InvalidAccount.show();
+    });
+
+    $("#invalidAccountForm").on("click", "#invalidAccountSendButton", function() {
+        InvalidAccount.send();
+    });
+
+    $("#invalidAccountForm").on("click", "#invalidAccountCancelButton", function() {
+        InvalidAccount.hide();
+    });
+
+    var InvalidAccount = {
+        form : $("#invalidAccountForm"),
+        show : function() {
+            $('#signInModal').modal('hide');
+            $('#invalidAccountModal').modal({
+                backdrop: 'static',
+                keyboard: false,
+            });
+        },
+        hide : function() {
+            $('#invalidAccountModal').modal('hide');
+            $('#signInModal').modal({
+                backdrop: 'static',
+                keyboard: false,
+            });
+            InvalidAccount.clear();
+        },
+        clear : function() {
+            $('#invalidAccountUsername').val("");
+            $('#invalidAccountEmail').val("");
+            $('#invalidAccountMessage').text("");
+        },
+        send : function() {
+            let username = $.trim($('#invalidAccountUsername').val());
+            let email = $.trim($('#invalidAccountEmail').val());
+
+            if (username == "" || username == undefined || email == "" || email == undefined) {
+                return;
+            }
+
+            var emailRegex = new RegExp("^[a-zA-Z0-9.!#$%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$");
+
+            if(!emailRegex.test(email)) {
+                $('#invalidAccountMessage').text($('#invalidEmail_text').text());
+                return;
+            }
+            
+            ajax($('#invalidAccountSendButton'),
+                {
+                    type        : 'PUT',
+                    url         : "/user/generateResetToken",
+                    data        : JSON.stringify({username : username, email : email}),
+                    contentType : 'application/json',
+                    dataType    : 'json',
+                    success     : function (response) {
+                        $('#invalidAccountModal').on('hidden.bs.modal', function(){
+                            $('#invalidAccountMessage').text("");
+                            $('#signInMessage').text(response.message);
+                        });
+                        InvalidAccount.hide();
+
+                    }
+                }
+            );
+        }
+    }
+</script>
