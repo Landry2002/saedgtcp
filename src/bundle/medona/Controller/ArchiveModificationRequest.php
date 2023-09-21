@@ -75,7 +75,7 @@ class ArchiveModificationRequest extends abstractMessage
             }*/
             $message->type = "ArchiveModificationRequest";
             $message->status = 'received';
-            $message->date = \laabs::newDatetime(null, "UTC");
+            $message->date = \laabs::newTimestamp();
             $message->receptionDate = $message->date;
             $message->reference = $identifier.'_'.str_pad($i, 2, '0', STR_PAD_LEFT);
             

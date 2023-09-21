@@ -193,10 +193,10 @@ class ArchiveRestitution extends abstractMessage
         $message->type = "ArchiveRestitution";
         $message->schema = $requestMessage->schema;
         $message->status = "sent";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
 
-        $message->reference = 'ArchiveRestitution_'.\laabs::newId();
+        $message->reference = 'ArchiveRestitution_' . \laabs::newId();
         $message->relatedReference = $replyMessage->reference;
 
         $message->senderOrgRegNumber = $replyMessage->senderOrgRegNumber;

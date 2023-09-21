@@ -48,7 +48,7 @@ class AuthorizationOriginatingAgencyRequest extends AuthorizationRequest
         $message->schema = $requestMessage->schema;
         $message->type = "AuthorizationOriginatingAgencyRequest";
         $message->status = 'sent';
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->reference = $requestMessage->reference."_AuthorizationOriginatingAgency";
 

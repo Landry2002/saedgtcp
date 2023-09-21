@@ -49,15 +49,15 @@ class Acknowledgement
         $message->type = "Acknowledgement";
         $message->schema = $receivedMessage->schema;
         $message->status = "sent";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
 
         $message->reference = $receivedMessage->reference.'_Ack';
 
         $message->requestReference = $receivedMessage->reference;
-        
+
         $message->senderOrgRegNumber = $receivedMessage->recipientOrgRegNumber;
         $message->recipientOrgRegNumber = $receivedMessage->senderOrgRegNumber;
-        
+
         try {
             $this->readOrgs($message); // read org names, addresses, communications, contacts
         } catch (\Exception $e) {

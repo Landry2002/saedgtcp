@@ -98,7 +98,6 @@ $("#eventSearchForm").on('click', '.status', function () {
     $(this).addClass('btn-info active').removeClass('btn-default');
 });
 
-  
 //Account typeahead  
 
 var users = new Bloodhound({

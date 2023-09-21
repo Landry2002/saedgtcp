@@ -49,7 +49,7 @@ class ArchiveRestitutionRequestReply extends abstractMessage
         $message->type = "ArchiveRestitutionRequestReply";
         $message->schema = $requestMessage->schema;
         $message->status = "sent";
-        $message->date = \laabs::newDatetime(null, "UTC");
+        $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
 
         if ($comment) {

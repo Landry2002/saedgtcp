@@ -64,7 +64,7 @@ class scheduling
      */
     public function readTaskList()
     {
-        $tasks= \laabs::configuration('batchProcessing')['tasks'];
+        $tasks = \laabs::configuration('batchProcessing')['tasks'];
 
         $taskList = [];
         foreach ($tasks as $value) {
@@ -86,7 +86,7 @@ class scheduling
      */
     public function readTask($taskId)
     {
-        $tasks= \laabs::configuration('batchProcessing')['tasks'];
+        $tasks = \laabs::configuration('batchProcessing')['tasks'];
 
         foreach ($tasks as $value) {
             if ($taskId === $value['taskId']) {
@@ -109,7 +109,6 @@ class scheduling
      */
     public function create($scheduling)
     {
-
         $scheduling->schedulingId = \laabs::newId();
         $scheduling->status = 'scheduled';
 
@@ -192,16 +191,16 @@ class scheduling
         } catch (\Exception $info) {
             $this->changeStatus($schedulingId, "error");
             $success = false;
-            
+
             \laabs::notify(LAABS_BUSINESS_EXCEPTION, $info);
         }
 
         $this->removeServiceTokens();
 
-        $scheduling->lastExecution = \laabs::newDateTime(null, 'UTC');
-        $frequency = explode(";", $scheduling->frequency);
-        $scheduling->nextExecution = $this->nextExecution($frequency);
-        
+        $scheduling->lastExecution = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        $scheduling->nextExecution = $this->nextExecution($scheduling->frequency, $scheduling->lastExecution);
+
         if ($success) {
             $scheduling->status = "scheduled";
         } else {
@@ -231,7 +230,7 @@ class scheduling
     public function process()
     {
         $schedulings = $this->sdoFactory->find("batchProcessing/scheduling");
-        $currentDate = \laabs::newDateTime(null, 'UTC');
+        $currentDate = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
 
         $res = [];
 
@@ -242,9 +241,9 @@ class scheduling
                 continue;
             }
 
+            // Init next execution if never set
             if (empty($scheduling->nextExecution)) {
-                $frequency = explode(";", $scheduling->frequency);
-                $scheduling->nextExecution = $this->nextExecution($frequency);
+                $scheduling->nextExecution = $this->nextExecution($scheduling->frequency, $currentDate);
                 $this->sdoFactory->update($scheduling, "batchProcessing/scheduling");
             }
 
@@ -277,7 +276,7 @@ class scheduling
         if ($status == "paused") {
             $scheduling->nextExecution = null;
         }
-        
+
         if (!$scheduling) {
             throw \laabs::newException("batchProcessing/schedulingException", "Invalid identifier.");
         }
@@ -289,198 +288,288 @@ class scheduling
     }
 
     /**
-     * Date of next execution
-     *
-     * @param array $frequency
-     * @return DateTime
+     * Parse scheduling frequency
+     * @param string $frequency
+     * @return object
      */
-    private function nextExecution($frequency)
+    public function parseScheduling(string $frequency)
     {
-        $currentDate = \laabs::newDateTime(null, 'UTC');
-        $endDate = \laabs::newDateTime(null, 'UTC');
-        $UTC_Offset = date('Z');
+        $frequency = explode(";", $frequency);
 
-        $H_Offset = $UTC_Offset/3600;
         /**
-         * [0] start Minutes
-         * [1] start Hours
-         * [2] Day week ex : Fri
-         * [3] Day month ex : 1,2,3
-         * [4] month ex : apr, may, jun
-         * [5] number of case 7
-         * [6] Frequence unity minute (m) or hour (h)
-         * [7] end Minutes
-         * [8] end Hours
+         * [0] start time Minutes
+         * [1] start time Hours
+         * [2] Weekly : Days of week ex Fri
+         * [3] Monthly/Yearly : Days of month ex 1,2,3
+         * [4] Yealy : Month ex apr, may, jun
+         * [5] Repeat : Frequency
+         * [6] Repeat : Frequency unit minute (m) or hour (h)
+         * [7] Repeat : end time Minutes
+         * [8] Repeat : end time Hours
          * Exemple frequency = [0;18;"Thu";"";"";"5";"m";"0";"20"];
          * Thursday 18h -> 20h every 5 Minutes
          */
-        if (!empty($frequency[1])) {
-            $frequency[1] -= $H_Offset;
+        $scheduler = (object) [];
+        $scheduler->startMin  = $frequency[0];
+        $scheduler->startHour = $frequency[1];
+
+        $scheduler->type = 'daily';
+        $scheduler->repeat = false;
+
+        if (!empty($frequency[2])) {
+            $scheduler->type = 'weekly';
+            $scheduler->weekDays = \laabs\explode(",", $frequency[2]);
         }
-        if (!empty($frequency[8] && $frequency[8] != "00")) {
-            $frequency[8] -= $H_Offset;
+
+        if (!empty($frequency[3]) && !empty($frequency[4])) {
+            $scheduler->type = 'yearly';
+            $scheduler->monthDays = \laabs\explode(",", $frequency[3]);
+            $scheduler->months = \laabs\explode(",", $frequency[4]);
         }
-        if (intval($frequency[1]) < 0) {
-            $frequency[1] = 24 + intval($frequency[1]);
-        } elseif (intval($frequency[1]) >= 24) {
-            $frequency[1] = intval($frequency[1]) - 24;
+
+        if (!empty($frequency[3]) && empty($frequency[4])) {
+            $scheduler->type = 'monthly';
+            $scheduler->monthDays = \laabs\explode(",", $frequency[3]);
         }
-        if (intval($frequency[8]) < 0) {
-            $frequency[8] = 24 + intval($frequency[8]);
-        } elseif (intval($frequency[8]) >= 24) {
-            $frequency[8] = intval($frequency[8]) - 24;
+
+        if (!empty($frequency[5]) && !empty($frequency[6])) {
+            $scheduler->repeat = $frequency[5];
+            $scheduler->repeatInterval = strtoupper("PT" . $frequency[5] . $frequency[6]);
+            $scheduler->repeatEndMin   = $frequency[7];
+            $scheduler->repeatEndHour  = $frequency[8];
         }
-        
-        if ($frequency[6] != "") {
-            if ($frequency[2] == "" && $frequency[3] == "") {
-                $timeAdd = strtoupper("PT".$frequency[5].$frequency[6]);
-                $currentDate->add(new \DateInterval($timeAdd));
 
-                if (($frequency[7] != "" && $frequency[8] != "") && ($frequency[7] != "00" && $frequency[8] != "00")) {
-                    $endDate->setTime($frequency[8], $frequency[7], "0");
-                } else {
-                    $endDate->add(new \DateInterval("P1D"));
-                    $endDate->setTime("0", "0", "0");
-                }
-
-                $interval = $currentDate->diff($endDate, false);
-
-                if ($interval->invert == 0) {
-                    return $currentDate;
-                } else {
-                    $endDate->add(new \DateInterval("P1D"));
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-
-                    return $endDate;
-                }
-            } else {
-                if ($frequency[2] != "") {
-                    $daysWeek = explode(",", $frequency[2]);
-                    $timeAdd = strtoupper("PT".$frequency[5].$frequency[6]);
-                    $currentDate->add(new \DateInterval($timeAdd));
-                    if ($frequency[7] != "" && $frequency[8] != "" && ($frequency[7] != "00" && $frequency[8] != "00")) {
-                        $endDate->setTime($frequency[8], $frequency[7], "0");
-                    } else {
-                        $endDate->add(new \DateInterval("P1D"));
-                        $endDate->setTime("0", "0", "0");
-                    }
-                    $interval = $currentDate->diff($endDate, false);
-
-                    if ($interval->invert == 0) {
-                        return $currentDate;
-                    } else {
-                        if (sizeof($daysWeek) == 1) {
-                            $endDate->add(new \DateInterval("P7D"));
-                            $endDate->setTime($frequency[1], $frequency[0], "0");
-                        } else {
-                            $endDate = $this->nextDayOfWeek($daysWeek, $currentDate);
-                            $endDate->setTime($frequency[1], $frequency[0], "0");
-                        }
-
-                        return $endDate;
-                    }
-                } else {
-                    $dayMonths = explode(",", $frequency[3]);
-                    $timeAdd = strtoupper("PT".$frequency[5].$frequency[6]);
-                    $currentDate->add(new \DateInterval($timeAdd));
-
-                    if ($frequency[7] != "" && $frequency[8] != "" && ($frequency[7] != "00" && $frequency[8] != "00")) {
-                        $endDate->setTime($frequency[8], $frequency[7], "0");
-                    } else {
-                        $endDate->add(new \DateInterval("P1M"));
-                        $endDate->setTime("0", "0", "0");
-                    }
-                    $interval = $currentDate->diff($endDate, false);
-
-                    if ($interval->invert == 0) {
-                        return $currentDate;
-                    } else {
-                        if (count($dayMonths) == 1) {
-                            $endDate->add(new \DateInterval("P1M"));
-                            $endDate->setTime($frequency[1], $frequency[0], "0");
-                        } else {
-                            $endDate = $this->nextDayOfMonth($dayMonths);
-                            $endDate->setTime($frequency[1], $frequency[0], "0");
-                        }
-
-                        if ($frequency[4] != "") {
-                            $currentMonth = $endDate->format("m");
-                            $monthInterval = $this->getNextMonthInterval($currentMonth, $frequency[4]);
-                            $endDate->add(new \DateInterval("P".$monthInterval."M"));
-                        }
-
-                        return $endDate;
-                    }
-                }
-            }
-        } else {
-            if ($frequency[2] != "") {
-                $daysWeek = explode(",", $frequency[2]);
-
-                if (count($daysWeek) == 1) {
-                    $endDate->add(new \DateInterval("P7D"));
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-                } else {
-                    $endDate = $this->nextDayOfWeek($daysWeek, $currentDate);
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-                }
-            } elseif ($frequency[3] != "" && $frequency[4] != "") {
-                $dayMonths = explode(",", $frequency[3]);
-
-                if (count($dayMonths) == 1) {
-                    $endDate->add(new \DateInterval("P1M"));
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-                } else {
-                    $endDate = $this->nextDayOfMonth($dayMonths);
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-                }
-
-                $currentMonth = $endDate->format("m");
-                $monthInterval = $this->getNextMonthInterval($currentMonth, $frequency[4]);
-                $endDate->add(new \DateInterval("P".$monthInterval."M"));
-            } elseif ($frequency[3] != "") {
-                $dayMonths = explode(",", $frequency[3]);
-
-                if (count($dayMonths) == 1) {
-                    $endDate->add(new \DateInterval("P1M"));
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-                } else {
-                    $endDate = $this->nextDayOfMonth($dayMonths);
-                    $endDate->setTime($frequency[1], $frequency[0], "0");
-                }
-            } else {
-                $endDate->add(new \DateInterval("P1D"));
-                $endDate->setTime($frequency[1], $frequency[0], "0");
-            }
-
-            return $endDate;
-        }
+        return $scheduler;
     }
 
     /**
-     * Next day of execution (Week)
+     * Date of next execution
      *
-     * @param array    $daysWeek
-     * @param Datetime $currentDate
+     * @param string   $frequency
+     * @param dateTime $prev
      * @return DateTime
      */
-    private function nextDayOfWeek($daysWeek, $currentDate)
+    public function nextExecution($frequency, $prev = null)
     {
-        $currentTime = strtotime($currentDate->format("Y-m-d\TH:i:s"));
-        $nextDayTime = 0;
-
-        foreach ($daysWeek as $day) {
-            $dayTime = strtotime($day.",".$currentDate->format("Y-m-d\TH:i:s"));
-            if ($dayTime != $currentTime) {
-                if (!$nextDayTime || $dayTime < $nextDayTime) {
-                    $nextDayTime = $dayTime;
-                }
-            }
+        $scheduler = $this->parseScheduling($frequency);
+        // Repeat
+        if ($scheduler->repeat) {
+            return $this->recurrence($scheduler, $prev);
+        } else {
+            return $this->noRecurrence($scheduler);
         }
-        $nextDate = \laabs::newDateTime('UTC');
-        $nextDate->setTimestamp($nextDayTime);
+    }
 
-        return $nextDate;
+    protected function noRecurrence($scheduler)
+    {
+        switch ($scheduler->type) {
+            case 'daily':
+                return $this->nextStartTime($scheduler);
+
+            case 'weekly':
+                return $this->nextDayOfWeek($scheduler);
+
+            case 'monthly':
+                return $this->nextDayOfMonth($scheduler);
+
+            case 'yearly':
+                return $this->nextMonth($scheduler);
+        }
+    }
+
+    protected function recurrence($scheduler, $prev)
+    {
+        switch ($scheduler->type) {
+            case 'daily':
+                return $this->dailyRecurrence($scheduler, $prev);
+
+            case 'weekly':
+                return $this->weeklyRecurrence($scheduler, $prev);
+
+            case 'monthly':
+                return $this->monthlyRecurrence($scheduler, $prev);
+
+            case 'yearly':
+                return $this->yearlyRecurrence($scheduler, $prev);
+        }
+    }
+
+    protected function dailyRecurrence($scheduler, $prev)
+    {
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        // Before start time : go to start today
+        if (
+            $scheduler->startHour . $scheduler->startMin != '0000'
+            && $now->format('Hi') < $scheduler->startHour . $scheduler->startMin
+        ) {
+            $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+
+            return $next;
+        }
+
+        // After end time : go to start tomorrow
+        if (
+            $scheduler->repeatEndHour . $scheduler->repeatEndMin != "0000"
+            && $now->format('Hi') > $scheduler->repeatEndHour . $scheduler->repeatEndMin
+        ) {
+            $next = $now->add(new \DateInterval("P1D"));
+            $next->setTime($scheduler->startHour, $scheduler->startMin);
+
+            return $next;
+        }
+
+        // Withing the repeat time range
+        // Next execution set using previous
+        $interval = \laabs::newDuration($scheduler->repeatInterval);
+        $prevClone = clone($prev);
+        $next = $prevClone->add(new \DateInterval($interval));
+        // Check if theorical next execution is in the past, if so use current date
+        $diff = $now->diff($next);
+
+        if ($diff->invert) {
+            $next = clone($now);
+        }
+
+        return $next;
+    }
+
+    protected function weeklyRecurrence($scheduler, $prev)
+    {
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        // If not on one days of week, seek next day
+        if (!in_array(strtoupper($now->format('D')), $scheduler->weekDays)) {
+            return $this->nextDayOfWeek($scheduler);
+        }
+
+        // If before start go to start today
+        if (
+            $scheduler->startHour . $scheduler->startMin != '0000'
+            && $now->format('Hi') < $scheduler->startHour . $scheduler->startMin
+        ) {
+            $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+
+            return $next;
+        }
+
+        // If after end go to start tomorrow
+        if (
+            $scheduler->repeatEndHour . $scheduler->repeatEndMin != "0000"
+            && $now->format('Hi') > $scheduler->repeatEndHour . $scheduler->repeatEndMin
+        ) {
+            return $this->nextDayOfWeek($scheduler);
+        }
+
+        // Withing the repeat time range in one of the week days
+        $interval = \laabs::newDuration($scheduler->repeatInterval);
+        $prevClone = clone($prev);
+        $next = $prevClone->add($interval);
+
+        // Check if theorical next execution is in the past, if so use current date
+        $diff = $now->diff($next);
+        if ($diff->invert) {
+            $next = clone($now);
+        }
+
+        return $next;
+    }
+
+    protected function monthlyRecurrence($scheduler, $prev)
+    {
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        // If not on one of the monthes, seek next month
+        if ($scheduler->months && !in_array(strtoupper($now->format('M')), $scheduler->months)) {
+            return $this->nextMonth($scheduler, $now);
+        }
+
+        // If in the monthes, seek next day
+        if ($scheduler->monthDays && !in_array($now->format('d'), $scheduler->monthDays)) {
+            return $this->nextDayOfMonth($scheduler, $now);
+        }
+
+        $next = clone($prev);
+
+        $next->add(new \DateInterval($scheduler->repeatInterval));
+
+        if (
+            $scheduler->repeatEndMin != ""
+            && $scheduler->repeatEndHour != ""
+            && (
+                $scheduler->repeatEndMin != "00"
+                && $scheduler->repeatEndHour != "00"
+            )
+        ) {
+            $next->setTime($scheduler->repeatEndHour, $scheduler->repeatEndMin);
+        } else {
+            $next->add(new \DateInterval("P1M"));
+            $next->setTime(0, 0);
+        }
+        $interval = $prev->diff($next);
+
+        if ($interval->invert == 0) {
+            return $prev;
+        } else {
+            if (count($scheduler->monthDays) == 1) {
+                $next->add(new \DateInterval("P1M"));
+                $next->setTime($scheduler->startHour, $scheduler->startMin);
+            } else {
+                $next = $this->nextDayOfMonth($scheduler->monthDays);
+                $next->setTime($scheduler->startHour, $scheduler->startMin);
+            }
+
+            if ($scheduler->months != "") {
+                $currentMonth = $next->format("m");
+                $monthInterval = $this->getNextMonthInterval($currentMonth, $scheduler->months);
+                $next->add(new \DateInterval("P" . $monthInterval . "M"));
+            }
+
+            return $next;
+        }
+    }
+
+    private function nextStartTime($scheduler)
+    {
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        // Ref is today at start time
+        $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+
+        // Is ref start time is is the past, add one day
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+        if ($now->diff($next)->invert) {
+            $next->add(new \DateInterval("P1D"));
+        }
+
+        return $next;
+    }
+
+    private function nextDayOfWeek($scheduler)
+    {
+        $interval = new \DateInterval("P1D");
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        // Ref is the last of the days of week at start time
+        $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+        while (!in_array(strtoupper($next->format('D')), $scheduler->weekDays)) {
+            $next->add($interval);
+        }
+
+        // Is ref start time is is the past, go to next day of week
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+        if ($now->diff($next)->invert) {
+            do {
+                $next->add($interval);
+            } while (
+                !in_array(
+                    strtoupper($next->format('D')),
+                    $scheduler->weekDays
+                )
+            );
+        }
+
+        return $next;
     }
 
     /**
@@ -489,64 +578,84 @@ class scheduling
      * @param array $dayMonths
      * @return DateTime
      */
-    private function nextDayOfMonth($dayMonths)
+    private function nextDayOfMonth($scheduler)
     {
-        $lastDayOfMonth = date('t', strtotime('today'));
-        $currentDayNum = strtoupper(date("d"));
-        $endDate = \laabs::newDateTime('UTC');
-        $totalMore = 0;
-        $totalLess = 0;
+        $interval = new \DateInterval("P1D");
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
 
-        foreach ($dayMonths as $dayMonth) {
-            if ($dayMonth > $lastDayOfMonth) {
-                $dayMonth = $lastDayOfMonth;
-            }
-            $dayDiff = $dayMonth - $currentDayNum;
-
-            if ($dayDiff > 0) {
-                if ($totalMore == 0 || $totalMore > $dayDiff) {
-                    $totalMore = $dayDiff;
-                }
-            } else {
-                if ($totalLess > $dayDiff) {
-                    $totalLess = $dayDiff;
-                }
-            }
+        // Ref is the last of the days of month at start time
+        $next = $ref->setTime($scheduler->startHour, $scheduler->startMin);
+        while (!in_array(strtoupper($next->format('d')), $scheduler->monthDays)) {
+            $next->add($interval);
         }
 
-        if ($totalMore != 0) {
-            $endDate->add(new \DateInterval("P".$totalMore."D"));
+        // Is ref start time is is the past, go to next day of month
+        $now = \laabs::newDateTime(null, 'UTC');
+        if ($now->diff($next)->invert) {
+            do {
+                $next->add($interval);
+            } while (
+                !in_array(
+                    strtoupper($next->format('d')),
+                    $scheduler->monthDays
+                )
+            );
+        }
 
-            return $endDate;
-        } else {
-            $totalLess = $totalLess * -1;
-            $endDate->add(new \DateInterval("P1M"));
-            $endDate->sub(new \DateInterval("P".$totalLess."D"));
+        return $next;
+    }
 
-            return $endDate;
+    private function nextMonth($scheduler)
+    {
+        $interval = new \DateInterval("P1M");
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+
+        // Ref is the last of the months at ffirst day, start time
+        $next = $now->setTime($scheduler->startHour, $scheduler->startMin);
+        while (!in_array(strtoupper($next->format('M')), $scheduler->months)) {
+            $next->add($interval);
+            $next->setDate($next->format('Y'), $next->format('m'), $scheduler->monthDays[0]);
+        }
+
+        // Is ref start time is is the past, go to next month at first day
+        $now = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+        if ($now->diff($next)->invert) {
+            do {
+                $next->add($interval);
+                $next->setDate($next->format('Y'), $next->format('m'), $scheduler->monthDays[0]);
+            } while (
+                !in_array(
+                    strtoupper($next->format('M')),
+                    $scheduler->months
+                )
+            );
         }
     }
+
 
     /**
      * Get positive interval of next month in frequency
      *
      * @param int    $currentMonth The numerical current month
-     * @param string $frequency    Months in string with comma separator
+     * @param array  $months       Months
      *
      * @return int The interval between the current month and the next month in frequency
      */
-    private function getNextMonthInterval($currentMonth, $frequency)
+    private function getNextMonthInterval($currentMonth, $months)
     {
-        $months = \laabs\explode(',', $frequency);
         $numericMonths = [];
 
         foreach ($months as $month) {
-            $numericMonths[] = (int) date('m', strtotime($month))-1;
+            $numericMonths[] = (int) date('m', strtotime($month)) - 1;
         }
 
         sort($numericMonths);
 
-        for ($i = 0; !in_array(($currentMonth -1 + $i) % 12, $numericMonths); $i++);
+        for (
+            $i = 0;
+            !in_array(($currentMonth - 1 + $i) % 12, $numericMonths);
+            $i++
+        );
 
         return $i;
     }
@@ -556,7 +665,7 @@ class scheduling
         unset($GLOBALS["TOKEN"]['AUTH']);
         unset($GLOBALS["TOKEN"]['ORGANIZATION']);
     }
-    
+
     private function applyServiceTokens($serviceAccountId)
     {
         $account = $this->sdoFactory->read("auth/account", $serviceAccountId);
@@ -567,7 +676,7 @@ class scheduling
 
         $cryptedToken = base64_decode($account->password);
         $jsonToken = \laabs::decrypt($cryptedToken, \laabs::getCryptKey());
-        $authToken= json_decode(trim($jsonToken));
+        $authToken = json_decode(trim($jsonToken));
         $GLOBALS["TOKEN"]['AUTH'] = $authToken;
 
         if ($account->accountType == "service") {
