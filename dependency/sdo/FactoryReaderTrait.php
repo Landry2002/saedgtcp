@@ -202,8 +202,7 @@ trait FactoryReaderTrait
         $sortingString = false,
         $offset = 0,
         $length = null,
-        $lock = false,
-        $isDebug = false
+        $lock = false
     ) {
         $lqlString = 'READ';
 
