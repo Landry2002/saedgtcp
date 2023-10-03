@@ -204,8 +204,9 @@ class Repository implements \dependency\repository\RepositoryInterface
     {
         $this->deleteFile($path);
 
-        if ($this->checkFile($path . ".metadata")) {
-            $this->deleteFile($path. ".metadata");
+        $pathDirName = dirname($path);
+        if ($this->checkFile($pathDirName . DIRECTORY_SEPARATOR .  ".metadata")) {
+            $this->deleteFile($pathDirName . DIRECTORY_SEPARATOR .  ".metadata");
         }
 
         return true;
