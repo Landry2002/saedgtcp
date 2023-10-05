@@ -4,4 +4,4 @@
 INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification") VALUES ('recordsManagement/hashMigration', 'resId hashAlgorithm hash address convertedHashAlgorithm convertedHash', 'Migration cryptographique', false);
 
 -- add column for certificate in medona.message
-ALTER TABLE "medona"."message" ADD COLUMN "certificateArchiveIdentifier" text;
+ALTER TABLE "medona"."message" ADD COLUMN "certificateArchiveId" text;
