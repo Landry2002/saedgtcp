@@ -145,10 +145,15 @@ class Certificate implements archiveDescriptionInterface
     {
         $wkhtmltopdf = \laabs::newService('dependency/fileSystem/plugins/wkhtmltopdf');
         $fragment = $this->view->createDocumentFragment();
-        $fragment->appendHtmlFile("lifeCycle/automaticCertificate.html");
+
+        $router = new \core\Route\ResourceRouter('lifeCycle/html/automaticCertificate.html');
+
+        $path = $router->getResource()->getRealPath();
+        $source = file_get_contents($path);
+        $fragment->appendHtml($source);
 
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
-        $this->view->setSource('logo',  \laabs::configuration('presentation.maarchRM')['logo'];
+        $this->view->setSource('logo', \laabs::configuration('presentation.maarchRM')['logo']);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
 
