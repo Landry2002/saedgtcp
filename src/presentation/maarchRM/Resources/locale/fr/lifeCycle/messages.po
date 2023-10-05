@@ -768,6 +768,36 @@ msgstr "Niveau de service"
 msgid "Repository"
 msgstr "Support de stockage"
 
+msgid "Security"
+msgstr "Sécurité"
+
+msgid "auth/userAddRole"
+msgstr "Ajout d'un rôle utilisateur"
+
+msgid "auth/userCreation"
+msgstr "Création d'un utilisateur"
+
+msgid "auth/userDisabled"
+msgstr "Désactivation d'un utilisateur"
+
+msgid "auth/userEnabled"
+msgstr "Activation d'un utilisateur"
+
+msgid "auth/userLock"
+msgstr "Verrouillage d'un utilisateur"
+
+msgid "auth/userModification"
+msgstr "Modification d'un utlisateur"
+
+msgid "auth/userPasswordModification"
+msgstr "Modification de mot de passe"
+
+msgid "auth/userRemoveRole"
+msgstr "Suppresion d'un rôle utilisateur"
+
+msgid "auth/userUnlock"
+msgstr "Déverrouillage d'un utilisateur"
+
 # ---------------------------------------------------------
 # deposit certificate
 # ---------------------------------------------------------

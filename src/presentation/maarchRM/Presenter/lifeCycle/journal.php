@@ -46,12 +46,12 @@ class journal
      * @param \dependency\localisation\TranslatorInterface $translator
      */
     public function __construct(
-            \dependency\html\Document $view,
-            \dependency\sdo\Factory $sdoFactory,
-            $eventsFormat,
-            \dependency\json\JsonObject $json,
-            \dependency\localisation\TranslatorInterface $translator)
-    {
+        \dependency\html\Document $view,
+        \dependency\sdo\Factory $sdoFactory,
+        $eventsFormat,
+        \dependency\json\JsonObject $json,
+        \dependency\localisation\TranslatorInterface $translator
+    ) {
         $this->view = $view;
         $this->sdoFactory = $sdoFactory;
         $this->eventsFormat = $eventsFormat;
@@ -80,7 +80,6 @@ class journal
         foreach ($eventTypes as $eventType) {
             $bundle = strtok($eventType, '/');
             $name = strtok('');
-
             switch ($bundle) {
                 case 'recordsManagement':
                     $domainLabel = 'Archive';
@@ -111,6 +110,10 @@ class journal
                 case 'digitalResource':
                     $objectType = 'digitalResource/repository';
                     $domainLabel = 'Repository';
+                    break;
+                case 'auth':
+                    $objectType = 'auth/account';
+                    $domainLabel = 'Security';
                     break;
             }
 
