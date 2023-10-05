@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -40,6 +41,8 @@ class userAuthentication
      * @var string
      **/
     protected $securityPolicy;
+
+    protected $sdoFactory;
 
     /**
      * Constructor

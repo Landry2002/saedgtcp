@@ -1,13 +1,12 @@
 <?php
+
 namespace core\Type;
+
 /**
  * Class for token lists
  */
-class TokenList
-    extends \ArrayObject
-    implements \JsonSerializable
+class TokenList extends \ArrayObject implements \JsonSerializable
 {
-    
     protected $separator;
 
     /**
@@ -15,7 +14,7 @@ class TokenList
      * @param mixed  $values    A string of separated tokens or an array of tokens
      * @param string $separator The separator character
      */
-    public function __construct($values=null, $separator=null)
+    public function __construct($values = null, $separator = null)
     {
         if (is_null($separator)) {
             $separator = " ";
@@ -46,7 +45,7 @@ class TokenList
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->getArrayCopy();
     }

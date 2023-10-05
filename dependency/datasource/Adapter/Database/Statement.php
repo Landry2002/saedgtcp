@@ -19,10 +19,10 @@
  */
 namespace dependency\datasource\Adapter\Database;
 
-class Statement
-    implements \dependency\datasource\StatementInterface,
-               \dependency\datasource\ResultSetInterface,
-               \IteratorAggregate
+class Statement implements
+    \dependency\datasource\StatementInterface,
+    \dependency\datasource\ResultSetInterface,
+    \IteratorAggregate
 {
     /* Constants */
 
@@ -223,7 +223,7 @@ class Statement
      *
      * @return \dependency\datasource\Adapter\Database\ArrayIterator
      */
-    public function getIterator()
+    public function getIterator(): \Traversable
     {
         $DataSet = $this->fetchAll();
 

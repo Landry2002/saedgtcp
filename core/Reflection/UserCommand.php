@@ -1,8 +1,10 @@
 <?php
+
 /**
  * Class file for Action definitions
  * @package core\Reflection
  */
+
 namespace core\Reflection;
 
 /**
@@ -10,10 +12,8 @@ namespace core\Reflection;
  *
  * @extends \core\Reflection\Method
  */
-class UserCommand
-    extends Method
+class UserCommand extends Method
 {
-
     /* Constants */
 
     /* Properties */
@@ -83,6 +83,11 @@ class UserCommand
      */
     public $view;
 
+    /**
+     * The name of the view <domain>/<presenter>/<view>
+     * @var array
+     */
+    public $variables;
 
     /* Methods */
     /**
@@ -100,6 +105,7 @@ class UserCommand
         $this->services = null;
         $this->pattern = null;
         $this->view = null;
+        $this->variables = [];
 
         parent::__construct($name, $class, $domain);
 
@@ -141,12 +147,16 @@ class UserCommand
                 } else {
                     $this->services[] = trim($service['path']);
                 }
-
             }
         }
 
         // Compose path pattern
-        $this->steps = preg_split('#([a-z]+|[A-Z][a-z0-9]+|_[A-Za-z][A-Za-z0-9]*_)#', $this->name, -1, PREG_SPLIT_DELIM_CAPTURE + PREG_SPLIT_NO_EMPTY);
+        $this->steps = preg_split(
+            '#([a-z]+|[A-Z][a-z0-9]+|_[A-Za-z][A-Za-z0-9]*_)#',
+            $this->name,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE + PREG_SPLIT_NO_EMPTY
+        );
         $this->method = array_shift($this->steps);
 
         if (count($this->steps)) {
@@ -167,7 +177,6 @@ class UserCommand
 
             $this->pattern = "#^" . str_replace("/", "\\/", implode('/', $parts)) . "$#i";
         }
-
     }
 
     /**
@@ -177,7 +186,7 @@ class UserCommand
      *
      * @return object The command with variables
      */
-    public function match($method='read', $uri='')
+    public function match($method = 'read', $uri = '')
     {
         $this->args = null;
         // Check method
@@ -202,7 +211,7 @@ class UserCommand
             array_shift($args);
 
             foreach ($args as $name => $value) {
-                if (!empty($name) && ctype_alpha($name)) {
+                if (!empty($name) && ctype_alpha((string) $name)) {
                     $matched->variables[$name] = $value;
                 }
             }
@@ -216,7 +225,7 @@ class UserCommand
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->userStory . LAABS_URI_SEPARATOR . $this->name;
     }
@@ -271,7 +280,7 @@ class UserCommand
         foreach ($parameters as $parameter) {
             switch (true) {
                 // Value available from request arguments or body: cast into message part type
-                case isset($requestArgs[$parameter->name]) :
+                case isset($requestArgs[$parameter->name]):
                     $value = $requestArgs[$parameter->name];
                     break;
 
@@ -305,5 +314,4 @@ class UserCommand
 
         return $messageParts;
     }
-
 }

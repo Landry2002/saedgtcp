@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -28,6 +29,7 @@ namespace presentation\maarchRM\Presenter\auth;
 class authentication
 {
     use \presentation\maarchRM\Presenter\exceptions\exceptionTrait;
+
     /**
      *
      */
@@ -35,6 +37,8 @@ class authentication
 
     protected $json;
     protected $translator;
+    protected $loginLogoUri;
+    protected $loginBackground;
 
     /**
      * The URI of logo
@@ -48,12 +52,12 @@ class authentication
      * @param object $view A new empty Html document
      */
     public function __construct(
-            \dependency\html\Document $view,
-            \dependency\json\JsonObject $json,
-            \dependency\localisation\TranslatorInterface $translator,
-            $logo, 
-            $altLogo = null,
-            $loginBackground = null
+        \dependency\html\Document $view,
+        \dependency\json\JsonObject $json,
+        \dependency\localisation\TranslatorInterface $translator,
+        $logo,
+        $altLogo = null,
+        $loginBackground = null
     ) {
         $this->view = $view;
 
@@ -81,7 +85,6 @@ class authentication
     public function prompt()
     {
         $view = $this->view;
-
         $view->addContentFile("auth/userAccount/login/form.html");
         $view->setSource('logo', $this->loginLogoUri);
         $view->setSource('loginBackground', $this->loginBackground);

@@ -57,7 +57,7 @@ class filePlan
 
         $folders = $this->sdoFactory->find(
             'filePlan/folder',
-            "ownerOrgRegNumber=['".\laabs\implode("', '", $orgRegNumbers)."']",
+            "ownerOrgRegNumber=['" . \laabs\implode("', '", $orgRegNumbers) . "']",
             [],
             "name"
         );
@@ -81,7 +81,7 @@ class filePlan
     /**
      * Create a folder
      * @param filePlan/folder $folder The new folder
-     * 
+     *
      * @return string the new folder identifier
      */
     public function create($folder)

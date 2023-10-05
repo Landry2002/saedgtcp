@@ -1,13 +1,14 @@
 <?php
+
 namespace core\Type;
+
 /**
  * Class for duration type
  */
-class Duration
-    extends \DateInterval
-    implements \JsonSerializable
+class Duration extends \DateInterval implements \JsonSerializable
 {
-    
+    public $days;
+
     /**
      * Construct a new duration object
      * @param string $duration
@@ -42,9 +43,9 @@ class Duration
         $str .= "P";
 
         if (!$this->y && !$this->m && !$this->d) {
-            $str .="0Y";
+            $str .= "0Y";
         }
-        
+
         if ($this->y) {
             $str .= $this->y . "Y";
         }
@@ -68,7 +69,7 @@ class Duration
         if ($this->s) {
             $str .= $this->s . "S";
         }
-        
+
         return $str;
     }
 
@@ -76,7 +77,7 @@ class Duration
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->__toString();
     }

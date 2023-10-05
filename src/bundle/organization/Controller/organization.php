@@ -147,10 +147,10 @@ class organization
         }
 
         if ($term) {
-            $queryParts['term'] = "(registrationNumber ='*".$term."*'
-            OR orgName = '*".$term."*'
-            OR displayName = '*".$term."*'
-            OR parentOrgId = '*".$term."*')";
+            $queryParts['term'] = "(registrationNumber ='*" . $term . "*'
+            OR orgName = '*" . $term . "*'
+            OR displayName = '*" . $term . "*'
+            OR parentOrgId = '*" . $term . "*')";
         }
 
         if ($enabled !== 'all') {
@@ -219,7 +219,7 @@ class organization
             $organization->parentOrgName = $this->sdoFactory->index(
                 'organization/organization',
                 ['displayName'],
-                "orgId='". $parentOrgId . "'"
+                "orgId='" . $parentOrgId . "'"
             )[$parentOrgId];
             $organizationByParent[$parentOrgId][] = $organization;
         }
@@ -280,9 +280,11 @@ class organization
             if (empty($parentOrgId) && $owner) {
                 $tree[] = $organization;
                 continue;
-            } elseif (!$owner && (
-                    (string)$organization->orgId == (string)$currentOrg->ownerOrgId)
-                || (string)$organization->orgId == (string) $user->ownerOrgId) {
+            } elseif (
+                !$owner
+                && ((string) $organization->orgId == (string)$currentOrg->ownerOrgId)
+                || (string) $organization->orgId == (string) $user->ownerOrgId
+            ) {
                 $tree[] = $organization;
                 continue;
             }
@@ -342,18 +344,16 @@ class organization
 
             if ($securityLevel == $user::SECLEVEL_FUNCADMIN) {
                 $userOrgIds = [$user->ownerOrgId];
-                foreach($this->readDescendantOrg($user->ownerOrgId) as $org){
+                foreach ($this->readDescendantOrg($user->ownerOrgId) as $org) {
                     $userOrgIds[] = (string) $org->orgId;
                 }
-                if (!in_array($organization->ownerOrgId, $userOrgIds)){
+                if (!in_array($organization->ownerOrgId, $userOrgIds)) {
                     throw new \core\Exception\ForbiddenException("You are not allowed to do this action");
                 }
             }
-
         } else {
             $this->accountController->isAuthorized('gen_admin');
         }
-
 
         if (!$organization->parentOrgId && !in_array($user->accountName, \laabs::configuration("auth")["adminUsers"])) {
             if (\laabs::getToken("ORGANIZATION")) {

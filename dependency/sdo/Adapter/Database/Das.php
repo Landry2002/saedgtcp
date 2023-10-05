@@ -19,46 +19,43 @@
  */
 namespace dependency\sdo\Adapter\Database;
 
-class Das
-    extends \dependency\datasource\Adapter\Database\Datasource
-    implements \dependency\sdo\DasInterface,
-               \dependency\datasource\TransactionalInterface
+class Das extends \dependency\datasource\Adapter\Database\Datasource implements
+    \dependency\sdo\DasInterface,
+    \dependency\datasource\TransactionalInterface
 {
-
     /* Methods */
     public function __construct(
-        $Dsn, 
-        $Username=null, 
-        $Password=null, 
-        $Options=null, 
-        $bindings=array(), 
-        $dateFormat=null, 
-        $timeFormat=null,
-        $datetimeFormat=null,
-        $boolFormat=null, 
-        $encoding="UTF8")
-    {
+        $Dsn,
+        $Username = null,
+        $Password = null,
+        $Options = null,
+        $bindings = array(),
+        $dateFormat = null,
+        $timeFormat = null,
+        $datetimeFormat = null,
+        $boolFormat = null,
+        $encoding = "UTF8"
+    ) {
         parent::__construct($Dsn, $Username, $Password, $Options);
 
         $this->pdo->setAttribute(\PDO::ATTR_CASE, \PDO::CASE_NATURAL);
-        
+
         $driverClass = __NAMESPACE__ . LAABS_NS_SEPARATOR . "Driver" . LAABS_NS_SEPARATOR . $this->driver;
         $this->driver = new $driverClass($this, $dateFormat, $timeFormat, $datetimeFormat, $boolFormat, $encoding, $bindings);
-
     }
 
     /**
      * Prepare a SDO DAS Statement
      * @param \core\Language\Query $query The Query object
-     * 
+     *
      * @return object The prepared statement
      */
-    public function prepare($query) 
+    public function prepare($query)
     {
         if (is_string($query)) {
             $this->setStatementClass();
 
-            return parent::prepare($query); 
+            return parent::prepare($query);
         }
 
         $queryString = $this->driver->getQueryString($query);
@@ -77,17 +74,17 @@ class Das
     /**
      * Query a SDO DAS Statement
      * @param \core\Language\Query $query The Query object
-     * 
+     *
      * @return object The executed statement result set
      */
-    public function query($query) 
+    public function query($query)
     {
         if (is_string($query)) {
             $this->setStatementClass();
 
             return parent::query($query);
-        } 
-        
+        }
+
         $queryString = $this->driver->getQueryString($query);
 
         if (!$queryString) {
@@ -105,5 +102,4 @@ class Das
 
         return $stmt;
     }
-    
 }

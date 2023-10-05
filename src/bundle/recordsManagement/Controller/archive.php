@@ -26,17 +26,16 @@ namespace bundle\recordsManagement\Controller;
  */
 class archive
 {
-
-    use archiveEntryTrait,
-        archiveValidationTrait,
-        archiveAccessTrait,
-        archiveModificationTrait,
-        archiveRestitutionTrait,
-        archiveComplianceTrait,
-        archiveConversionTrait,
-        archiveDestructionTrait,
-        archiveOutgoingTransferTrait,
-        archiveLifeCycleTrait;
+    use archiveEntryTrait;
+    use archiveValidationTrait;
+    use archiveAccessTrait;
+    use archiveModificationTrait;
+    use archiveRestitutionTrait;
+    use archiveComplianceTrait;
+    use archiveConversionTrait;
+    use archiveDestructionTrait;
+    use archiveOutgoingTransferTrait;
+    use archiveLifeCycleTrait;
 
     /**
      * Sdo Factory for management of archive persistance
@@ -182,6 +181,7 @@ class archive
      */
     protected $zip;
 
+    protected $retentionRuleController;
 
     /**
      * Constructor
@@ -191,9 +191,13 @@ class archive
      * @param string                  $conversionError   The conversion error
      * @param string                  $storePath         The storage path
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, $hashAlgorithm = 'SHA256', $deleteDescription = true, $conversionError = false, $storePath = null)
-    {
-
+    public function __construct(
+        \dependency\sdo\Factory $sdoFactory,
+        $hashAlgorithm = 'SHA256',
+        $deleteDescription = true,
+        $conversionError = false,
+        $storePath = null
+    ) {
         $this->hashAlgorithm = $hashAlgorithm;
 
         $this->deleteDescription = $deleteDescription;

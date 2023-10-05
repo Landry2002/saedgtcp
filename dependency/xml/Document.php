@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -18,22 +19,23 @@
  * along with dependency xml.  If not, see <http://www.gnu.org/licenses/>.
  */
 namespace dependency\xml;
+
 /**
  * The XML Document service extends DOMDocument to provide additionnal features
- * 
+ *
  * @package Dependency_Xml
  */
-class Document
-    extends \DOMDocument
+class Document extends \DOMDocument
 {
-    use IncludeTrait,
-        TemplateTrait;
+    use IncludeTrait;
+    use TemplateTrait;
 
     /* Constants */
     /* -------------------------------------------------------------------------
     - Properties
     ------------------------------------------------------------------------- */
     protected $extensions;
+    protected $nodeExtensions;
     public $XPath;
     /* -------------------------------------------------------------------------
     - Methods
@@ -43,12 +45,19 @@ class Document
     ------------------------------------------------------------------------- */
     /**
      * Constuctor of document
+     *
      * @param string $version
      * @param string $encoding
      * @param string $extensions
      */
-    public function __construct($version="1.0", $encoding=null, $extensions=null)
+    public function __construct($version = "1.0", $encoding = '', $extensions = null)
     {
+        if (is_null($version)) {
+            $version = "1.0";
+        }
+        if (is_null($encoding)) {
+            $encoding = "";
+        }
         parent::__construct($version, $encoding);
         $this->registerNodeClass('DOMElement', '\dependency\xml\Element');
         $this->registerNodeClass('DOMAttr', '\dependency\xml\Attr');
@@ -66,21 +75,20 @@ class Document
         $this->formatOutput = true;
 
         $this->templateTrait();
-        
     }
-    
+
     /* -------------------------------------------------------------------------
     - Xml\Document methods
     ------------------------------------------------------------------------- */
     /**
      * Get the node extensions
      * @param DOMNode $node
-     * 
+     *
      * @return array
      */
     public function getNodeExtension($node)
     {
-        switch($node->nodeType) {
+        switch ($node->nodeType) {
             case \XML_ELEMENT_NODE:
                 $type = 'ELEMENT';
                 $name = $node->nodeName;
@@ -121,7 +129,7 @@ class Document
     /**
      * Transform DOMDocument into PHP object
      * @param string $classname
-     * 
+     *
      * @return object
      */
     public function export($classname)

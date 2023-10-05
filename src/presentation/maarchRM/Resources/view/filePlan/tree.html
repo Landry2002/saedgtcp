@@ -410,6 +410,7 @@
     $('#filePlanTree').on('click', '.editFolder', function(){ FilePlan.editFolder() })
     $('#filePlanTree').on('click', '.deleteFolder', function(){ FilePlan.deleteFolder() })
     $('#filePlanTree').onEvent('loadFolder.filePlan', function(e, orgRegNumber) {
+        FilePlan.locked = false;
         FilePlan.load($('#'+orgRegNumber));
     })
 

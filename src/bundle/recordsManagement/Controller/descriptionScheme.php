@@ -122,7 +122,7 @@ class descriptionScheme
 
             $fields = array_merge($fields, $extendedFields);
         }
-        
+
         return $fields;
     }
 
@@ -159,11 +159,15 @@ class descriptionScheme
             $descriptionField->enumeration = $schemeProperty->enumeration;
             if (isset($schemeProperty->tags['enumNames'])) {
                 try {
-                    @eval('$enumNames = '.trim($schemeProperty->tags['enumNames'][0]).';');
+                    @eval('$enumNames = ' . trim($schemeProperty->tags['enumNames'][0]) . ';');
                 } catch (\Error $e) {
                     $enumNames = \laabs\explode(',', substr(trim($schemeProperty->tags['enumNames'][0]), 1, -1));
                 }
-                if (isset($enumNames) && isset($descriptionField->enumeration) && count($enumNames) == count($descriptionField->enumeration)) {
+                if (
+                    isset($enumNames)
+                    && isset($descriptionField->enumeration)
+                    && count($enumNames) == count($descriptionField->enumeration)
+                ) {
                     $descriptionField->enumNames = $enumNames;
                 }
             }
@@ -193,11 +197,13 @@ class descriptionScheme
                 break;
 
             case $type == 'string':
-                if (isset($schemeProperty->tags['scheme'])
+                if (
+                    isset($schemeProperty->tags['scheme'])
                     || isset($schemeProperty->tags['uses'])
                     || isset($schemeProperty->enumeration)
                     || isset($schemeProperty->index)
-                    || isset($schemeProperty->tags['ref'])) {
+                    || isset($schemeProperty->tags['ref'])
+                ) {
                     $descriptionField->type = 'name';
                 } else {
                     $descriptionField->type = 'text';
