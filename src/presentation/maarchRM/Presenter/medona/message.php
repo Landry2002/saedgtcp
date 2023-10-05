@@ -309,10 +309,10 @@ class message
                 }
             }
 
-            if (!empty($message->certificateArchiveIdentifier)) {
+            if (!empty($message->certificateArchiveId)) {
                 $certificateArchive = \laabs::callService(
                     'lifeCycle/journal/readCertificate',
-                    $message->certificateArchiveIdentifier
+                    $message->certificateArchiveId
                 );
                 $message->certificateArchive = $certificateArchive;
             }

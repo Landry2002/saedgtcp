@@ -77,7 +77,7 @@ class ArchiveConversionRequest extends abstractMessage
         $message->object->unitIdentifier = $message->unitIdentifier;
 
         $certificateController = \laabs::newController("lifeCycle/Certificate");
-        $message->certificateArchiveIdentifier = $certificateController->createCertificate($message);
+        $message->certificateArchiveId = $certificateController->createCertificate($message);
 
         $this->create($message);
 

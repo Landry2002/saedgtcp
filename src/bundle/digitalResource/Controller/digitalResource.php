@@ -259,8 +259,6 @@ class digitalResource
                 $resource->fileExtension = $pathinfo['extension'];
             }
         }
-
-        return $resource;
     }
 
     protected function newResource()

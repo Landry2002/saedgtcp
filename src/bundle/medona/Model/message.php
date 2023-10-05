@@ -249,5 +249,5 @@ class message
      * Message certificate identifier in recordsManagement/archive
      * @var string
      */
-    public $certificateArchiveIdentifier;
+    public $certificateArchiveId;
 }
