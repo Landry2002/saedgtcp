@@ -84,11 +84,11 @@ trait archiveComplianceTrait
             $nbArchives = $this->sdoFactory->count("recordsManagement/archive", \laabs\implode(" AND ", $queryPart));
 
             $percentage = $diffWithLastEvent / ($serviceLevel->samplingFrequency * 3600 * 24);
-            
+
             if ($percentage > 1) {
                 $percentage = 1;
             }
-            
+
             $nbArchivesToCheck = ($nbArchives * $percentage) + $remainder ;
             $nbArchivesInSample = $nbArchivesToCheck * ($serviceLevel->samplingRate / 100);
 
@@ -108,7 +108,7 @@ trait archiveComplianceTrait
                 if (!$success) {
                     $logMessage = ["message" => "Error on integrity check"];
                     \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
-                    
+
                     break;
                 } else {
                     $archivesChecked++;
@@ -127,20 +127,26 @@ trait archiveComplianceTrait
             $eventInfo['nbArchivesInSample'] = $nbArchivesInSample;
             $eventInfo['archivesChecked'] = $archivesChecked;
 
-            $this->lifeCycleJournalController->logEvent('recordsManagement/periodicIntegrityCheck', 'recordsManagement/serviceLevel', $serviceLevel->serviceLevelId, $eventInfo, $success);
+            $this->lifeCycleJournalController->logEvent(
+                'recordsManagement/periodicIntegrityCheck',
+                'recordsManagement/serviceLevel',
+                $serviceLevel->serviceLevelId,
+                $eventInfo,
+                $success
+            );
 
             $totalNbArchivesToCheck += $nbArchivesToCheck;
             $totalNbArchivesInSample += $nbArchivesInSample;
             $totalarchivesChecked += $archivesChecked;
         }
 
-        $logMessage = ["message" => "%s archive(s) to check", "variables"=> $totalNbArchivesToCheck];
+        $logMessage = ["message" => "%s archive(s) to check", "variables" => $totalNbArchivesToCheck];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s archive(s) in sample", "variables"=> $totalNbArchivesInSample];
+        $logMessage = ["message" => "%s archive(s) in sample", "variables" => $totalNbArchivesInSample];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s archive(s) checked", "variables"=> $totalarchivesChecked];
+        $logMessage = ["message" => "%s archive(s) checked", "variables" => $totalarchivesChecked];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
         return true;
@@ -167,7 +173,7 @@ trait archiveComplianceTrait
     /**
      * Check integrity of one or several archives giving their identifiers
      * @param object  $archiveIds An array of archive identifier or an archive identifier
-     * @param boolean $checkRight Check right for originator or archiver. if false, caller MUST control access before or after
+     * @param bool    $checkRight Check right for originator or archiver. if false, caller MUST control access before or after
      *
      * @return recordsManagement/archive[] Array of archive object
      */
@@ -179,7 +185,10 @@ trait archiveComplianceTrait
 
         $res = array('success' => [], 'error' => []);
 
-        $archives = $this->sdoFactory->find("recordsManagement/archive", "archiveId=['".implode("', '", $archiveIds)."']");
+        $archives = $this->sdoFactory->find(
+            "recordsManagement/archive",
+            "archiveId=['" . implode("', '", $archiveIds) . "']"
+        );
 
         foreach ($archives as $archive) {
             if ($this->checkArchiveIntegrity($archive, $checkRight)) {
@@ -189,17 +198,17 @@ trait archiveComplianceTrait
             }
         }
 
-        $logMessage = ["message" => "%s archives checked", "variables"=> count($archives)];
+        $logMessage = ["message" => "%s archives checked", "variables" => count($archives)];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s archives are valid", "variables"=> count($res['success'])];
+        $logMessage = ["message" => "%s archives are valid", "variables" => count($res['success'])];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s archives are not valid", "variables"=> count($res['error'])];
+        $logMessage = ["message" => "%s archives are not valid", "variables" => count($res['error'])];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
         if (count($res['error'])) {
-            $logMessage = ["message" => "Invalid archive identifier : %s", "variables"=> implode(', ', $res['error'])];
+            $logMessage = ["message" => "Invalid archive identifier : %s", "variables" => implode(', ', $res['error'])];
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
         }
 
@@ -221,29 +230,19 @@ trait archiveComplianceTrait
         $currentOrganization = \laabs::getToken("ORGANIZATION");
 
         if (!$currentOrganization) {
-            throw \laabs::newException("recordsManagement/logException", "An organization is required to check an archive integrity");
+            throw \laabs::newException(
+                "recordsManagement/logException",
+                "An organization is required to check an archive integrity"
+            );
         }
 
         if ($checkRights) {
             $this->checkRights($archive, true);
         }
 
-        $archive->digitalResources = $this->getDigitalResources($archive->archiveId, $checkAccess = false);
+        $errors = $this->checkArchiveResourcesIntegrity($archive);
 
-        $errors = [];
-        if (count($archive->digitalResources)) {
-            foreach ($archive->digitalResources as $digitalResource) {
-                try {
-                    $this->checkResourceIntegrity($archive, $digitalResource);
-                    $this->logIntegrityCheck($archive, "Checking succeeded", $digitalResource, true);
-                } catch (\Exception $e) {
-                    $errors[] = $e->getMessage();
-                    $this->logIntegrityCheck($archive, $e->getMessage(), $digitalResource, false);
-                }
-            }
-        }
-
-        // recusrively check archive objects
+        // Recusrively check archive objects
         $children = $this->sdoFactory->find('recordsManagement/archive', "parentArchiveId = '$archive->archiveId'");
         if (count($children)) {
             foreach ($children as $child) {
@@ -270,58 +269,118 @@ trait archiveComplianceTrait
         $archive->lastCheckDate = \laabs::newTimestamp();
 
         $this->sdoFactory->update($archive);
-        
+
         $this->logIntegrityCheck($archive, $info, null, $valid);
 
         return $valid;
     }
 
     /**
-     * Verify resource integrity
+     * Verify archives resources integrity
      * @param archive $archive The archive object
-     * @param object $resource The resource object
      *
      * @return bool The result of the integrity check
      */
-    protected function checkResourceIntegrity($archive, $resource)
+    protected function checkArchiveResourcesIntegrity($archive)
     {
-        $valid = false;
+        $archive->digitalResources = $this->getDigitalResources($archive->archiveId, $checkAccess = false);
 
+        $errors = [];
+        if (!empty($archive->digitalResources)) {
+            foreach ($archive->digitalResources as $digitalResource) {
+                try {
+                    if ($this->checkResourceIntegrity($digitalResource)) {
+                        $this->logIntegrityCheck($archive, "Checking succeeded", $digitalResource, true);
+                    } else {
+                        $errors[] = "Integrity check failed for resource " . (string) $digitalResource->resId;
+                        $this->logIntegrityCheck($archive, "Integrity check failed", $digitalResource, false);
+                    }
+                } catch (\Exception $e) {
+                    $errors[] = $e->getMessage();
+                    $this->logIntegrityCheck($archive, $e->getMessage(), $digitalResource, false);
+                }
+
+                foreach ($digitalResource->relatedResource as $relatedResource) {
+                    try {
+                        if ($this->checkResourceIntegrity($archive, $relatedResource)) {
+                            $this->logIntegrityCheck($archive, "Checking succeeded", $relatedResource, true);
+                        } else {
+                            $errors[] = "Integrity check failed for resource " . (string) $relatedResource->resId;
+                            $this->logIntegrityCheck($archive, "Integrity check failed", $relatedResource, false);
+                        }
+                    } catch (\Exception $e) {
+                        $errors[] = $e->getMessage();
+                        $this->logIntegrityCheck($archive, $e->getMessage(), $relatedResource, false);
+                    }
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Verify resource integrity
+     *
+     * @param object $digitalResource   The resource object
+     * @param bool   $checkForLastEvent Retrieve Last event in journal instead of creation
+     *
+     * @return bool The result of the integrity check
+     */
+    protected function checkResourceIntegrity($digitalResource, $checkForLastEvent = false)
+    {
         // Retrieve resource creation event
-        $creationEvents = $this->lifeCycleJournalController->matchEvent((string) $resource->created, $resource->resId);
-        if (count($creationEvents)) {
-            foreach ($creationEvents as $creationEvent) {
-                // Keep only deposit or conversion events, that create resources
-                if ($creationEvent->eventType != 'recordsManagement/deposit' && $creationEvent->eventType != 'recordsManagement/conversion') {
-                    continue;
-                }
+        $integrityEvents = $this->lifeCycleJournalController->matchEvent(
+            (string) $digitalResource->created,
+            $digitalResource->resId
+        );
 
-                // Discard events which resId is not current resource identifier (avoid id collisions with other objetcs)
-                if (!isset($creationEvent->resId) || $creationEvent->resId != $resource->resId) {
-                    continue;
-                }
+        if (!empty($integrityEvents)) {
+            $cleanedIntegrityEvents = $this->cleanIntegrityEvents($integrityEvents);
 
-                if ($resource->hash != $creationEvent->hash) {
-                    break;
-                }
+            // sort cleanedIntegrityEvents by date
+            usort($cleanedIntegrityEvents, function ($a, $b) {
+                return $a->timestamp->format() <=> $b->timestamp->format();
+            });
 
-                if (!$this->digitalResourceController->verifyResource($resource, \bundle\digitalResource\Controller\cluster::MODE_WRITE)) {
-
-                    break;
-                }
-
-                $valid = true;
+            $mostRecentIntegrityEvent = end($cleanedIntegrityEvents);
+            if ($digitalResource->hash == $mostRecentIntegrityEvent->hash) {
+                return true;
             }
-        } else {
-            $valid = $this->digitalResourceController->verifyResource($resource, \bundle\digitalResource\Controller\cluster::MODE_WRITE);
+
+            return false;
         }
 
-        foreach ($resource->relatedResource as $relatedResource) {
-            if (!$this->checkResourceIntegrity($archive, $relatedResource)) {
-                $valid = false;
+        // No event found
+        return $this->digitalResourceController->verifyResource(
+            $digitalResource,
+            \bundle\digitalResource\Controller\cluster::MODE_WRITE
+        );
+    }
+
+    private function cleanIntegrityEvents(array $integrityEvents): array
+    {
+        $eventTypesToCheckForIntegrityCheck = [
+            'recordsManagement/deposit',
+            'recordsManagement/conversion',
+            'recordsManagement/depositNewResource',
+            'recordsManagement/hashMigration'
+        ];
+        $cleanedIntegrityEvents = [];
+        foreach ($integrityEvents as $integrityEvent) {
+            // Keep only deposit or conversion events, that create resources
+            if (!in_array($integrityEvent->eventType, $eventTypesToCheckForIntegrityCheck)) {
+                continue;
             }
+
+            // Discard events when resId is not current resource identifier (avoid id collisions with other objetcs)
+            if (!isset($integrityEvent->resId) || $integrityEvent->resId != $digitalResource->resId) {
+                continue;
+            }
+
+            $cleanedIntegrityEvents[] = $integrityEvent;
         }
 
-        return $valid;
+        return $cleanedIntegrityEvents;
     }
 }

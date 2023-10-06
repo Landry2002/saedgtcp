@@ -184,7 +184,7 @@ class journal
         $logController = \laabs::newController('recordsManagement/log');
 
         $tmpDir = \laabs::getTmpDir();
-        $journal = $logController->getByDate('lifeCycle', (string) $date);
+        $journal = $logController->getByDate('lifeCycle', substr((string) $date, 0, 10));
 
         if (!$journal) {
             return $events;
@@ -193,21 +193,24 @@ class journal
         $archiveController = \laabs::newController('recordsManagement/archive');
         $digitalResourceController = \laabs::newController('digitalResource/digitalResource');
 
-        if (!\laabs\file_exists($tmpDir . DIRECTORY_SEPARATOR . $journal->archiveId)) {
+        $journalPath = $tmpDir . DIRECTORY_SEPARATOR . $journal->archiveId;
+        $journalExists = \laabs\file_exists($journalPath);
+        if ($journalExists) {
+            $journalContents = file_get_contents($journalPath);
+        } else {
             $resources = $archiveController->getDigitalResources($journal->archiveId, $checkAccess = false);
             $journalResource = $resources[0];
 
             $journalContents = $digitalResourceController->contents($journalResource->resId);
 
-            if (!file_put_contents($tmpDir . DIRECTORY_SEPARATOR . $journal->archiveId, $journalContents)) {
+            try {
+                file_put_contents($journalPath, $journalContents);
+            } catch (Exception $e) {
                 throw \laabs::newException("lifeCycle/journalException", "Journal file cannot be written");
             }
-        } else {
-            $journalContents = file_get_contents($tmpDir . DIRECTORY_SEPARATOR . $journal->archiveId);
         }
 
         $offset = 0;
-
         do {
             $offset = strpos($journalContents, (string) $needle, $offset);
 
@@ -915,7 +918,7 @@ class journal
             }
 
             if ($this->separateInstance) {
-                $queryString .= "AND instanceName = '".\laabs::getInstanceName()."'";
+                $queryString .= "AND instanceName = '" . \laabs::getInstanceName() . "'";
             }
 
             $events = $this->sdoFactory->find('lifeCycle/event', $queryString, [], "<timestamp");
@@ -935,14 +938,38 @@ class journal
             }
         }
 
-        $journalFilename = $tmpdir.DIRECTORY_SEPARATOR.(string) $newJournal->archiveId.".csv";
+        $journalFilename = $tmpdir . DIRECTORY_SEPARATOR . (string) $newJournal->archiveId . ".csv";
         $journalFile = fopen($journalFilename, "w");
-        fprintf($journalFile, chr(0xEF).chr(0xBB).chr(0xBF));
+        fprintf($journalFile, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
         // Journal format information
         $format = [];
-        $format['journalChainingEvent'] = ['journalId', 'eventType', 'journalStartingTimestamp', 'journalClosureTimestamp', '', '', '', '', 'previousJournalId', 'hashAlgorithm', 'previousJournalHash'];
-        $format['events'] = ['journalId', 'eventType', 'timestamp', 'orgRegNumber', 'orgUnitRegNumber', 'accountId', 'objectClass', 'objectId', 'operationResult', 'description', 'eventInfo'];
+        $format['journalChainingEvent'] = [
+            'journalId',
+            'eventType',
+            'journalStartingTimestamp',
+            'journalClosureTimestamp',
+            '',
+            '',
+            '',
+            '',
+            'previousJournalId',
+            'hashAlgorithm',
+            'previousJournalHash'
+        ];
+        $format['events'] = [
+            'journalId',
+            'eventType',
+            'timestamp',
+            'orgRegNumber',
+            'orgUnitRegNumber',
+            'accountId',
+            'objectClass',
+            'objectId',
+            'operationResult',
+            'description',
+            'eventInfo'
+        ];
         $format['eventInfo'] = $this->eventFormats;
 
         // First event : chain with previous journal
@@ -991,7 +1018,10 @@ class journal
         fclose($journalFile);
 
         // create timestamp file
-        if (isset(\laabs::configuration('lifeCycle')['chainWithTimestamp']) && \laabs::configuration('lifeCycle')['chainWithTimestamp']==true) {
+        if (
+            isset(\laabs::configuration('lifeCycle')['chainWithTimestamp'])
+            && \laabs::configuration('lifeCycle')['chainWithTimestamp'] == true
+        ) {
             try {
                 $timestampServiceUri = \laabs::configuration('lifeCycle')['timestampService'];
                 $timestampService = \laabs::newService($timestampServiceUri);

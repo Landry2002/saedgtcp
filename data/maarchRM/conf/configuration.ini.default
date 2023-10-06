@@ -827,6 +827,11 @@ tasks = "[
 ;        'taskId': '13',
 ;        'route' : 'recordsManagement/archives/readExtractfulltext',
 ;        'description' : 'Extraction plein texte'
+;    },
+;    {
+;       'taskId': '14',
+;       'route' : 'digitalResource/digitalResource/readCompleteness',
+;       'description' : 'Contrôle d\'exhaustivité de ressources'
 ;    }
 ;]"
 

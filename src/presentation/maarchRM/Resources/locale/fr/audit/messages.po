@@ -1380,6 +1380,9 @@ msgstr "Valider l'intégrité d'une adresse"
 msgid "digitalResource/repository/updateCheckintegrity"
 msgstr "Valider l'intégrité de toutes les ressources d'un dépôt"
 
+msgid "digitalResource/digitalResource/updateHashBatch"
+msgstr "Migration de hash"
+
 #msgid "organization/orgContact/createOrgcontact"
 #msgstr "Création d'un contact dans une organisation"
 
