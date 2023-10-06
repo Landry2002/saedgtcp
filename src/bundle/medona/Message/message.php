@@ -217,6 +217,12 @@ class message
     public $unitIdentifier;
 
     /**
+     * Message certificate identifier in recordsManagement/archive
+     * @var string
+     */
+    public $certificateArchiveId;
+
+    /**
      * To string method
      * @return string The message reference
      */

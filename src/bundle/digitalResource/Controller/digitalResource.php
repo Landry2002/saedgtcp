@@ -262,8 +262,6 @@ class digitalResource
                 $resource->fileExtension = $pathinfo['extension'];
             }
         }
-
-        return $resource;
     }
 
     protected function newResource()
@@ -291,6 +289,8 @@ class digitalResource
 
         $resource->hashAlgorithm = $hashAlgorithm;
         $resource->hash = \laabs\hash_stream($hashAlgorithm, $resource->gethandler());
+
+        return $resource;
     }
 
     /**

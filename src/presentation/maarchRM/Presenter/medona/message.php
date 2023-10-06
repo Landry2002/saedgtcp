@@ -29,16 +29,15 @@ namespace presentation\maarchRM\Presenter\medona;
  */
 class message
 {
-
-    use archiveDeliveryTrait,
-        archiveDestructionTrait,
-        archiveTransferTrait,
-        archiveTransferRequestTrait,
-        archiveOutgoingTransferTrait,
-        archiveAuthorizationTrait,
-        archiveNotificationTrait,
-        archiveRestitutionTrait,
-        \presentation\maarchRM\Presenter\exceptions\exceptionTrait;
+    use archiveAuthorizationTrait;
+    use archiveDeliveryTrait;
+    use archiveDestructionTrait;
+    use archiveNotificationTrait;
+    use archiveOutgoingTransferTrait;
+    use archiveRestitutionTrait;
+    use archiveTransferTrait;
+    use archiveTransferRequestTrait;
+    use \presentation\maarchRM\Presenter\exceptions\exceptionTrait;
 
     public $view;
     public $sdoFactory;
@@ -201,7 +200,10 @@ class message
      */
     public function display($message, $withActionsButtons = true)
     {
-        if (isset(\laabs::configuration('medona')['parentsDerogation']) && \laabs::configuration('medona')['parentsDerogation']) {
+        if (
+            isset(\laabs::configuration('medona')['parentsDerogation'])
+            && \laabs::configuration('medona')['parentsDerogation']
+        ) {
             $registrationNumber = \laabs::callService('organization/userPosition/readDescendantservices');
         } else {
             $organization = \laabs::getToken("ORGANIZATION");
@@ -231,6 +233,8 @@ class message
             $dataTable->setPaginationType("full_numbers");
             $dataTable->setSorting(array(array(0, 'desc')));
         }
+
+        $certificateArchive = null;
 
         foreach ($messages as $message) {
             if (is_null($message->size)) {
@@ -286,7 +290,7 @@ class message
                             $descriptionObjects = $descriptiveMetadata->descriptionObject;
                             $descriptiveMetadata->descriptionObject = [];
 
-                            foreach($descriptionObjects as $key => $value) {
+                            foreach ($descriptionObjects as $key => $value) {
                                 $object = new \stdClass();
                                 $object->key = $key;
 
@@ -304,9 +308,17 @@ class message
                     }
                 }
             }
+
+            if (!empty($message->certificateArchiveId)) {
+                $certificateArchive = \laabs::callService(
+                    'lifeCycle/journal/readCertificate',
+                    $message->certificateArchiveId
+                );
+                $message->certificateArchive = $certificateArchive;
+            }
         }
         end($messages)->last = true;
-        
+
         $messageViewer = $this->view->getElementById('messageViewer');
 
         $schemaConf = $presenter = null;
@@ -318,14 +330,17 @@ class message
                 $this->view->addContent($messageView, $messageViewer);
             }
         }
-        
+
         /*if ($baseMessage->schema == 'medona') {
             $this->view->addContentFile('medona/message/message.html', $messageViewer);
 
             // Append description specific form
             $descriptionMetadataDiv = $this->view->getElementById('descriptiveMetadata');
             if (isset($messages[0]->dataObjectPackage)) {
-                $this->view->addContentFile($messages[0]->dataObjectPackage->descriptiveMetadataClass.'.html', $descriptionMetadataDiv);
+                $this->view->addContentFile(
+                    $messages[0]->dataObjectPackage->descriptiveMetadataClass.'.html',
+                    $descriptionMetadataDiv
+                );
                 if ($messages[0]->dataObjectPackage->descriptiveMetadataClass == 'medona/archivePackage') {
                     foreach ($messages[0]->dataObjectPackage->descriptiveMetadata->archive as $archive) {
                         if (isset($archive->descriptionObject)) {
@@ -336,9 +351,18 @@ class message
             }
         }*/
 
-        
+        if (isset(\laabs::configuration('presentation.maarchRM')['displayableFormat'])) {
+            $this->view->setSource(
+                "displayableFormat",
+                json_encode(\laabs::configuration('presentation.maarchRM')['displayableFormat'])
+            );
+        } else {
+            $this->view->setSource("displayableFormat", json_encode(array()));
+        }
+
         $this->view->setSource('messages', $messages);
         $this->view->setSource('unitIdentifiers', $unitIdentifiers);
+        $this->view->setSource('certificateArchive', $certificateArchive);
         $this->view->merge();
 
         $this->view->translate();

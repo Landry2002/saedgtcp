@@ -255,6 +255,9 @@ class ArchiveRestitution extends abstractMessage
             $operationResult
         );
 
+        $certificateController = \laabs::newController("lifeCycle/Certificate");
+        $message->certificateArchiveId = $certificateController->createCertificate($message);
+
         $this->create($message);
 
         return $message;

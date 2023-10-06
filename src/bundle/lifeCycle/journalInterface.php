@@ -56,8 +56,17 @@ interface journalInterface
     /**
      * Check integrity 
      * @param string $archiveId
-     * 
+     *
      * @action lifeCycle/journal/checkIntegrity
      */
     public function checkIntegrity($archiveId);
+
+    /**
+     * Read a cetificate
+     *
+     * @param  string $archiveId [description]
+     *
+     * @action lifeCycle/Certificate/read
+     */
+    public function readCertificate($archiveId);
 }
