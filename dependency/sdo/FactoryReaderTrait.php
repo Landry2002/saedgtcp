@@ -341,6 +341,7 @@ trait FactoryReaderTrait
                     );
                 }
             }
+
             return $exists[0];
         } else {
             $stmt->bindKey($key->getClass(), $keyObject, $key);
