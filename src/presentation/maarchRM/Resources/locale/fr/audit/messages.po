@@ -1383,8 +1383,17 @@ msgstr "Valider l'intégrité de toutes les ressources d'un dépôt"
 msgid "digitalResource/digitalResource/updateHashBatch"
 msgstr "Migration de hash"
 
-#msgid "organization/orgContact/createOrgcontact"
-#msgstr "Création d'un contact dans une organisation"
+msgid "digitalResource/format/readList"
+msgstr "Lecture de la liste des formats"
+
+msgid "lifeCycle/event/readCount"
+msgstr "Lecture du nombre d'un evenement"
+
+msgid "recordsManagement/archives/readCountList"
+msgstr "Lecture du nombre d'archives"
+
+msgid "organization/orgContact/createOrgcontact"
+msgstr "Création d'un contact dans une organisation"
 
 msgid "organization/orgContact/readOrgcontact_orgId_Org"
 msgstr "Lecture d'un contact en fonction de son organisation"
@@ -2336,3 +2345,195 @@ msgstr "%s archive(s) précedemment passée(s) selectionnée(s)"
 
 msgid "%s archive(s) extracted"
 msgstr "%s archive(s) extraite(s)"
+
+msgid "archivesPubliques/content/createCount"
+msgstr ""
+
+msgid "archivesPubliques/content/createSearch"
+msgstr ""
+
+msgid "archivesPubliques/contentDescription/read_contentId_"
+msgstr ""
+
+msgid "audit/event/readCount"
+msgstr ""
+
+msgid "audit/event/readSearch"
+msgstr ""
+
+msgid "audit/event/read_eventId_"
+msgstr ""
+
+msgid "auth/publicUserStory/read"
+msgstr ""
+
+msgid "auth/role/read_roleId_"
+msgstr ""
+
+msgid "auth/serviceAccount/readByRoute"
+msgstr ""
+
+msgid "auth/serviceAccount/readSearch"
+msgstr ""
+
+msgid "auth/serviceAccount/readSearchCount"
+msgstr ""
+
+msgid "batchProcessing/logScheduling/read_logId_"
+msgstr ""
+
+msgid "batchProcessing/logScheduling/read_schedulingId__logDate_"
+msgstr ""
+
+msgid "Collection/Collection/readByUser"
+msgstr ""
+
+msgid "Collection/Collection/update"
+msgstr ""
+
+msgid "digitalResource/format/create"
+msgstr ""
+
+msgid "digitalResource/format/delete"
+msgstr ""
+
+msgid "digitalResource/format/readGetbypuid"
+msgstr ""
+
+msgid "digitalResource/format/update"
+msgstr ""
+
+msgid "digitalResource/pronomFormat/readFind"
+msgstr ""
+
+msgid "digitalResource/repository/readFlawedAddresses"
+msgstr ""
+
+msgid "lifeCycle/event/readCount"
+msgstr ""
+
+msgid "lifeCycle/event/readSearch"
+msgstr ""
+
+msgid "medona/archiveDelivery/readDeliveryProcessList"
+msgstr ""
+
+msgid "medona/archiveDelivery/updateDelivery_message_process"
+msgstr ""
+
+msgid "medona/ArchiveRestitution/read_messageId_exportArchive"
+msgstr ""
+
+msgid "medona/ArchiveRestitution/readValidationList"
+msgstr ""
+
+msgid "medona/ArchiveRestitution/update_messageId_acknowledge"
+msgstr ""
+
+msgid "medona/ArchiveRestitution/update_messageId_process"
+msgstr ""
+
+msgid "medona/ArchiveTransfer/create"
+msgstr ""
+
+msgid "medona/ArchiveTransfer/createSource"
+msgstr ""
+
+msgid "medona/ArchiveTransfer/readOutgoingtransfer_messageId_exportArchive"
+msgstr ""
+
+msgid "medona/ArchiveTransfer/updateOutgoingtransfer_messageId_acknowledge"
+msgstr ""
+
+msgid "medona/archiveTransfer/updateOutgoingTransfer_messageId_process"
+msgstr ""
+
+msgid "medona/ArchiveTransfer/updateOutgoingtransfer_messageId_reject"
+msgstr ""
+
+msgid "medona/archiveTransfer/updateValidatedraft_messageId_"
+msgstr ""
+
+msgid "medona/ArchiveTransferRequest/create"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/readHistory"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/readIncominglist"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/readOutgoinglist"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/updateRequestacceptance_messageId_"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/updateRequestrejection"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/updateRequestvalidate_messageId_"
+msgstr ""
+
+msgid "medona/archiveTransferRequest/updateRequestvalidate_messageId_"
+msgstr ""
+
+msgid "medona/message/readDataObjectAttachmentsContent"
+msgstr ""
+
+msgid "organization/organization/readTodisplayOrgUnit"
+msgstr ""
+
+msgid "organization/organization/readTree"
+msgstr ""
+
+msgid "organization/organization/read_orgId_Changestatus_status_"
+msgstr ""
+
+msgid "organization/orgType/readList"
+msgstr ""
+
+msgid "recordsManagement/archives/read"
+msgstr ""
+
+msgid "recordsManagement/archive/readAvailableoriginators"
+msgstr ""
+
+msgid "recordsManagement/archives/readCount"
+msgstr ""
+
+msgid "recordsManagement/archives/readCountList"
+msgstr ""
+
+msgid "recordsManagement/archives/readList"
+msgstr ""
+
+msgid "recordsManagement/archives/updateArchivalProfile"
+msgstr ""
+
+msgid "recordsManagement/archives/updateOriginator"
+msgstr ""
+
+msgid "recordsManagement/code/createGenerate"
+msgstr ""
+
+msgid "recordsManagement/descriptionField/read_name_Ref"
+msgstr ""
+
+msgid "recordsManagement/descriptionField/update_name_Ref"
+msgstr ""
+
+msgid "recordsManagement/log/countFind"
+msgstr ""
+
+msgid "recordsManagement/log/readFind"
+msgstr ""
+
+msgid "seda/ArchiveTransferComposition/updateGeneratedraft_messageId_"
+msgstr ""
+
+msgid "Statistics/Statistics/index"
+msgstr ""
+
+msgid "Statistics/Statistics/retrieve"
+msgstr ""
