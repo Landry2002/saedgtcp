@@ -38,6 +38,11 @@ class Id
         $this->id = \laabs\uniqid($prefix);
     }
 
+    public function getId()
+    {
+        return (string) $this->id;
+    }
+
     /**
      * Get string
      * @return string

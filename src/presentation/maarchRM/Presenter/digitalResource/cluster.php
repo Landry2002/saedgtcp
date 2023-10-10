@@ -40,10 +40,10 @@ class cluster
      * @param \dependency\html\Document $view The view
      */
     public function __construct(
-            \dependency\html\Document $view,
-            \dependency\json\JsonObject $json,
-            \dependency\localisation\TranslatorInterface $translator)
-    {
+        \dependency\html\Document $view,
+        \dependency\json\JsonObject $json,
+        \dependency\localisation\TranslatorInterface $translator
+    ) {
         $this->view = $view;
 
         $this->json = $json;
@@ -70,7 +70,10 @@ class cluster
             // Maximum cluster size in Gb
             $maxSize = 0;
             foreach ($cluster->clusterRepository as $clusterRepository) {
-                $repository = \laabs::callService('digitalResource/repository/read_repositoryId_', $clusterRepository->repositoryId);
+                $repository = \laabs::callService(
+                    'digitalResource/repository/read_repositoryId_',
+                    $clusterRepository->repositoryId->getId()
+                );
                 if ($repository->maxSize && ($maxSize == 0 || $repository->maxSize < $maxSize)) {
                     $maxSize = $repository->maxSize;
                 }
