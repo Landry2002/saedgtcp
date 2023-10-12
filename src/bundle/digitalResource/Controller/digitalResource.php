@@ -254,7 +254,6 @@ class digitalResource
         $this->getHash($resource);
         $this->getMimetype($resource);
         $this->getSize($resource);
-
         if ($filename) {
             $pathinfo = pathinfo($filename);
             $resource->fileName = $pathinfo['basename'];
@@ -262,6 +261,8 @@ class digitalResource
                 $resource->fileExtension = $pathinfo['extension'];
             }
         }
+
+        return $resource;
     }
 
     protected function newResource()
