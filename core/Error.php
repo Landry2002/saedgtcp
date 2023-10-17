@@ -183,21 +183,22 @@ class Error
     {
         return $this->line;
     }
-    
+
     /**
      * Get the context of data when the error occured
-     * 
+     *
      * @return array The array of variables available in the scope
      */
     public function &getContext()
     {
         return $this->context;
     }
-   
+
     /**
      * Magic method for string conversion
      * @return string
      */
+    #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         return get_object_vars($this);
