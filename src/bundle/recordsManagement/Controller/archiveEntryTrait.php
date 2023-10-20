@@ -710,7 +710,8 @@ trait archiveEntryTrait
 
         $archive->serviceLevelReference = $this->currentServiceLevel->reference;
         if (
-            strpos($this->currentServiceLevel->control, "fullTextIndexation") !== false
+            !is_null($this->currentServiceLevel->control)
+            && strpos($this->currentServiceLevel->control, "fullTextIndexation") !== false
             && $archive->descriptionClass != "recordsManagement/log"
         ) {
             $archive->fullTextIndexation = "requested";
@@ -760,7 +761,10 @@ trait archiveEntryTrait
             $this->useServiceLevel('deposit', $archive->serviceLevelReference);
         }
 
-        if (strrpos($this->currentServiceLevel->control, "convertOnDeposit") == false) {
+        if (
+            is_null($this->currentServiceLevel->control)
+            || strrpos($this->currentServiceLevel->control, "convertOnDeposit") == false
+        ) {
             return;
         }
 

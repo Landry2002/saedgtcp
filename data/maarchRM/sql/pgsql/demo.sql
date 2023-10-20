@@ -49,9 +49,8 @@ INSERT INTO "auth"."role" ("roleId","roleName","description","securityLevel","en
 ('CORRESPONDANT_ARCHIVES', 'Correspondant d''archives', 'Groupe des archivistes, records managers et référents d''archives', 'user', true),
 ('PRODUCTEUR', 'Producteur', 'Groupe des producteurs, versants', 'user', true),
 ('RESPONSABLE_ACTIVITE', 'Responsable d''activité', 'Groupe des responsables de service et des activités', 'user', true),
-('UTILISATEUR', 'Utilisateur', 'Groupe des utilisateurs, consultation et navigation', 'user', true)
-;('auth/addPrivilegeToRole', 'roleId roleName privilegeUserStory privilegeAddedByAccountName', 'Ajout d''un privilège à un rôle', false),
-	('auth/removePrivilegeToRole', 'roleId roleName privilegeUserStory privilegeRemovedByAccountName', 'Retrait d''un privilège à un rôle', false),
+('UTILISATEUR', 'Utilisateur', 'Groupe des utilisateurs, consultation et navigation', 'user', true);
+
 INSERT INTO "auth"."privilege" ("roleId","userStory") VALUES
 ('ADMIN_FONCTIONNEL', 'adminFunc/adminAuthorization'),
 ('ADMIN_FONCTIONNEL', 'adminFunc/adminOrganization'),
