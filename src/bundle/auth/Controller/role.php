@@ -209,9 +209,14 @@ class role
 
             $this->sdoFactory->update($role, 'auth/role');
 
+            $oldRolePrivileges = [];
+            foreach ($oldRole->privileges as $oldRolePrivilege) {
+                $oldRolePrivileges[] = $oldRolePrivilege->userStory;
+            }
+
             if (!empty($role->privileges)) {
                 foreach ($role->privileges as $privilege) {
-                    if (!in_array($privilege, $oldRole->privileges)) {
+                    if (!in_array($privilege, $oldRolePrivileges)) {
                         $this->addPrivilege($role, $privilege);
                     }
                 }
