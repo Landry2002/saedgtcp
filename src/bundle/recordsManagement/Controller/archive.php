@@ -319,14 +319,22 @@ class archive
 
         $digitalResourceCluster = $this->digitalResourceController->useCluster($this->currentServiceLevel->digitalResourceClusterId, $mode, $limit);
 
-        $control = explode(" ", $this->currentServiceLevel->control);
+        if (!is_null($this->currentServiceLevel->control)) {
+            $control = explode(" ", $this->currentServiceLevel->control);
 
-        if (in_array("storeMetadata", $control) && !$digitalResourceCluster->storeMetadata) {
-            throw \laabs::newException('recordsManagement/serviceLevelException', "The Service level requires the digital resource cluster to store metadata, but the selected cluster does not.");
-        }
+            if (in_array("storeMetadata", $control) && !$digitalResourceCluster->storeMetadata) {
+                throw \laabs::newException(
+                    'recordsManagement/serviceLevelException',
+                    "The Service level requires the digital resource cluster to store metadata, but the selected cluster does not."
+                );
+            }
 
-        if (in_array("storeMetadata", $control) && count($digitalResourceCluster->clusterRepository) < 2) {
-            throw \laabs::newException('recordsManagement/serviceLevelException', "The Service level requires a redundant storage, but the selected cluster does not have sufficiant repositories.");
+            if (in_array("storeMetadata", $control) && count($digitalResourceCluster->clusterRepository) < 2) {
+                throw \laabs::newException(
+                    'recordsManagement/serviceLevelException',
+                    "The Service level requires a redundant storage, but the selected cluster does not have sufficiant repositories."
+                );
+            }
         }
 
         return $this->currentServiceLevel;
@@ -358,7 +366,7 @@ class archive
         // Default description class
         if (empty($descriptionScheme)) {
             return 'recordsManagement/description';
-        } 
+        }
 
         $descriptionSchemeConfig = $this->descriptionSchemeController->read($descriptionScheme);
         if (!empty($descriptionSchemeConfig) && isset($descriptionSchemeConfig->controller)) {
@@ -373,7 +381,7 @@ class archive
         } catch (\exception $exception) {
             return 'recordsManagement/description';
         }
-        
+
         return $controllerClass;
     }
 
