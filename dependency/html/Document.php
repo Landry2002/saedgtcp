@@ -118,6 +118,11 @@ class Document extends \dependency\xml\Document
      */
     public function layoutRequested()
     {
+        // If no presentation no layout use
+        if (!\laabs::hasPresentation()) {
+            return false;
+        }
+
         // Verbosely request layout
         if (isset($_REQUEST['HTML_USE_LAYOUT'])) {
             return true;
