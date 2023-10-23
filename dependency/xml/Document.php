@@ -247,7 +247,7 @@ class Document extends \DOMDocument
                         break;
 
                     // classname
-                    case (strpos($type, LAABS_URI_SEPARATOR) !== false):
+                    case is_string($type) && (strpos($type, LAABS_URI_SEPARATOR) !== false):
                         $value = $this->exportElement($nodes->item(0), $type);
                         break;
 

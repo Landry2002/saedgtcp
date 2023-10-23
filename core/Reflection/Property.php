@@ -475,10 +475,9 @@ class Property
     public function isArray()
     {
         switch (true) {
-            case substr($this->type, -2) == "[]" :
+            case is_string($this->type) && substr($this->type, -2) == "[]":
             case $this->type == 'array':
                 return true;
-
             default:
                 return false;
         }
