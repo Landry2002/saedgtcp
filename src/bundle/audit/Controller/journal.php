@@ -117,14 +117,16 @@ class journal
             $eventLine[] = (string) $event->path;
             $eventLine[] = (string) $event->status;
             
-            if (isset($event->output)) {
+            if (isset($event->output) && !empty($output)) {
                 $output = json_decode($event->output);
-                if ($output) {
+                if (is_object($output) || is_array($output)) {
                     $messages = [];
                     foreach ($output as $value) {
                         $messages[] = $value->fullMessage;
                     }
                     $eventLine[] = implode('  ', $messages);
+                } elseif (is_scalar($output)) {
+                    $eventLine[] = $output;
                 }
             }
 
