@@ -154,14 +154,19 @@ trait ForgotAccountTrait
         $host = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]";
         $link = $host . "/user/changePassword?token=" . $encodedToken;
 
-        $message = 'A password reset request has been sent. To reset your password, please to click on this link %1$s';
-
-        if (!empty($this->securityPolicy["newPasswordValidity"]) && $this->securityPolicy["newPasswordValidity"] != 0) {
-            $message .= '  and you have %2$d hour to change it';
-            $message = sprintf($message, $link, $this->securityPolicy["newPasswordValidity"]);
+        if (isset(\laabs::configuration('auth')['passwordEmailContent'])) {
+            $format = \laabs::configuration('auth')['passwordEmailContent'];
         } else {
-            $message = sprintf($message, $link);
+            $format = 'A password reset request has been sent. To reset your password, please to click on this link %1$s and you have %2$d hour(s) to change it.';
         }
+
+        if (isset($this->securityPolicy["newPasswordValidity"])) {
+            $validity = $this->securityPolicy["newPasswordValidity"];
+        } else {
+            $validity = 1;
+        }
+
+        $message = sprintf($format, $link, $validity);
 
         return $message;
     }

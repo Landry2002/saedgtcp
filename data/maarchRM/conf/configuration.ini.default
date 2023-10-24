@@ -461,6 +461,8 @@ securityPolicy = "{
     'lockDelay' : 30
 }"
 
+passwordEmailContent = "Une demande de renouvellement du mot de passe associé à votre compte a été reçue. Utilisez le lien suivant %1$s qui est valable pendant %2$d heure(s)."
+
 ; User story available without privilege
 publicUserStory = "['app/*']"
 
