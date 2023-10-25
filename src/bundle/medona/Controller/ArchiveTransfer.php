@@ -766,7 +766,7 @@ class ArchiveTransfer extends abstractMessage
 
         if ($sendReply) {
             $archiveTransferReplyController = \laabs::newController('medona/ArchiveTransferReply');
-            $archiveTransferReplyController->send($message, $this->replyCode);
+            $archiveTransferReplyController->send($message, null, $this->replyCode);
         }
     }
 

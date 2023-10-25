@@ -24,6 +24,9 @@
     # output : http.php/route?args...
     RewriteRule ^(.*)$ /http.php [QSA,L]
 
+    # Remove size limit in body
+    LimitRequestBody 0
+
     # Set environment variables for the application instance
     SetEnv LAABS_INSTANCE_NAME maarchRM
     SetEnv LAABS_APP maarchRM
