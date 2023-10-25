@@ -1,3 +1,9 @@
+# Migration 2.9.7
+### Ajout
+Dans le vhost, ajout du paramètre
+```LimitRequestBody 0```
+afin de pouvoir verser des fichiers de plus d'1 Go (pour les versions d'Apache supérieur ou égale à 2.4.54)
+
 # Migration 2.9
 
 ## Schéma SQL

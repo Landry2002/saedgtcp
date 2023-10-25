@@ -51,7 +51,7 @@ class Zip
         } elseif (is_array($package)) {
             $data = $package['handler'];
             $encoding = null;
-        } else if (is_string($package)) {
+        } elseif (is_string($package)) {
             $data = $package;
             $encoding = null;
         }
@@ -84,17 +84,18 @@ class Zip
         if (!is_null($encoding) && $encoding == 'base64') {
             switch (true) {
                 case is_resource($data):
-                case is_string($data) &&
-                    (
-                        filter_var(substr($data, 0, 10), FILTER_VALIDATE_URL) ||
-                        is_file($data)
-                    ):
+                case is_string($data)
+                    && (
+                    filter_var(substr($data, 0, 10), FILTER_VALIDATE_URL)
+                    || is_file($data)
+                ):
                     $handler = \core\Encoding\Base64::decode($data);
-                    file_put_contents($zipTmpFile, stream_get_contents($handler));
+                    $zipHandler = fopen($zipTmpFile, 'w+');
+                    stream_copy_to_stream($handler, $zipHandler);
+                    rewind($zipHandler);
                     break;
                 case is_string($data):
                     file_put_contents($zipTmpFile, \core\Encoding\Base64::decode($data));
-
                     break;
                 default:
                     throw new \core\Exception\BadRequestException("Data package format is not valid", 400);
@@ -103,15 +104,19 @@ class Zip
         } else {
             switch (true) {
                 case is_resource($data):
-                    file_put_contents($zipTmpFile, stream_get_contents($data));
+                    $zipHandler = fopen($zipTmpFile, 'w+');
+                    stream_copy_to_stream($data, $zipHandler);
+                    rewind($zipHandler);
                     break;
-
-                case is_string($data) &&
-                    (
-                        filter_var(substr($data, 0, 10), FILTER_VALIDATE_URL) ||
-                        is_file($data)
-                    ):
-                    file_put_contents($zipTmpFile, file_get_contents($data));
+                case is_string($data)
+                && (
+                    filter_var(substr($data, 0, 10), FILTER_VALIDATE_URL)
+                    || is_file($data)
+                ):
+                    $fromHandler = fopen($data, 'r');
+                    $zipHandler = fopen($zipTmpFile, 'w+');
+                    stream_copy_to_stream($fromHandler, $zipHandler);
+                    rewind($zipHandler);
                     break;
                 case is_string($data):
                     file_put_contents($zipTmpFile, $data);
