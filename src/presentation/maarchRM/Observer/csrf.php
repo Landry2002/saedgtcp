@@ -175,7 +175,10 @@ class csrf
     private function getAccountAuth()
     {
         // Decode authentication object from JSON
-        $this->accountAuth = json_decode($this->account->authentication);
+        $this->accountAuth = $this->account->authentication ?? null;
+        if (!is_null($this->accountAuth)) {
+            $this->accountAuth = json_decode($this->account->authentication);
+        }
 
         // Create authentication object if not set
         if (empty($this->accountAuth)) {

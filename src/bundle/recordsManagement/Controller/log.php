@@ -521,7 +521,7 @@ class log implements archiveDescriptionInterface
             // Create timestamp resource
             $timestampResource = $digitalResourceController->createFromFile($timestampFileName);
             $digitalResourceController->getHash($timestampResource, "SHA256");
-            
+
             $logMessage = ["message" => "Timestamp file generated"];
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
@@ -543,17 +543,18 @@ class log implements archiveDescriptionInterface
 
         $archive->serviceLevelReference = $archiveController->useServiceLevel("deposit")->reference;
 
-        if (strpos($archiveController->useServiceLevel("deposit")->control, "fullTextIndexation")) {
+        $archive->fullTextIndexation = "none";
+        if (
+            !is_null($archiveController->useServiceLevel("deposit")->control)
+            && strpos($archiveController->useServiceLevel("deposit")->control, "fullTextIndexation")
+        ) {
             $archive->fullTextIndexation = "requested";
-        } else {
-            $archive->fullTextIndexation = "none";
         }
 
         try {
-            $archive = $archiveController->deposit($archive, 'journal/'.$log->type.'/<date("Y")>/<date("m")>');
+            $archive = $archiveController->deposit($archive, 'journal/' . $log->type . '/<date("Y")>/<date("m")>');
             $logMessage = ["message" => "New journal identifier : %s", "variables" => $archive->archiveId];
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
-
         } catch (\Exception $e) {
             $logMessage = ["message" => "Error on journal creation"];
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
