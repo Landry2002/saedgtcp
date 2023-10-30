@@ -201,10 +201,14 @@ class journal
             $resources = $archiveController->getDigitalResources($journal->archiveId, $checkAccess = false);
             $journalResource = $resources[0];
 
-            $journalContents = $digitalResourceController->contents($journalResource->resId);
+            $journalHandler = $digitalResourceController->contents($journalResource->resId);
 
             try {
-                file_put_contents($journalPath, $journalContents);
+                $journalTempHandler = fopen($journalPath, 'w+');
+                stream_copy_to_stream($journalHandler, $journalTempHandler);
+                fclose($journalTempHandler);
+
+                $journalContents = file_get_contents($journalPath);
             } catch (Exception $e) {
                 throw \laabs::newException("lifeCycle/journalException", "Journal file cannot be written");
             }
