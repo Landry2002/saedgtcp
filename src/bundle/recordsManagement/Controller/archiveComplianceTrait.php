@@ -344,7 +344,7 @@ trait archiveComplianceTrait
             });
 
             $mostRecentIntegrityEvent = end($cleanedIntegrityEvents);
-            if ($digitalResource->hash == $mostRecentIntegrityEvent->hash) {
+            if ($mostRecentIntegrityEvent && $digitalResource->hash == $mostRecentIntegrityEvent->hash) {
                 return true;
             }
 
