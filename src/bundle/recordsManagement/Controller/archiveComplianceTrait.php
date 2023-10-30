@@ -336,7 +336,7 @@ trait archiveComplianceTrait
         );
 
         if (!empty($integrityEvents)) {
-            $cleanedIntegrityEvents = $this->cleanIntegrityEvents($integrityEvents);
+            $cleanedIntegrityEvents = $this->cleanIntegrityEvents($integrityEvents, $digitalResource);
 
             // sort cleanedIntegrityEvents by date
             usort($cleanedIntegrityEvents, function ($a, $b) {
@@ -358,7 +358,7 @@ trait archiveComplianceTrait
         );
     }
 
-    private function cleanIntegrityEvents(array $integrityEvents): array
+    private function cleanIntegrityEvents(array $integrityEvents, $digitalResource): array
     {
         $eventTypesToCheckForIntegrityCheck = [
             'recordsManagement/deposit',
