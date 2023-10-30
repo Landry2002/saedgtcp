@@ -32,23 +32,32 @@ trait archiveDestructionTrait
      * @param array $archiveIds  The archives ids
      * @param string $identifier
      * @param string $comment
+     * @param int $limit
      * @param string $format    The message format
      * 
      * @return mixed
      * @throws \bundle\recordsManagement\Exception\notDisposableArchiveException
      */
-    public function dispose($archiveIds, $identifier = null, $comment = null, $format = null)
+    public function dispose($archiveIds, $limit, $identifier = null, $comment = null, $format = null)
     {
+     
         $archives = [];
-
         $archiveChildrenIds = [];
+
         foreach ($archiveIds as $archiveId) {
-            $archiveChildrenIds[$archiveId] = $this->listChildrenArchiveId($archiveId);
+
+            if (property_exists($archiveId, 'archiveId')) {
+                $archiveId = $archiveId->archiveId; 
+
+                $archiveChildrenIds[(string) $archiveId] = $this->listChildrenArchiveId((string) $archiveId);
+            }
+      
         }
 
         $res = [];
         $res['success'] = [];
         $res['error'] = [];
+
 
         foreach ($archiveChildrenIds as $archiveParentId => $childrenArchiveIds) {
             foreach ($childrenArchiveIds as $childrenArchiveId) {
@@ -72,17 +81,41 @@ trait archiveDestructionTrait
             }
         }
 
+
+       
         $archiveList = $this->setStatus($res['success'], 'disposable');
 
+
+        $archivesWithLimits = array_slice($archives, 0, $limit);
+
         foreach ($archives as $archive) {
-            $this->logDestructionRequest($archive);
+        $this->logDestructionRequest($archive);
         }
 
         if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
-            $this->sendDestructionRequest($archives, $identifier, $comment, $format);
+         $this->sendDestructionRequest($archivesWithLimits, $identifier, $comment, $format);
         }
+        
 
+    
         return $res;
+    }
+
+  
+    /**
+     * @param int $limit
+     */
+    public function disposeBatch($limit=5){
+       
+        echo "dispose received";
+
+        $archives = $this->sdoFactory->find(
+            'recordsManagement/archive',
+        );
+        $this->dispose($archives,$limit);
+
+
+        return $archives;
     }
 
     /**
@@ -101,6 +134,8 @@ trait archiveDestructionTrait
     {
         $archiveDestructionRequestController = \laabs::newController("medona/ArchiveDestructionRequest");
 
+  
+
         $archivesByOriginator = array();
         foreach ($archives as $archive) {
             if (!isset($archivesByOriginator[$archive->originatorOrgRegNumber])) {
@@ -109,6 +144,7 @@ trait archiveDestructionTrait
 
             $archivesByOriginator[$archive->originatorOrgRegNumber][] = $archive;
         }
+       
         $requesterOrg = null;
         if (!$requesterOrg) {
             $requesterOrg = \laabs::getToken('ORGANIZATION');
@@ -122,6 +158,7 @@ trait archiveDestructionTrait
             $identifier = "archiveDestructionRequest_".date("Y-m-d-H-i-s");
         }
 
+      
         $reference = $identifier;
         foreach ($archivesByOriginator as $originatorOrgRegNumber => $archives) {
             $i = 1;

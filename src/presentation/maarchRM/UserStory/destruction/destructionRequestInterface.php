@@ -32,6 +32,19 @@ interface destructionRequestInterface
      */
     public function readDestructionRequest();
 
+    
+    /**
+     * Get
+     * @param string $test
+     * @param array  $archiveIds The archives ids
+     * @param string $comment    The comment of destruction request
+     * @param string $identifier Message identifier
+     * @param string $format  
+     * @uses recordsManagement/archives/updateDisposearchivesBatch
+     * @return recordsManagement/archive/disposeBatch
+     */
+    public function updateRecordsmanagementDisposebatch($archiveIds, $comment = null, $identifier = null, $format = null);
+
     /**
      * Flag archives for disposal
      * @param array  $archiveIds The archives ids
@@ -42,6 +55,7 @@ interface destructionRequestInterface
      * @uses recordsManagement/archives/updateDisposearchives
      * @return recordsManagement/archive/dispose
      */
+
     public function updateRecordsmanagementDispose($archiveIds, $comment = null, $identifier = null, $format = null);
 
     /**
