@@ -331,6 +331,20 @@ interface archivesInterface
     public function updateDisposearchives($archiveIds, $comment = null, $identifier = null, $format = null);
 
     /**
+     * Flag archives for disposal
+     *  @param array  $archiveIds The archives ids
+     * @param string $comment    The comment of modification
+     * @param string $identifier Message identifier
+     * @param string $format     The message format
+     * @param int $limit
+     * @return boolean
+     * @request READ recordsManagement/disposeBatch
+     * @action recordsManagement/archive/disposeBatch
+     */
+    public function updateDisposearchivesBatch($archiveIds, $comment = null, $identifier = null, $format = null);
+
+
+    /**
      * Delete disposable archives
      *
      * @return boolean
