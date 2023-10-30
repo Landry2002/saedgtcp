@@ -32,22 +32,31 @@ trait archiveDestructionTrait
      * @param array $archiveIds  The archives ids
      * @param string $identifier
      * @param string $comment
+     * @param int $limit
      * @param string $format    The message format
      *
      * @return mixed
      * @throws \bundle\recordsManagement\Exception\notDisposableArchiveException
      */
-    public function dispose($archiveIds, $identifier = null, $comment = null, $format = null)
+    public function dispose($archiveIds, $limit, $identifier = null, $comment = null, $format = null)
     {
         $toDestructArchives = [];
         $archiveChildrenIds = [];
+
         foreach ($archiveIds as $archiveId) {
-            $archiveChildrenIds[$archiveId] = $this->listChildrenArchiveId($archiveId);
+
+            if (property_exists($archiveId, 'archiveId')) {
+                $archiveId = $archiveId->archiveId; 
+
+                $archiveChildrenIds[(string) $archiveId] = $this->listChildrenArchiveId((string) $archiveId);
+            }
+      
         }
 
         $res = [];
         $res['success'] = [];
         $res['error'] = [];
+
 
         foreach ($archiveChildrenIds as $archiveParentId => $childrenArchiveIds) {
             foreach ($childrenArchiveIds as $childrenArchiveId) {
@@ -79,7 +88,9 @@ trait archiveDestructionTrait
         if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
             $this->sendDestructionRequest($toDestructArchives, $identifier, $comment, $format);
         }
+        
 
+    
         return $res;
     }
 
@@ -195,7 +206,6 @@ trait archiveDestructionTrait
 
             $archivesByOriginators[$originatorOrgRegNumber][] = $archive;
         }
-
         $requesterOrg = null;
         if (!$requesterOrg) {
             $requesterOrg = \laabs::getToken('ORGANIZATION');
@@ -209,6 +219,7 @@ trait archiveDestructionTrait
             $identifier = "archiveDestructionRequest_" . date("Y-m-d-H-i-s");
         }
 
+      
         $reference = $identifier;
         $idCount = 0;
 
