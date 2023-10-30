@@ -303,7 +303,9 @@
                 $('#message').hide();
             }
 
+            var format = $('#format').val();
             this.modal.find('input, select').val('');
+            $('#format').val(format);
             this.modal.modal();
         },
 
