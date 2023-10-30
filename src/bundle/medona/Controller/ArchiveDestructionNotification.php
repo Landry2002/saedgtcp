@@ -41,15 +41,7 @@ class ArchiveDestructionNotification extends ArchiveNotification
         $message->messageId = \laabs::newId();
         $message->type = "ArchiveDestructionNotification";
 
-        $schema = "mades";
-        if ($format) {
-            $schema = $format;
-        } elseif ($archives[0]->descriptionClass === 'seda2') {
-            $schema = 'seda2';
-        } elseif (\laabs::hasBundle('seda')) {
-            $schema = "seda";
-        }
-        $message->schema = $schema;
+        $message->schema = $destructionRequest->schema;
 
         $message->status = "sent";
         $message->date = \laabs::newTimestamp();
