@@ -309,6 +309,9 @@ trait archiveDestructionTrait
                 foreach ($relationships as $relationship) {
                     $this->sdoFactory->delete($relationship);
                 }
+                $relationship = $this->sdoFactory->readParent('recordsManagement/archiveRelationship', $archive);
+                $this->sdoFactory->delete($relationship);
+
                 $this->sdoFactory->delete($archive);
             }
 
