@@ -57,7 +57,11 @@ $('.multipleActionMenu').on('click', 'li', function() {
     var type = button.data('type');
     var selection = ArchivesAction.getSelectedArchives(type);
     if (selection === false) {
-        return;
+        if($("#checkDestruction").prop('checked')){
+        ModificationModal.save()
+        }else{
+          return
+        }
     }
 
     switch (type) {
