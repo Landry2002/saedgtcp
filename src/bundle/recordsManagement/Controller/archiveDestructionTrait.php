@@ -107,15 +107,14 @@ trait archiveDestructionTrait
      */
     public function disposeBatch($limit=5){
        
-        echo "dispose received";
 
         $archives = $this->sdoFactory->find(
             'recordsManagement/archive',
         );
-        $this->dispose($archives,$limit);
+       $dataArchives = $this->dispose($archives,$limit);
 
 
-        return $archives;
+        return $dataArchives;
     }
 
     /**
