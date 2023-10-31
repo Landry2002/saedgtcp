@@ -227,6 +227,9 @@ class ArchiveDestructionRequest extends abstractMessage
                 $message->status = "control_authorization_wait";
                 $authorizationControlAuthorityRequestController = \laabs::newController('medona/AuthorizationControlAuthorityRequest');
                 $authorizationControlAuthorityRequestController->send($message, $originatorOrgRegNumber);
+            } else {
+                $message->status = "accepted";
+                $this->update($message);
             }
         }
 
