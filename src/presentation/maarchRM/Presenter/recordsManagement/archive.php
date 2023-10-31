@@ -893,7 +893,6 @@ class archive
      */
     public function disposeBatch($result){
 
-        var_dump($result);
 
 
 
