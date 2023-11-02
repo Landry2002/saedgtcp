@@ -350,17 +350,23 @@
             } else {
                 type = 'PUT';
             }
+
             let batchDestruction 
 
             if($("#checkDestruction").prop('checked')){
-
                 batchDestruction  = this.actionsGroupDesctruction.flagForDestruction
             }else{
                 batchDestruction  = this.actionsList[this.modalType]
+                parameters.archiveIds = $("#save").data('archiveids');
+                if (!parameters == -1) {
+                return;
+            }
+            
+
             }
 
             console.log(batchDestruction)
-            
+
             $.ajax({
                 url: this.actionsList[this.modalType],
                 type: type,

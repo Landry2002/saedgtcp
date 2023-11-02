@@ -100,10 +100,12 @@
     $('#archiveList_actions').on('click', function () {
         //use addToCollection because it includes all differents types
         var archivesSelected = ArchivesAction.getSelectedArchives('addToCollection');
+
         if (archivesSelected.hasNoRightsCount > 0) {
             $('#resultListHtmlAuthorizedMenu').hide();
         } else {
             $('#resultListHtmlAuthorizedMenu').show();
+
         }
     });
 </script>
