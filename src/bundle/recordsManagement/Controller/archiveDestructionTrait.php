@@ -113,7 +113,6 @@ trait archiveDestructionTrait
         );
        $dataArchives = $this->dispose($archives,$limit);
 
-
         return $dataArchives;
     }
 
