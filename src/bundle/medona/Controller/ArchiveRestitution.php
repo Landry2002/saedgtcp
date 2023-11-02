@@ -255,9 +255,6 @@ class ArchiveRestitution extends abstractMessage
             $operationResult
         );
 
-        $certificateController = \laabs::newController("lifeCycle/Certificate");
-        $message->certificateArchiveId = $certificateController->createCertificate($message);
-
         $this->create($message);
 
         return $message;
@@ -444,6 +441,9 @@ class ArchiveRestitution extends abstractMessage
         $this->update($message);
 
         $this->changeStatus($messageId, "validated");
+
+        $certificateController = \laabs::newController("lifeCycle/Certificate");
+        $message->certificateArchiveId = $certificateController->createCertificate($message);
 
         $uri = $this->messageDirectory.DIRECTORY_SEPARATOR.(string) $message->messageId;
         if (is_dir($uri)) {
