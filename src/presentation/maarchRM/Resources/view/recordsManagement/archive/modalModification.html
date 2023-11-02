@@ -317,14 +317,7 @@
         },
 
         save: function() {
-            console.log("here")
             parameters = ArchiveModification.serialize(this.modalType);
-
-            if (!parameters == -1) {
-                return;
-            }
-            
-            parameters.archiveIds = $("#save").data('archiveids');
 
             if(!parameters.archiveIds) {
                 parameters.archiveIds = $('#selectedArchiveId').find('span').html();
@@ -335,17 +328,23 @@
             } else {
                 type = 'PUT';
             }
+
             let batchDestruction 
 
             if($("#checkDestruction").prop('checked')){
-
                 batchDestruction  = this.actionsGroupDesctruction.flagForDestruction
             }else{
                 batchDestruction  = this.actionsList[this.modalType]
+                parameters.archiveIds = $("#save").data('archiveids');
+                if (!parameters == -1) {
+                return;
+            }
+            
+
             }
 
             console.log(batchDestruction)
-            
+
             $.ajax({
                 url         : batchDestruction,
                 type        : type,
@@ -353,7 +352,6 @@
                 contentType : 'application/json',
                 dataType    : 'json',
                 success     : function (response) {
-                    console.log(response)
                     gritter.show(response.message, response.status, response.errors);
                     if (response.status) {
                         ModificationModal.close();
