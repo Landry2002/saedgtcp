@@ -127,11 +127,11 @@ class log implements archiveDescriptionInterface
             $queryParams['toDate'] = $toDate->format('Y-m-d').'T23:59:59';
             $queryParts['date'] = "fromDate <= :toDate AND toDate >= :fromDate";
         } elseif ($fromDate) {
-            $queryParams['fromDate'] = $fromDate->format('Y-m-d').'T00:00:00';
-            $queryParts['date'] = "fromDate >= :fromDate";
+            $queryParams['fromDate'] = $fromDate->format('Y-m-d').' 00:00:00';
+            $queryParts['date'] = "toDate >= :fromDate";
         } elseif ($toDate) {
             $queryParams['toDate'] = $toDate->format('Y-m-d').'T23:59:59';
-            $queryParts['date'] = "toDate <= :toDate";
+            $queryParts['date'] = "fromDate <= :toDate";
         }
 
         if ($processName) {
