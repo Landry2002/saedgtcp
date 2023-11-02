@@ -87,7 +87,8 @@ class userAuthentication
 
         // Require password change
         if ($this->securityPolicy['passwordValidity'] && $this->securityPolicy["passwordValidity"] != 0) {
-            $diff = ($userLogin->lastLogin->getTimestamp() - $userAccount->passwordLastChange->getTimestamp()) / $tokenDuration;
+            // (dernier login - dernier moddification mdp) / 1 jour en sec
+            $diff = ($userLogin->lastLogin->getTimestamp() - $userAccount->passwordLastChange->getTimestamp()) / 86400;
             if ($diff > $this->securityPolicy['passwordValidity']) {
                 throw \laabs::newException('auth/userPasswordChangeRequestException');
             }
