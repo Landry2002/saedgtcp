@@ -55,15 +55,15 @@ class Certificate implements archiveDescriptionInterface
 
     public function createCertificate($message)
     {
+        // TO DO  use message as sourece, no need to create certificate object that is similar
         $certificate = \laabs::newMessage("lifeCycle/Certificate");
         $certificate->archiverOrgRegNumber = $message->senderOrgRegNumber;
         $certificate->archiverDisplayName = $message->senderOrgName;
+
+        $certificate->hasUnitIdentifiers = false;
         if (!empty($message->unitIdentifier)) {
-            foreach ($message->unitIdentifier as $unitIdentifier) {
-                $certificate->archiveUnits[] = [
-                    "archiveId" => $unitIdentifier->objectId
-                ];
-            }
+            $certificate->hasUnitIdentifiers = true;
+            $certificate->unitIdentifiers = $message->unitIdentifier;
         }
         $certificate->certificateType = $message->type;
         $certificate->certificationDate = \laabs::newTimestamp();
@@ -72,7 +72,13 @@ class Certificate implements archiveDescriptionInterface
         $certificate->senderContact = $message->recipientOrg->contact ?? [];
         $certificate->recipientOrgOrgName = $message->recipientOrg->orgName;
         $certificate->recipientContact = $message->senderOrg->contact ?? [];
-        $certificate->archives = $message->archive ?? [];
+
+        $certificate->hasArchives = false;
+        if (!empty($message->archive)) {
+            $certificate->hasArchives = true;
+            $certificate->hasUnitIdentifiers = false;
+            $certificate->archives = $message->archive;
+        }
         // TODO ajouter la taille totale (en prenant en compte les sous-archives) en temps voulu
         // if (!empty($certificate->archives)) {
         //     foreach ($certificate->archives as $archive) {
@@ -144,6 +150,7 @@ class Certificate implements archiveDescriptionInterface
     public function createCertificatePdf($certificate = null)
     {
         $wkhtmltopdf = \laabs::newService('dependency/fileSystem/plugins/wkhtmltopdf');
+
         $fragment = $this->view->createDocumentFragment();
 
         $router = new \core\Route\ResourceRouter('lifeCycle/html/automaticCertificate.html');
@@ -167,6 +174,7 @@ class Certificate implements archiveDescriptionInterface
         file_put_contents($htmlFile, $html);
 
         $wkhtmltopdf->send($htmlFile, $pathToPdfFile);
+
         unlink($htmlFile);
 
         return $pathToPdfFile;
