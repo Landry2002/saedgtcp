@@ -437,6 +437,7 @@ class ArchiveRestitution extends abstractMessage
         $this->changeStatus($messageId, "validating");
         $message = $this->sdoFactory->read('medona/message', array("messageId" => $messageId));
         $this->loadData($message);
+        $message->unitIdentifier = $this->sdoFactory->readChildren('medona/unitIdentifier', $message);
         $message->active = false;
         $certificateController = \laabs::newController("lifeCycle/Certificate");
         $message->certificateArchiveId = $certificateController->createCertificate($message);
