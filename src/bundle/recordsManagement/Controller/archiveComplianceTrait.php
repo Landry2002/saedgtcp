@@ -75,6 +75,9 @@ trait archiveComplianceTrait
             if (!empty($lastEvent)) {
                 $diffWithLastEvent = \laabs::newTimestamp()->getTimestamp() - $lastEvent->timestamp->getTimestamp();
                 $remainder = $lastEvent->nbArchivesToCheck - $lastEvent->archivesChecked;
+                if ($remainder < 0) {
+                    $remainder = 0;
+                }
             } else {
                 $diffWithLastEvent = 3600 * 24;
                 $remainder = 0;
