@@ -21,6 +21,8 @@
 
 namespace bundle\recordsManagement\Controller;
 
+use laabs;
+
 /**
  * Trait for archives destruction
  */
@@ -46,11 +48,10 @@ trait archiveDestructionTrait
         foreach ($archiveIds as $archiveId) {
 
             if (property_exists($archiveId, 'archiveId')) {
-                $archiveId = $archiveId->archiveId; 
+                $archiveId = $archiveId->archiveId;
 
                 $archiveChildrenIds[(string) $archiveId] = $this->listChildrenArchiveId((string) $archiveId);
             }
-      
         }
 
         $res = [];
@@ -88,9 +89,9 @@ trait archiveDestructionTrait
         if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
             $this->sendDestructionRequest($toDestructArchives, $identifier, $comment, $format);
         }
-        
 
-    
+
+
         return $res;
     }
 
@@ -219,7 +220,6 @@ trait archiveDestructionTrait
             $identifier = "archiveDestructionRequest_" . date("Y-m-d-H-i-s");
         }
 
-      
         $reference = $identifier;
         $idCount = 0;
 
@@ -237,6 +237,8 @@ trait archiveDestructionTrait
                 $i++;
                 $unique['reference'] = $reference = $identifier . '_' . $i;
             }
+            $data = laabs::configuration("recordsManagement")['batchSize'];
+            $dataToInteger = intval($data);
 
             $batchSize = null;
             $archivesGroups = [$archives];
@@ -266,6 +268,8 @@ trait archiveDestructionTrait
 
         return $archives;
     }
+
+
 
     /**
      * Eliminate archive
