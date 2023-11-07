@@ -88,7 +88,7 @@ class Certificate implements archiveDescriptionInterface
         //         }
         //     }
         // }
-
+        
         $certificatePdfPath = $this->createCertificatePdf($certificate);
         $certificateArchive = $this->sendCertificate($message, $certificatePdfPath);
 
@@ -125,6 +125,7 @@ class Certificate implements archiveDescriptionInterface
         }
 
         $archive->originatorOwnerOrgId = $originatorOrg->ownerOrgId;
+        $archive->userOrgRegNumbers = $message->originatorOrgRegNumbers;
 
         $context = array_merge(get_object_vars($message), get_object_vars($archive));
         $filePlanPosition = $archiveController->resolveStoragePath($context);

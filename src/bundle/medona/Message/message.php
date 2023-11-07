@@ -223,6 +223,13 @@ class message
     public $certificateArchiveId;
 
     /**
+     * List originatorOrgRegNumbers
+     *
+     * @var tokenlist
+     */
+    public $originatorOrgRegNumbers;
+
+    /**
      * To string method
      * @return string The message reference
      */

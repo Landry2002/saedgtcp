@@ -2,6 +2,7 @@
 
 -- add column for certificate in medona.message
 ALTER TABLE "medona"."message" ADD COLUMN "certificateArchiveId" text;
+ALTER TABLE "medona"."message" ADD COLUMN "originatorOrgRegNumbers" text NULL;
 
 ALTER TABLE "recordsManagement"."descriptionField" ADD COLUMN "sensitiveData" boolean default false;
 
