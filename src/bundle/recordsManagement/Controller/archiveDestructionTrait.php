@@ -313,8 +313,9 @@ trait archiveDestructionTrait
             $res['success'][] = $archive->archiveId;
         }
 
-        foreach ($destructResult['error'] as $archive) {
-            $res['error'][] = $archive->archiveId;
+        foreach ($destructResult['error'] as $key => $error) {
+            $res['error'][$key]['archiveId'] = $error['archiveId']
+            $res['error'][$key]['message'] = $error['message'];
         }
 
         return $res;
@@ -337,7 +338,7 @@ trait archiveDestructionTrait
         $destructArchives['error'] = $archives['error'];
         $destructArchives['success'] = [];
 
-        foreach ($archives['success'] as $archiveId) {
+        foreach ($archives['success'] as $key => $archiveId) {
             $archive = $this->retrieve((string)$archiveId);
 
             if (
@@ -355,12 +356,16 @@ trait archiveDestructionTrait
                 $destructionResult = true;
             } catch (\Exception $e) {
                 $destructionResult = false;
-                continue;
+                $destructArchives['error'][$key]['archiveId'] = $archiveId;
+                $destructArchives['error'][$key]['message'] = $e->getMessage();
             }
 
-            $this->logDestruction($archive);
-
-            $destructArchives['success'][] = $archive;
+            if ($destructionResult) {
+                $this->logDestruction($archive);
+                $destructArchives['success'][] = $archive;
+            } else {
+                $this->logDestruction($archive, $destructionResult, $destructArchives['error'][$key]['message']);
+            }
         }
 
         return $destructArchives;
@@ -374,7 +379,7 @@ trait archiveDestructionTrait
      **/
     private function destructArchive($archive)
     {
-        $destroyedArchiveId = array();
+        $destroyedArchiveIds = array();
 
         // Load agreement, profile and service level
         $this->useReferences($archive, 'destruction');
@@ -393,9 +398,9 @@ trait archiveDestructionTrait
 
             // Children archives
             $childrenArchives = $this->sdoFactory->readChildren('recordsManagement/archive', $archive);
-            if (count($childrenArchives)) {
-                foreach ($childrenArchives as $child) {
-                    $destroyedArchiveId = array_merge($this->destructArchive($child), $destroyedArchiveId);
+            if (!empty($childrenArchives)) {
+                foreach ($childrenArchives as $archive) {
+                    $destroyedArchiveIds = array_merge($this->destructArchive($archive), $destroyedArchiveIds);
                 }
             }
 
@@ -413,7 +418,11 @@ trait archiveDestructionTrait
                 foreach ($relationships as $relationship) {
                     $this->sdoFactory->delete($relationship);
                 }
-                $relationships = $this->sdoFactory->find('recordsManagement/archiveRelationship', 'relatedArchiveId= :relatedArchiveId', ['relatedArchiveId' => $archive->archiveId]);
+                $relationships = $this->sdoFactory->find(
+                    'recordsManagement/archiveRelationship',
+                    'relatedArchiveId= :relatedArchiveId',
+                    ['relatedArchiveId' => $archive->archiveId]
+                );
                 foreach ($relationships as $relationship) {
                     $this->sdoFactory->delete($relationship);
                 }
@@ -421,7 +430,7 @@ trait archiveDestructionTrait
                 $this->sdoFactory->delete($archive);
             }
 
-            $destroyedArchiveId[] = $archive->archiveId;
+            $destroyedArchiveIds[] = $archive->archiveId;
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -433,7 +442,7 @@ trait archiveDestructionTrait
             $this->sdoFactory->commit();
         }
 
-        return $destroyedArchiveId;
+        return $destroyedArchiveIds;
     }
 
     protected function checkChildren($archivesChildren)
