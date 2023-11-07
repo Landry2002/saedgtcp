@@ -953,6 +953,15 @@ trait archiveAccessTrait
                 return true;
             }
 
+            // USER ACCESS
+            if (!empty($archive->userOrgRegNumbers)) {
+                foreach ($archive->userOrgRegNumbers as $userOrgRegNumber) {
+                    if (\laabs\in_array($userOrgRegNumber, $userServiceOrgRegNumbers)) {
+                        return true;
+                    }
+                }
+            }
+
             // If date is in the past, public communication is allowed
             if ($userService->ownerOrgId == $archive->originatorOwnerOrgId && $comDateAccess) {
                 return true;

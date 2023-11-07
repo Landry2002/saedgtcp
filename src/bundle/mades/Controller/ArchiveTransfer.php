@@ -93,6 +93,12 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             );
         }
 
+        if (!empty($archiveTransfer->dataObjectPackage)) {
+            foreach ($archiveTransfer->dataObjectPackage as $archive) {
+                // code...
+            }
+        }
+
         return $message;
     }
 
