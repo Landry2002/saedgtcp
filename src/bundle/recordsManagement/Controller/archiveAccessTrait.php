@@ -939,9 +939,20 @@ trait archiveAccessTrait
             }
 
             // Archiver or Originator
-            if ($userServiceOrgRegNumber == (string) $archive->archiverOrgRegNumber
-                || $userServiceOrgRegNumber == (string) $archive->originatorOrgRegNumber) {
+            if (
+                $userServiceOrgRegNumber == (string) $archive->archiverOrgRegNumber
+                || $userServiceOrgRegNumber == (string) $archive->originatorOrgRegNumber
+            ) {
                 return true;
+            }
+
+            // USER ACCESS
+            if (!empty($archive->userOrgRegNumbers)) {
+                foreach ($archive->userOrgRegNumbers as $userOrgRegNumber) {
+                    if (\laabs\in_array($userOrgRegNumber, $userServiceOrgRegNumbers)) {
+                        return true;
+                    }
+                }
             }
 
             // If date is in the past, public communication is allowed

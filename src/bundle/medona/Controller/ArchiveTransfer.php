@@ -71,15 +71,21 @@ class ArchiveTransfer extends abstractMessage
      */
     public function receiveSource($package, $connector, $params = [])
     {
-        if (!isset($this->packageConnectors[$connector])
+        if (
+            !isset($this->packageConnectors[$connector])
             || empty($this->packageConnectors[$connector])
-            || !isset($this->packageConnectors[$connector]['service'])) {
+            || !isset($this->packageConnectors[$connector]['service'])
+        ) {
             throw \laabs::newException('medona/invalidMessageException', "Invalid message: unknown connector", 400);
         }
 
         $connectorConf = $this->packageConnectors[$connector];
 
-        if (!isset($connectorConf['schema']) || empty($connectorConf['schema']) || !isset($this->packageSchemas[$connectorConf['schema']])) {
+        if (
+            !isset($connectorConf['schema'])
+            || empty($connectorConf['schema'])
+            || !isset($this->packageSchemas[$connectorConf['schema']])
+        ) {
             throw \laabs::newException('medona/invalidMessageException', "Invalid message: unknown schema", 400);
         }
 
@@ -626,7 +632,6 @@ class ArchiveTransfer extends abstractMessage
 
             $this->errors = array_merge($this->errors, $archiveTransferController->errors);
             $this->infos = array_merge($this->infos, $archiveTransferController->infos);
-
         } catch (\Exception $exception) {
             $this->errors[] = new \core\Error($exception->getMessage());
             $this->sendValidationError($message);
@@ -808,10 +813,8 @@ class ArchiveTransfer extends abstractMessage
 
     protected function validateArchivalAgreement($message)
     {
-
         try {
             $this->useArchivalAgreement($message->archivalAgreementReference);
-
         } catch (\Exception $e) {
             $this->sendError("300", "L'accord de versement '$message->archivalAgreementReference' n'a pas pu être lu.");
 
@@ -838,7 +841,7 @@ class ArchiveTransfer extends abstractMessage
                     $archivalAgreementOriginators[] = $organization->registrationNumber;
                 }
 
-                $originators = (array) $message->object->dataObjectPackage->managementMetadata->accessRule->originatorOrgRegNumber;
+                $originators = (array) $message->object->dataObjectPackage->managementMetadata->accessRule->originatorOrgRegNumber ?? [];
 
                 if (is_array($message->object->dataObjectPackage->descriptiveMetadata->archive)) {
                     foreach ($message->object->dataObjectPackage->descriptiveMetadata->archive as $archive) {

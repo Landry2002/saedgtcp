@@ -250,4 +250,11 @@ class message
      * @var string
      */
     public $certificateArchiveId;
+
+     /**
+     * List originatorOrgRegNumbers
+     *
+     * @var tokenlist
+     */
+    public $originatorOrgRegNumbers;
 }
