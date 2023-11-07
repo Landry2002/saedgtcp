@@ -259,14 +259,14 @@ trait archiveLifeCycleTrait
      *
      * @return mixed The created event or the list of created event
      */
-    public function logDestruction($archive, $operationResult = true)
+    public function logDestruction($archive, $operationResult = true, $eventInfo = false)
     {
         return $this->logLifeCycleEvent(
             $type = 'recordsManagement/destruction',
             $archive,
             $operationResult,
             false,
-            false,
+            $eventInfo,
             true,
             true
         );
