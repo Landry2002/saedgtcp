@@ -187,7 +187,11 @@ var ArchivesAction = {
             gritter.show($('#errorEmptyNode').html(), false);
             return false;
         } else if (selectedArchives.relevant == 0) {
-            gritter.show($('#errorWrongNodesSelection').html(), false);
+            if ($("#checkDestruction").prop('checked')) {
+            } else {
+                gritter.show($('#errorWrongNodesSelection').html(), false);
+            }
+
             return false;
         }
 

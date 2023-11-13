@@ -3,7 +3,8 @@
         <div class="modal-content" data-translate-catalog="recordsManagement/messages">
             <div class="container-fluid">
                 <div class="page-header">
-                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
                     <h3><span id="modification_title"></span></h3>
                 </div>
             </div>
@@ -25,8 +26,10 @@
                 </div>
             </div>
             <div class="modal-footer" data-translate-catalog="recordsManagement/messages">
-                <button id="cancelEdit" class="btn btn-warning" data-dismiss="modal" title="Cancel"><i class="fa fa-times">&nbsp;</i>Cancel</button>
-                <button id="save" class="btn btn-success" data-archiveIds="" title="Save"><i class="fa fa-check">&nbsp;</i>OK</button>
+                <button id="cancelEdit" class="btn btn-warning" data-dismiss="modal" title="Cancel"><i
+                        class="fa fa-times">&nbsp;</i>Cancel</button>
+                <button id="save" class="btn btn-success" data-archiveIds="" title="Save"><i
+                        class="fa fa-check">&nbsp;</i>OK</button>
             </div>
         </div>
     </div>
@@ -292,6 +295,7 @@
             }
             catch (err) {
                 $('#archiveModificationForm').css('display', 'none');
+                console.log(selected)
             }
 
             if (type === 'requestCommunication') {
@@ -313,7 +317,6 @@
 
             $('#save').data("archiveids", ids);
             $('#modal_multipleSelection').css('display', '');
-
             $('#modal_selected').html(selected);
             $('#modal_relevant').html(relevant);
 
@@ -351,21 +354,20 @@
                 type = 'PUT';
             }
 
-            let batchDestruction 
+            let batchDestruction
 
-            if($("#checkDestruction").prop('checked')){
-                batchDestruction  = this.actionsGroupDesctruction.flagForDestruction
-            }else{
-                batchDestruction  = this.actionsList[this.modalType]
+            if ($("#checkDestruction").prop('checked')) {
+                batchDestruction = this.actionsGroupDesctruction.flagForDestruction
+            } else {
+                batchDestruction = this.actionsList[this.modalType]
                 parameters.archiveIds = $("#save").data('archiveids');
                 if (!parameters == -1) {
-                return;
-            }
-            
+                    return;
+                }
+
 
             }
 
-            console.log(batchDestruction)
 
             $.ajax({
                 url: this.actionsList[this.modalType],
@@ -537,11 +539,11 @@
         }
     };
 
-    $("#modificationModal").on("shown.bs.modal", function() {
+    $("#modificationModal").on("shown.bs.modal", function () {
         isModalOpen = true;
     });
 
-    $("#modificationModal").on("hidden.bs.modal", function() {
+    $("#modificationModal").on("hidden.bs.modal", function () {
         isModalOpen = false;
     });
 
