@@ -1,26 +1,41 @@
-<div class="modal fade" id="modificationModal" data-backdrop="static" data-keyboard="false" tabindex="999"  data-focus-on="input:first" role="dialog" aria-hidden="true">
+<div class="modal fade" id="modificationModal" data-backdrop="static" data-keyboard="false" tabindex="999"
+    data-focus-on="input:first" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content" data-translate-catalog="recordsManagement/messages">
             <div class="container-fluid">
                 <div class="page-header">
-                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
                     <h3><span id="modification_title"></span></h3>
                 </div>
             </div>
             <div class="container-fluid">
                 <div class="sidebar-offcanvas col-sm-12">
                     <?hinclude recordsManagement/archive/archiveModificationModal/archiveModificationForm.html?>
-                    <div class="panel panel-default" data-translate-context="validationModal" id="modal_multipleSelection">
-                        <div class="panel-body">
-                            <h4><strong style="color:red"><span id="modal_selected"></span></strong> archives selected.</h4>
-                            <h4>The modification will be applied on <strong style="color:red"><span id="modal_relevant"></span></strong> archives.</h4>
+                    <div class="panel panel-default" data-translate-context="validationModal"
+                        id="modal_multipleSelection">
+                        <div class="panel-body" id="destructionHide">
+                            <h4><strong style="color:red"><span id="modal_selected"></span></strong> archives selected.
+                            </h4>
+                            <h4>The modification will be applied on <strong style="color:red"><span
+                                        id="modal_relevant"></span></strong> archives.</h4>
                         </div>
                     </div>
+                    <div class="panel panel-default" data-translate-context="validationModal" id="modal_destruction">
+                    <div class="panel-body" >
+                        <h4><strong style="color:red"><span id="modal_selected"></span></strong> archives selected.
+                        </h4>
+                        <h4>The modification will be applied on all archives</h4>
+                        <?merge  content ?>
+                    </div>
+                </div>
                 </div>
             </div>
             <div class="modal-footer" data-translate-catalog="recordsManagement/messages">
-                <button id="cancelEdit" class="btn btn-warning" data-dismiss="modal" title="Cancel"><i class="fa fa-times">&nbsp;</i>Cancel</button>
-                <button id="save" class="btn btn-success" data-archiveIds="" title="Save"><i class="fa fa-check">&nbsp;</i>OK</button>
+                <button id="cancelEdit" class="btn btn-warning" data-dismiss="modal" title="Cancel"><i
+                        class="fa fa-times">&nbsp;</i>Cancel</button>
+                <button id="save" class="btn btn-success" data-archiveIds="" title="Save"><i
+                        class="fa fa-check">&nbsp;</i>OK</button>
             </div>
         </div>
     </div>
@@ -48,78 +63,81 @@
 </div>
 
 <style>
-.datepicker{z-index:1151 !important;}
+    .datepicker {
+        z-index: 1151 !important;
+    }
 </style>
 
 <script>
+    $("#modal_destruction").hide()
     // empty description / reference fields / button state when the user press cancel
     $("#cancelEdit").on('click', function () {
-        $('#save').prop("disabled",false);
+        $('#save').prop("disabled", false);
         ModificationModal.modal.find('input, textarea').val('');
     });
 
     $("#accessRuleCode").on('change', function () {
         ModificationModal.loadAccessCode();
     });
-    
+
     $("#retentionRuleCode").on('change', function () {
         ModificationModal.loadRetentionCode();
     });
 
     $("#checkboxUpdateFinalDisposition").on('change', function () {
         if (this.checked) {
-            $("#retentionRuleFinalDisposition").prop("disabled",true);
+            $("#retentionRuleFinalDisposition").prop("disabled", true);
         } else {
-            $("#retentionRuleFinalDisposition").prop("disabled",false);
+            $("#retentionRuleFinalDisposition").prop("disabled", false);
         }
     });
     // State of button 'save' will change according to value of comment's field
     $("#comment").on('change keyup', function () {
         if ($("#comment").val() !== "") {
-            $("#save").prop("disabled",false);
-        } 
-        else{
-            $("#save").prop("disabled",true);
+            $("#save").prop("disabled", false);
+        }
+        else {
+            $("#save").prop("disabled", true);
         }
     });
 
     $("#save").on('click', function (e) {
         e.preventDefault();
-        ModificationModal.save(); 
+        ModificationModal.save();
     });
-    
+
     ModificationModal = {
-        actionsList : {
-            accessRule          : '/recordsManagement/archive/accessRule',
-            retentionRule       : '/recordsManagement/archive/retentionRule',
-            flagForDestruction  : '/recordsManagement/dispose',
-            requestModification : '/modificationRequest',
-            cancelDestruction   : '/recordsManagement/cancelDestruction',
-            freeze              : '/recordsManagement/archive/freeze',
-            unfreeze            : '/recordsManagement/archive/unfreeze',
-            editOriginator      : '/recordsManagement/archive/originator',
+        actionsList: {
+            accessRule: '/recordsManagement/archive/accessRule',
+            retentionRule: '/recordsManagement/archive/retentionRule',
+            flagForDestruction: '/recordsManagement/dispose',
+            requestModification: '/modificationRequest',
+            cancelDestruction: '/recordsManagement/cancelDestruction',
+            freeze: '/recordsManagement/archive/freeze',
+            unfreeze: '/recordsManagement/archive/unfreeze',
+            editOriginator: '/recordsManagement/archive/originator',
         },
-        actionsGroupDesctruction:{
-            flagForDestruction  : '/recordsManagement/disposeBatch',
+        actionsGroupDesctruction: {
+            flagForDestruction: '/recordsManagement/disposeBatch',
         },
-        actionsType : {},
-        modal : $('#modificationModal'),
-        modalType : null,
-        dataTable : null,
-        
-        load : function(archiveId, archiveName, type, transaction) {
+        actionsType: {},
+        modal: $('#modificationModal'),
+        modalType: null,
+        dataTable: null,
+
+        load: function (archiveId, archiveName, type, transaction) {
             this.modalType = type;
 
             this.loadTitle();
-            
+
             $('#selectedArchiveId').css('display', '').find('span').text(archiveId);
             $('#selectedArchiveReference').css('display', '').find('span').text(archiveName);
             $('#archiveModificationForm').find('.modificationForm').css('display', 'none');
 
             try {
-                eval(type+"_load(archiveId, archiveName, type)");
+                eval(type + "_load(archiveId, archiveName, type)");
             }
-            catch(err) {
+            catch (err) {
                 this.modal.modal();
             }
 
@@ -128,7 +146,7 @@
 
             switch (type) {
                 case 'requestCommunication':
-                    if ($('#' +archiveId).data('iscommunicable') === 1) {
+                    if ($('#' + archiveId).data('iscommunicable') === 1) {
                         $('#derogationTr').show();
                         $('#derogationInputTr').show();
                         $("#derogationTr .toggle").removeClass('btn-default off');
@@ -153,12 +171,12 @@
             $('#modal_multipleSelection').css('display', 'none');
         },
 
-        loadArchivalAgency : function() {
+        loadArchivalAgency: function () {
             $.ajax({
-                type     : "GET",
-                url      : "/organization/ByRole/archiver",
-                dataType : 'json',
-                success  : function (response) {
+                type: "GET",
+                url: "/organization/ByRole/archiver",
+                dataType: 'json',
+                success: function (response) {
                     var organizations = response;
                     $('#archivalAgencySelect').find('option').remove();
                     $.each(organizations, function (key, value) {
@@ -178,45 +196,45 @@
 
                     $('#modificationModal').modal();
                 },
-                error   : function (response) {
+                error: function (response) {
                     gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
                 }
             });
         },
 
-/*         loadOriginatorOrg : function() {
-            $.ajax({
-                type     : "GET",
-                url      : "http://maarchrm/organization/organization/search?enabled=true",
-                dataType : 'json',
-                success  : function (response) {
-                    var organizations = response;
-                    $('#originatorOrgSelect').find('option').remove();
-                    $.each(organizations, function (key, value) {
-                        $('#originatorOrgSelect').append($('<option>', {
-                            value: value.registrationNumber,
-                            text: value.displayName
-                        }));
+        /*         loadOriginatorOrg : function() {
+                    $.ajax({
+                        type     : "GET",
+                        url      : "http://maarchrm/organization/organization/search?enabled=true",
+                        dataType : 'json',
+                        success  : function (response) {
+                            var organizations = response;
+                            $('#originatorOrgSelect').find('option').remove();
+                            $.each(organizations, function (key, value) {
+                                $('#originatorOrgSelect').append($('<option>', {
+                                    value: value.registrationNumber,
+                                    text: value.displayName
+                                }));
+                            });
+        
+                            var length = $('#originatorOrgSelect').children('option').length;
+                            if (length === 0) {
+                                $('#originatorOrgSelect').append($('<option>', {
+                                    value: '',
+                                    text: $('#empty_originatorOrg').html()
+                                }));
+                            }
+        
+                            $('#modificationModal').modal();
+                        },
+                        error   : function (response) {
+                            gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
+                        }
                     });
-
-                    var length = $('#originatorOrgSelect').children('option').length;
-                    if (length === 0) {
-                        $('#originatorOrgSelect').append($('<option>', {
-                            value: '',
-                            text: $('#empty_originatorOrg').html()
-                        }));
-                    }
-
-                    $('#modificationModal').modal();
                 },
-                error   : function (response) {
-                    gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
-                }
-            });
-        },
- */
-        loadRule: function(archiveId, archiveName) {
-            if (this.modalType ==='accessRule') {
+         */
+        loadRule: function (archiveId, archiveName) {
+            if (this.modalType === 'accessRule') {
                 url = '/recordsManagement/archive/accessRule/' + archiveId;
             } else if (this.modalType === 'retentionRule') {
                 url = "/recordsManagement/archive/retentionRule/" + archiveId;
@@ -225,10 +243,10 @@
             }
 
             $.ajax({
-                type     : "GET",
-                url      : url,
-                dataType : 'json',
-                success  : function (response) {
+                type: "GET",
+                url: url,
+                dataType: 'json',
+                success: function (response) {
                     if (response.status) {
                         if (ModificationModal.modalType === "accessRule") {
                             rule = response.accessRule;
@@ -260,13 +278,13 @@
                         gritter.show(response.message, response.status);
                     }
                 },
-                error   : function(response) {
+                error: function (response) {
                     gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
                 }
             });
         },
 
-        loadMultiple: function(selected, relevant, ids, names, type, transaction) {
+        loadMultiple: function (selected, relevant, ids, names, type, transaction) {
             this.modalType = type;
 
             this.loadTitle();
@@ -274,23 +292,23 @@
             $('#archiveModificationForm').find('.modificationForm').css('display', 'none');
 
             try {
-                eval(type+"_loadMultiple(ids)");
+                eval(type + "_loadMultiple(ids)");
                 $('#archiveModificationForm').css('display', '');
             }
-            catch(err) {
-                console.log(err);
+            catch (err) {
                 $('#archiveModificationForm').css('display', 'none');
+                console.log(selected)
             }
 
             if (type === 'requestCommunication') {
-                var isNotCommunicable = ids.some((id) => $('#' +id).data('iscommunicable') === 1);
+                var isNotCommunicable = ids.some((id) => $('#' + id).data('iscommunicable') === 1);
                 if (isNotCommunicable) {
                     $('#derogationTr').show();
                     $('#derogationInputTr').show();
                     $("#derogationTr .toggle").removeClass('btn-default off');
                     $("#derogationTr .toggle").addClass('btn-info');
                 }
-                 else {
+                else {
                     $('#derogationTr').hide();
                     $('#derogationInputTr').hide();
                 }
@@ -298,6 +316,10 @@
 
             $('#save').data("archiveids", ids);
             $('#modal_multipleSelection').css('display', '');
+            if ($('#checkDestruction').prop('checked')) {
+                $('#destructionHide').hide()
+                $('#modal_destruction').show()
+            }
             $('#modal_selected').html(selected);
             $('#modal_relevant').html(relevant);
 
@@ -313,14 +335,14 @@
             this.modal.modal();
         },
 
-        loadTitle: function() {
-            $('#modification_title').html($('#mtext_'+this.modalType).html());
+        loadTitle: function () {
+            $('#modification_title').html($('#mtext_' + this.modalType).html());
         },
 
-        save: function() {
+        save: function () {
             parameters = ArchiveModification.serialize(this.modalType);
 
-            if(!parameters.archiveIds) {
+            if (!parameters.archiveIds) {
                 parameters.archiveIds = $('#selectedArchiveId').find('span').html();
             }
 
@@ -330,29 +352,28 @@
                 type = 'PUT';
             }
 
-            let batchDestruction 
+            let batchDestruction
 
-            if($("#checkDestruction").prop('checked')){
-                batchDestruction  = this.actionsGroupDesctruction.flagForDestruction
-            }else{
-                batchDestruction  = this.actionsList[this.modalType]
+            if ($("#checkDestruction").prop('checked')) {
+                batchDestruction = this.actionsGroupDesctruction.flagForDestruction
+            } else {
+                batchDestruction = this.actionsList[this.modalType]
                 parameters.archiveIds = $("#save").data('archiveids');
                 if (!parameters == -1) {
-                return;
-            }
-            
+                    return;
+                }
+
 
             }
 
-            console.log(batchDestruction)
 
             $.ajax({
-                url         : batchDestruction,
-                type        : type,
-                data        : JSON.stringify(parameters),
-                contentType : 'application/json',
-                dataType    : 'json',
-                success     : function (response) {
+                url: batchDestruction,
+                type: type,
+                data: JSON.stringify(parameters),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function (response) {
                     gritter.show(response.message, response.status, response.errors);
                     if (response.status) {
                         ModificationModal.close();
@@ -362,18 +383,21 @@
 
                     }
                 },
-                error       : function(response) {
-                    gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
+                error: function (response) {
+                    if ($("#checkDestruction").prop('checked')) {
+                    } else {
+                        gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
+                    }
                 }
             });
         },
 
-        close: function() {
+        close: function () {
             ModificationModal.modal.find('input, textarea').val('');
             ModificationModal.modal.modal('hide');
         },
 
-        loadAccessCode: function(rule) {
+        loadAccessCode: function (rule) {
             var accessRuleCode = $("#accessRuleCode").find(':selected').data('json');
             var accessRules = "";
             var accessRuleTable = $('#accessRuleTable');
@@ -385,7 +409,7 @@
                 if (rule) {
                     $('#accessRule').css("display", '');
 
-                    if(accessRuleDuration[1] >= 9999){
+                    if (accessRuleDuration[1] >= 9999) {
                         $('#accessRuleDuration').text($('#text_unlimited').text());
                     } else {
                         $('#accessRuleDuration').text(accessRuleDuration[1] + ' ' + $('#text_' + accessRuleDurationUnit).html());
@@ -397,7 +421,7 @@
                 $('#accessRule').css("display", 'none');
             }
 
-            if(accessRules){
+            if (accessRules) {
                 if (!accessRules.length) {
                     $('#accessRuleTable').css('display', 'none');
                 } else {
@@ -406,64 +430,64 @@
             }
         },
 
-         loadRetentionCode: function(rule) {
+        loadRetentionCode: function (rule) {
             var retentionRuleCode = $("#retentionRuleCode").find(':selected').data('json');
             var retentionRules = "";
             var retentionRuleTable = $('#retentionRuleTable');
 
-             if (retentionRuleCode) {
+            if (retentionRuleCode) {
 
-                 var retentionRuleDurationUnit = retentionRuleCode.duration.substr(retentionRuleCode.duration.length - 1, 1);
-                 var retentionRuleDuration = (retentionRuleCode.duration.split(retentionRuleDurationUnit))[0].split("P");
+                var retentionRuleDurationUnit = retentionRuleCode.duration.substr(retentionRuleCode.duration.length - 1, 1);
+                var retentionRuleDuration = (retentionRuleCode.duration.split(retentionRuleDurationUnit))[0].split("P");
 
-                 if (rule) {
-                     $('#retentionRule').css("display", '');
+                if (rule) {
+                    $('#retentionRule').css("display", '');
 
-                     if(retentionRuleDuration[1] >= 9999){
-                         $('#retentionRuleDuration').text($('#text_unlimited').text());
-                     } else {
-                         $('#retentionRuleDuration').text(retentionRuleDuration[1] + ' ' + $('#text_' + retentionRuleDurationUnit).html());
-                     }
-                     $('#retentionRuleFinalDisposition').val(rule.finalDisposition);
-                     $('#retentionRuleDescription').text(retentionRuleCode.description);
-                 } else {
-                     $('#retentionRule').css("display", '');
+                    if (retentionRuleDuration[1] >= 9999) {
+                        $('#retentionRuleDuration').text($('#text_unlimited').text());
+                    } else {
+                        $('#retentionRuleDuration').text(retentionRuleDuration[1] + ' ' + $('#text_' + retentionRuleDurationUnit).html());
+                    }
+                    $('#retentionRuleFinalDisposition').val(rule.finalDisposition);
+                    $('#retentionRuleDescription').text(retentionRuleCode.description);
+                } else {
+                    $('#retentionRule').css("display", '');
 
-                     if(retentionRuleDuration[1] >= 9999){
-                         $('#retentionRuleDuration').text($('#text_unlimited').text());
-                     } else {
-                         $('#retentionRuleDuration').text(retentionRuleDuration[1] + ' ' + $('#text_' + retentionRuleDurationUnit).html());
-                     }
+                    if (retentionRuleDuration[1] >= 9999) {
+                        $('#retentionRuleDuration').text($('#text_unlimited').text());
+                    } else {
+                        $('#retentionRuleDuration').text(retentionRuleDuration[1] + ' ' + $('#text_' + retentionRuleDurationUnit).html());
+                    }
 
-                     $('#retentionRuleDescription').text(retentionRuleCode.description);
-                 }
+                    $('#retentionRuleDescription').text(retentionRuleCode.description);
+                }
 
-             } else {
-                 $('#retentionRule').css("display", 'none');
+            } else {
+                $('#retentionRule').css("display", 'none');
 
-                 if (rule) {
-                     $('#retentionRule').css("display", '');
+                if (rule) {
+                    $('#retentionRule').css("display", '');
 
-                     if(rule.retentionDuration) {
-                         var retentionRuleDurationUnit = rule.retentionDuration.substr(rule.retentionDuration.length - 1, 1);
-                         var retentionRuleDuration = (rule.retentionDuration.split(retentionRuleDurationUnit))[0].split("P");
+                    if (rule.retentionDuration) {
+                        var retentionRuleDurationUnit = rule.retentionDuration.substr(rule.retentionDuration.length - 1, 1);
+                        var retentionRuleDuration = (rule.retentionDuration.split(retentionRuleDurationUnit))[0].split("P");
 
-                         if(retentionRuleDuration[1] >= 9999){
-                             $('#retentionRuleDuration').text($('#text_unlimited').text());
-                         } else {
-                             $('#retentionRuleDuration').text(retentionRuleDuration[1] + ' ' + $('#text_' + retentionRuleDurationUnit).html());
-                         }
-                     }
+                        if (retentionRuleDuration[1] >= 9999) {
+                            $('#retentionRuleDuration').text($('#text_unlimited').text());
+                        } else {
+                            $('#retentionRuleDuration').text(retentionRuleDuration[1] + ' ' + $('#text_' + retentionRuleDurationUnit).html());
+                        }
+                    }
 
-                     if(rule.finalDisposition) {
+                    if (rule.finalDisposition) {
                         $('#retentionRuleFinalDisposition').val(rule.finalDisposition);
-                     } else {
-                         $('#retentionRuleFinalDisposition').val("");
-                     }
-                 }
-             }
-            
-            if(retentionRules){
+                    } else {
+                        $('#retentionRuleFinalDisposition').val("");
+                    }
+                }
+            }
+
+            if (retentionRules) {
                 if (!retentionRules.length) {
                     $('#retentionRuleTable').css('display', 'none');
                 } else {
@@ -472,12 +496,12 @@
             }
         },
 
-        loadTable: function(ids, names) {
+        loadTable: function (ids, names) {
             var table = $('#archiveTable');
             var tbody = table.find('tbody');
             tbody.empty();
 
-            $.each(ids,function(index,value) {
+            $.each(ids, function (index, value) {
                 var tr = $('<tr/>');
                 var tdId = $('<td/>').text(value).appendTo(tr);
                 var tdName = $('<td/>').text(names[index]).appendTo(tr);
@@ -493,31 +517,31 @@
                 "sdom": '<"dataTable-footer clearfix"<"pull-left"f>><"table-responsive"t><"dataTable-footer"<"pull-left"li><"pull-right"p><"clearfix">>',
                 "sPaginationType": "full_numbers",
                 "bFilter": false,
-                "bInfo" : false,
+                "bInfo": false,
                 "pageLength": 10,
                 "oLanguage": {
-                    "sLengthMenu" : $('#lengthMenu_text').html(),
-                    "oPaginate" : {
-                        "sFirst" : $('#first_text').html(),
-                        "sPrevious" : $('#previous_text').html(),
-                        "sNext" : $('#next_text').html(),
-                        "sLast" : $('#last_text').html()
+                    "sLengthMenu": $('#lengthMenu_text').html(),
+                    "oPaginate": {
+                        "sFirst": $('#first_text').html(),
+                        "sPrevious": $('#previous_text').html(),
+                        "sNext": $('#next_text').html(),
+                        "sLast": $('#last_text').html()
                     }
                 }
             });
         },
-        
-        reset : function() {
+
+        reset: function () {
             $('#modificationModal').find('[name="identifier"]').val("");
             $('#modificationModal').find('[name="comment"]').val("");
         }
     };
 
-    $("#modificationModal").on("shown.bs.modal", function() {
+    $("#modificationModal").on("shown.bs.modal", function () {
         isModalOpen = true;
     });
 
-    $("#modificationModal").on("hidden.bs.modal", function() {
+    $("#modificationModal").on("hidden.bs.modal", function () {
         isModalOpen = false;
     });
 
