@@ -369,6 +369,9 @@ msgstr "Annuler la demande de restitution"
 msgid "Flag for destruction"
 msgstr "Demander l'élimination"
 
+msgid "destruction of all archives"
+msgstr "Destruction de toutes les archives"
+
 msgid "Cancel destruction request"
 msgstr "Annuler la demande d'élimination"
 
@@ -688,6 +691,7 @@ msgid "archives selected."
 msgstr "archives sélectionnées."
 msgctxt "validationModal"
 
+
 msgid "Relationships"
 msgstr "Relations"
 
@@ -708,6 +712,10 @@ msgstr "Modifier la règle de communicabilité"
 
 msgid "Access rule"
 msgstr "Règle de communicabilité"
+
+msgid "The modification will be applied on all archives"
+msgstr "L'action portera sur toutes les archives"
+msgctxt "validationModal"
 
 msgid "The modification will be applied on"
 msgstr "L'action portera sur"
