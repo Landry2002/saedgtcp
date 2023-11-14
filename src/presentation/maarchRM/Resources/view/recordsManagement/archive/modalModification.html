@@ -99,6 +99,7 @@
             $("#save").prop("disabled", true);
         }
     });
+    
 
     $("#save").on('click', function (e) {
         e.preventDefault();
@@ -121,8 +122,9 @@
         modal: $('#modificationModal'),
         modalType: null,
         dataTable: null,
-
+        
         load: function (archiveId, archiveName, type, transaction) {
+
             this.modalType = type;
 
             this.loadTitle();
@@ -334,7 +336,7 @@
         loadTitle: function () {
             $('#modification_title').html($('#mtext_' + this.modalType).html());
         },
-
+        
         save: function () {
             parameters = ArchiveModification.serialize(this.modalType);
 

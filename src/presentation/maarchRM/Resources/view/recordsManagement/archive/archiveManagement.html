@@ -97,6 +97,8 @@ $('#archiveList').on('click', '.actionMenu li', function() {
     var id = tr.attr('id');
     var name = tr.attr('name');
 
+    console.log(id)
+
     switch (type) {
         case "checkHash":
             ArchivesAction.checkHash(id);
@@ -161,6 +163,7 @@ var ArchivesAction = {
             selector.push('input' + value + ':checked');
         });
 
+
         relevant = $(selector.join(', '));
         if(!relevant) {
             relevant = [];
@@ -181,6 +184,7 @@ var ArchivesAction = {
             ids: ids,
             names: names,
             hasNoRightsCount: hasNoRightsCount
+        
         };
 
         if (selectedArchives.selected == 0) {
@@ -194,6 +198,7 @@ var ArchivesAction = {
 
             return false;
         }
+     
 
         return selectedArchives;
     },
@@ -209,6 +214,8 @@ var ArchivesAction = {
             }
         });
     },
+
+    
 
     updateCollection: function(archives, isInUserCollection, htmlElement = null, collectionHtmlElement = null) {
         var collection = JSON.parse($('#collection').val());
@@ -274,7 +281,9 @@ var ArchivesAction = {
             }
         });
     }
+    
 }
+
 
     $('.collection').on('click', function() {
         var td = $(this.closest('td'));
@@ -283,5 +292,6 @@ var ArchivesAction = {
         //casting string to boolean
         var isInUserCollection = (td.attr('data-isinusercollection') == 'true');
         ArchivesAction.updateCollection(archiveId, isInUserCollection, this, td);
+        
     });
 </script>
