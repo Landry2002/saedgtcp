@@ -26,7 +26,7 @@
                         <h4><strong style="color:red"><span id="modal_selected"></span></strong> archives selected.
                         </h4>
                         <h4>The modification will be applied on all archives</h4>
-                        <?merge  content ?>
+                      
                     </div>
                 </div>
                 </div>
@@ -100,6 +100,7 @@
             $("#save").prop("disabled", true);
         }
     });
+    
 
     $("#save").on('click', function (e) {
         e.preventDefault();
@@ -124,8 +125,9 @@
         modal: $('#modificationModal'),
         modalType: null,
         dataTable: null,
-
+        
         load: function (archiveId, archiveName, type, transaction) {
+
             this.modalType = type;
 
             this.loadTitle();
@@ -324,7 +326,6 @@
             $('#modal_relevant').html(relevant);
 
             ModificationModal.loadTable(ids, names);
-
             if (!transaction) {
                 $('#message').hide();
             }
@@ -338,7 +339,7 @@
         loadTitle: function () {
             $('#modification_title').html($('#mtext_' + this.modalType).html());
         },
-
+        
         save: function () {
             parameters = ArchiveModification.serialize(this.modalType);
 
@@ -512,7 +513,6 @@
                 ModificationModal.dataTable.destroy();
                 ModificationModal.dataTable = null;
             }
-
             ModificationModal.dataTable = table.DataTable({
                 "sdom": '<"dataTable-footer clearfix"<"pull-left"f>><"table-responsive"t><"dataTable-footer"<"pull-left"li><"pull-right"p><"clearfix">>',
                 "sPaginationType": "full_numbers",
