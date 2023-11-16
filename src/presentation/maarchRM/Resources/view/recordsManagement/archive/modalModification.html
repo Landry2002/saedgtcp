@@ -73,6 +73,8 @@ $("#modal_destruction").hide();
 
     // empty description / reference fields / button state when the user press cancel
     $("#cancelEdit").on('click', function () {
+        $("#modal_destruction").hide();
+        $("#destructionHide").show();
         $('#save').prop("disabled", false);
         ModificationModal.modal.find('input, textarea').val('');
     });
