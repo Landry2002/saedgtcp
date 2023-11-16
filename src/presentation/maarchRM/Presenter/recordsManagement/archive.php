@@ -924,6 +924,7 @@ class archive
                 $this->json->message = 'The archive cannot be eliminated.';
             }
         }
+        
 
         $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);
 
@@ -937,8 +938,6 @@ class archive
      * @return object JSON object with a status and message parameters
      */
     public function disposeBatch($result){
-
-
 
 
         $echec = 0;
@@ -974,7 +973,7 @@ class archive
                 $this->json->message = $this->translator->getText($this->json->message);
             }
         }
-
+        
         $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);    
     
         return $this->json->save();

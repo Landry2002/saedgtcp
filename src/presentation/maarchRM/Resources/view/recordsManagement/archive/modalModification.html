@@ -99,12 +99,13 @@
             $("#save").prop("disabled", true);
         }
     });
-    
 
     $("#save").on('click', function (e) {
         e.preventDefault();
         ModificationModal.save();
     });
+
+   
 
     ModificationModal = {
         actionsList: {
@@ -122,7 +123,7 @@
         modal: $('#modificationModal'),
         modalType: null,
         dataTable: null,
-        
+
         load: function (archiveId, archiveName, type, transaction) {
 
             this.modalType = type;
@@ -297,7 +298,6 @@
             }
             catch (err) {
                 $('#archiveModificationForm').css('display', 'none');
-                console.log(selected)
             }
 
             if (type === 'requestCommunication') {
@@ -336,7 +336,7 @@
         loadTitle: function () {
             $('#modification_title').html($('#mtext_' + this.modalType).html());
         },
-        
+
         save: function () {
             parameters = ArchiveModification.serialize(this.modalType);
 
@@ -369,7 +369,6 @@
 
 
             }
-
 
             $.ajax({
                 url: this.actionsList[this.modalType],
@@ -540,6 +539,9 @@
             $('#modificationModal').find('[name="comment"]').val("");
         }
     };
+  
+
+
 
     $("#modificationModal").on("shown.bs.modal", function () {
         isModalOpen = true;
