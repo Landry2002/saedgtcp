@@ -22,13 +22,12 @@
                         </div>
                     </div>
                     <div class="panel panel-default" data-translate-context="validationModal" id="modal_destruction">
-                    <div class="panel-body" >
-                        <h4><strong style="color:red"><span id="modal_selected"></span></strong> archives selected.
-                        </h4>
-                        <h4>The modification will be applied on all archives</h4>
-                      
+                        <div class="panel-body">
+                            <h4><strong style="color:red"><span id="modal_selected"></span></strong><?merge totalResultsWithoutLimit ?>  archives selected.
+                            </h4>
+                            <h4>The modification will be applied on all archives</h4>
+                        </div>
                     </div>
-                </div>
                 </div>
             </div>
             <div class="modal-footer" data-translate-catalog="recordsManagement/messages">
@@ -69,7 +68,9 @@
 </style>
 
 <script>
-    $("#modal_destruction").hide()
+
+$("#modal_destruction").hide();
+
     // empty description / reference fields / button state when the user press cancel
     $("#cancelEdit").on('click', function () {
         $('#save').prop("disabled", false);
@@ -100,12 +101,13 @@
             $("#save").prop("disabled", true);
         }
     });
-    
 
     $("#save").on('click', function (e) {
         e.preventDefault();
         ModificationModal.save();
     });
+
+   
 
     ModificationModal = {
         actionsList: {
@@ -125,7 +127,7 @@
         modal: $('#modificationModal'),
         modalType: null,
         dataTable: null,
-        
+
         load: function (archiveId, archiveName, type, transaction) {
 
             this.modalType = type;
@@ -287,6 +289,7 @@
         },
 
         loadMultiple: function (selected, relevant, ids, names, type, transaction) {
+
             this.modalType = type;
 
             this.loadTitle();
@@ -299,7 +302,6 @@
             }
             catch (err) {
                 $('#archiveModificationForm').css('display', 'none');
-                console.log(selected)
             }
 
             if (type === 'requestCommunication') {
@@ -318,10 +320,7 @@
 
             $('#save').data("archiveids", ids);
             $('#modal_multipleSelection').css('display', '');
-            if ($('#checkDestruction').prop('checked')) {
-                $('#destructionHide').hide()
-                $('#modal_destruction').show()
-            }
+
             $('#modal_selected').html(selected);
             $('#modal_relevant').html(relevant);
 
@@ -339,7 +338,7 @@
         loadTitle: function () {
             $('#modification_title').html($('#mtext_' + this.modalType).html());
         },
-        
+
         save: function () {
             parameters = ArchiveModification.serialize(this.modalType);
 
@@ -367,7 +366,6 @@
 
             }
 
-
             $.ajax({
                 url: batchDestruction,
                 type: type,
@@ -386,6 +384,7 @@
                 },
                 error: function (response) {
                     if ($("#checkDestruction").prop('checked')) {
+                        console.log(response)
                     } else {
                         gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
                     }
@@ -536,6 +535,9 @@
             $('#modificationModal').find('[name="comment"]').val("");
         }
     };
+  
+
+
 
     $("#modificationModal").on("shown.bs.modal", function () {
         isModalOpen = true;

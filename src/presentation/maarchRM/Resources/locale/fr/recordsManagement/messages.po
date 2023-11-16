@@ -1346,6 +1346,9 @@ msgstr "Archive(s) retirée(s) des favoris."
 msgid "Remove All Collections"
 msgstr "Supprimer tous les favoris"
 
+msgid "Remove all select archive"
+msgstr "Supprimer l'ensemble des archives choisies"
+
 msgid "You must select a description field and set corresponding value."
 msgstr "Veuillez choisir un champ et renseigner une valeur associée."
 
