@@ -331,17 +331,43 @@ interface archivesInterface
     public function updateDisposearchives($archiveIds, $comment = null, $identifier = null, $format = null);
 
     /**
-     * Flag archives for disposal
-     *  @param array  $archiveIds The archives ids
-     * @param string $comment    The comment of modification
-     * @param string $identifier Message identifier
-     * @param string $format     The message format
-     * @param int $limit
-     * @return boolean
-     * @request READ recordsManagement/disposeBatch
+     * Flag archives for disposal according to search terms
+     *
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     *
+     * @request UPDATE recordsManagement/disposeBatch
      * @action recordsManagement/archive/disposeBatch
      */
-    public function updateDisposearchivesBatch($archiveIds, $comment = null, $identifier = null, $format = null);
+    public function updateDisposearchivesBatch(
+        $archiveId = null,
+        $profileReference = null,
+        $status = null,
+        $archiveName = null,
+        $agreementReference = null,
+        $archiveExpired = null,
+        $finalDisposition = null,
+        $originatorOrgRegNumber = null,
+        $description = null,
+        $text = null,
+        $archiverArchiveId = null,
+        $maxResults = null,
+        $retentionRuleCode = null,
+        $originatorOwnerOrgId = null,
+        $depositStartDate = null,
+        $depositEndDate = null,
+        $partialRetentionRule = null
+    );
 
 
     /**
