@@ -85,10 +85,10 @@ trait archiveAccessTrait
         $checkAccess = true,
         $maxResults = null
     ) {
-        if(is_null($originatorArchiveId)) {
+        if (is_null($originatorArchiveId)) {
             $originatorArchiveId = $archiverArchiveId;
         }
-        
+
         $accountController = \laabs::newController('auth/userAccount');
         $accountController->isAuthorized('user');
 
@@ -635,7 +635,7 @@ trait archiveAccessTrait
 
         $archive->contents = $this->sdoFactory->find(
             "recordsManagement/archive",
-            "parentArchiveId='".(string) $archive->archiveId."'"
+            "parentArchiveId='" . (string) $archive->archiveId . "'"
         );
 
         if ($archive->contents) {
@@ -649,24 +649,19 @@ trait archiveAccessTrait
 
     public function listChildrenArchiveId($archiveId)
     {
-       
         $archiveIds[] = $archiveId;
 
         $archives = $this->sdoFactory->find(
             "recordsManagement/archive",
-            "parentArchiveId='".(string) $archiveId."'"
+            "parentArchiveId='" . (string) $archiveId . "'"
         );
 
-            foreach ($archives as $archive) {
-                if(empty($archives)){
-                    echo "vide ".$archiveId;
-                }
+        foreach ($archives as $archive) {
+            $archiveId = (string)$archive->archiveId;
+            $archiveIds = array_merge($archiveIds, $this->listChildrenArchiveId($archiveId));
+        }
 
-                $archiveId = (string)$archive->archiveId;
-                $archiveIds = array_merge($archiveIds, $this->listChildrenArchiveId($archiveId));
-            }
-
-            return $archiveIds;
+        return $archiveIds;
     }
 
     /**

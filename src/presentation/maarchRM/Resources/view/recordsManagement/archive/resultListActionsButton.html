@@ -28,14 +28,10 @@
         <li class="checkHash" data-type="checkHash"><a href="#"><i class="fa fa-database">&nbsp;</i>&nbsp;Verify integrity</a></li>
         <?merge hasDeliveryPrivilege.bool() ?>
         <li class="divider"></li>
-    </span>
-    <span id="resultDestruction">
-       
         <?merge hasDestructionPrivilege.bool() ?>
-        <li class="flagForDestruction" data-type="flagForDestruction"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;destruction of all archives</a></li>
+        <li class="flagForDestructionBatch" data-type="flagForDestructionBatch"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;destruction of all archives</a></li>
         <?merge hasDestructionCancelPrivilege.bool() ?>
-        <li class="cancelDestruction" data-type="cancelDestruction"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
-
+        <li class="cancelDestructionBatch" data-type="cancelDestructionBatch"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
     </span>
     <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
 </ul>

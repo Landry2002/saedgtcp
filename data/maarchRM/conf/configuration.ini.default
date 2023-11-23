@@ -167,6 +167,9 @@ descriptionSchemes = "{
 ; The path of resource export folder
 exportPath = "%laabsDirectory%/web/tmp"
 
+;number of archive to manage when sending batch
+batchSize = 500
+
 [audit]
 ; Send notifications on audit event
 ;notifications = "{
