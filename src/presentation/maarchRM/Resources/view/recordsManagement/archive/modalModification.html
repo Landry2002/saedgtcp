@@ -3,8 +3,7 @@
         <div class="modal-content" data-translate-catalog="recordsManagement/messages">
             <div class="container-fluid">
                 <div class="page-header">
-                    <button type="button" class="close" data-dismiss="modal"><span
-                            aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
                     <h3><span id="modification_title"></span></h3>
                 </div>
             </div>
@@ -26,10 +25,8 @@
                 </div>
             </div>
             <div class="modal-footer" data-translate-catalog="recordsManagement/messages">
-                <button id="cancelEdit" class="btn btn-warning" data-dismiss="modal" title="Cancel"><i
-                        class="fa fa-times">&nbsp;</i>Cancel</button>
-                <button id="save" class="btn btn-success" data-archiveIds="" title="Save"><i
-                        class="fa fa-check">&nbsp;</i>OK</button>
+                <button id="cancelEdit" class="btn btn-warning" data-dismiss="modal" title="Cancel"><i class="fa fa-times">&nbsp;</i>Cancel</button>
+                <button id="save" class="btn btn-success" data-archiveIds="" title="Save"><i class="fa fa-check">&nbsp;</i>OK</button>
             </div>
         </div>
     </div>
@@ -356,7 +353,7 @@
                 type = 'PUT';
             }
 
-            let batchDestruction
+            let batchDestruction = null;
 
             if ($("#checkDestruction").prop('checked')) {
                 batchDestruction = this.actionsGroupDesctruction.flagForDestruction
@@ -366,8 +363,6 @@
                 if (!parameters == -1) {
                     return;
                 }
-
-
             }
 
             $.ajax({

@@ -57,11 +57,7 @@ $('.multipleActionMenu').on('click', 'li', function() {
     var type = button.data('type');
     var selection = ArchivesAction.getSelectedArchives(type);
     if (selection === false) {
-        if($("#checkDestruction").prop('checked')){
-        ModificationModal.save()
-        }else{
-          return
-        }
+        return;
     }
 
     switch (type) {
@@ -96,7 +92,6 @@ $('#archiveList').on('click', '.actionMenu li', function() {
     var tr = button.closest('tr');
     var id = tr.attr('id');
     var name = tr.attr('name');
-
 
     switch (type) {
         case "checkHash":
@@ -162,7 +157,6 @@ var ArchivesAction = {
             selector.push('input' + value + ':checked');
         });
 
-
         relevant = $(selector.join(', '));
         if(!relevant) {
             relevant = [];
@@ -190,14 +184,9 @@ var ArchivesAction = {
             gritter.show($('#errorEmptyNode').html(), false);
             return false;
         } else if (selectedArchives.relevant == 0) {
-            if ($("#checkDestruction").prop('checked')) {
-            } else {
-                gritter.show($('#errorWrongNodesSelection').html(), false);
-            }
-
+            gritter.show($('#errorWrongNodesSelection').html(), false);
             return false;
         }
-     
 
         return selectedArchives;
     },
@@ -213,8 +202,6 @@ var ArchivesAction = {
             }
         });
     },
-
-    
 
     updateCollection: function(archives, isInUserCollection, htmlElement = null, collectionHtmlElement = null) {
         var collection = JSON.parse($('#collection').val());

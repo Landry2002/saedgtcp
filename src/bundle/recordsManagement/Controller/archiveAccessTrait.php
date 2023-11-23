@@ -649,7 +649,6 @@ trait archiveAccessTrait
 
     public function listChildrenArchiveId($archiveId)
     {
-       
         $archiveIds[] = $archiveId;
 
         $archives = $this->sdoFactory->find(
@@ -657,16 +656,12 @@ trait archiveAccessTrait
             "parentArchiveId='" . (string) $archiveId . "'"
         );
 
-            foreach ($archives as $archive) {
-                if(empty($archives)){
-                    echo "vide ".$archiveId;
-                }
+        foreach ($archives as $archive) {
+            $archiveId = (string)$archive->archiveId;
+            $archiveIds = array_merge($archiveIds, $this->listChildrenArchiveId($archiveId));
+        }
 
-                $archiveId = (string)$archive->archiveId;
-                $archiveIds = array_merge($archiveIds, $this->listChildrenArchiveId($archiveId));
-            }
-
-            return $archiveIds;
+        return $archiveIds;
     }
 
     /**
