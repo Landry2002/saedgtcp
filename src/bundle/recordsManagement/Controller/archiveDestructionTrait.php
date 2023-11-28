@@ -138,9 +138,9 @@ trait archiveDestructionTrait
             $toDeleteArchiveIds[] = (string) $toDeleteArchive->archiveId;
         }
 
-        $this->dispose($toDeleteArchiveIds, null, $comment = null, $format = null)
+        $response = $this->dispose($toDeleteArchiveIds, null, $comment = null, $format = null);
 
-        return $dataArchives;
+        return $response;
     }
 
     /**

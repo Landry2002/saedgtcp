@@ -141,9 +141,6 @@ class ArchiveDestructionRequest extends abstractMessage
             $archives = array($archives);
         }
 
-     
-
-
         $message = \laabs::newInstance('medona/message');
         $message->messageId = \laabs::newId();
 
