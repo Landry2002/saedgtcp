@@ -125,8 +125,6 @@ trait archiveAccessTrait
         return $archives;
     }
 
-    
-
     /**
      * Count archives by profile / dates / agreement
      *
