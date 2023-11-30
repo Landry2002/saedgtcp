@@ -519,15 +519,12 @@
             $('#modificationModal').find('[name="comment"]').val("");
         }
     };
-  
 
-
-
-    $("#modificationModal").on("shown.bs.modal", function () {
+    $("#modificationModal").on("shown.bs.modal", function() {
         isModalOpen = true;
     });
 
-    $("#modificationModal").on("hidden.bs.modal", function () {
+    $("#modificationModal").on("hidden.bs.modal", function() {
         isModalOpen = false;
     });
 
