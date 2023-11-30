@@ -102,8 +102,6 @@
         ModificationModal.save();
     });
 
-   
-
     ModificationModal = {
         actionsList: {
             accessRule: '/recordsManagement/archive/accessRule',
@@ -122,7 +120,6 @@
         dataTable: null,
 
         load: function (archiveId, archiveName, type, transaction) {
-
             this.modalType = type;
 
             this.loadTitle();
@@ -351,18 +348,6 @@
                 type = this.actionsType[this.modalType];
             } else {
                 type = 'PUT';
-            }
-
-            let batchDestruction = null;
-
-            if ($("#checkDestruction").prop('checked')) {
-                batchDestruction = this.actionsGroupDesctruction.flagForDestruction
-            } else {
-                batchDestruction = this.actionsList[this.modalType]
-                parameters.archiveIds = $("#save").data('archiveids');
-                if (!parameters == -1) {
-                    return;
-                }
             }
 
             $.ajax({

@@ -255,8 +255,6 @@ trait archiveDestructionTrait
         return $archives;
     }
 
-
-
     /**
      * Eliminate archive
      * @param string $archiveId The archive identifier

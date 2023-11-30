@@ -694,7 +694,6 @@ msgid "archives selected."
 msgstr "archives sélectionnées."
 msgctxt "validationModal"
 
-
 msgid "Relationships"
 msgstr "Relations"
 
