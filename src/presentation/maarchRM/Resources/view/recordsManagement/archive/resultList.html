@@ -80,10 +80,8 @@
 <script>
     /* MULTIPLE ARCHIVE SELECTION*/
 
-   
     $("#archiveList_selectAll").on('click', function () {
         $('table.dataTable').find('input[type="checkbox"]').prop('checked', $(this).prop('checked'));
-
     });
 
     $(".paginate_button").on('click', '.paginate_button', function () {
@@ -94,10 +92,9 @@
     $("table.dataTable").on('click', function() {
         if($('input[data-archive-status]:checked').length > 0) {
             $("#archiveList_actions").prop('disabled', false);
-
         } else {
             $("#archiveList_actions").prop('disabled', true);
-        }          
+        }
     });
 
     $('#archiveList_actions').on('click', function () {
