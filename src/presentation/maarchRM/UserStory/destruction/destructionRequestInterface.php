@@ -68,7 +68,12 @@ interface destructionRequestInterface
         $originatorOwnerOrgId = null,
         $depositStartDate = null,
         $depositEndDate = null,
-        $partialRetentionRule = null
+        $partialRetentionRule = null,
+        $depositorOrgRegNumber = null,
+        $originatorOwnerOrgName = null,
+        $identifier = null,
+        $comment = null,
+        $format = null
     );
 
     /**
@@ -81,7 +86,6 @@ interface destructionRequestInterface
      * @uses recordsManagement/archives/updateDisposearchives
      * @return recordsManagement/archive/dispose
      */
-
     public function updateRecordsmanagementDispose($archiveIds, $comment = null, $identifier = null, $format = null);
 
     /**

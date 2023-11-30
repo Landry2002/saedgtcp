@@ -94,6 +94,9 @@
                         parameter.archiverOrgRegNumber = $('#archivalAgencySelect').find('option:selected').val();
                     }
                     break;
+                case "flagForDestructionBatch":
+                    parameter = ArchiveSearchForm.searchFormSerialize();
+                    break;
                 default:
                     break;
             }

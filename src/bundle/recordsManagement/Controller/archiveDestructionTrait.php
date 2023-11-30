@@ -85,7 +85,28 @@ trait archiveDestructionTrait
 
 
     /**
-     * @param int $limit
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     * @param string  $retentionRuleCode
+     * @param string  $originatorOwnerOrgId
+     * @param string  $depositStartDate
+     * @param string  $depositEndDate
+     * @param string  $partialRetentionRule
+     * @param string  $depositorOrgRegNumber
+     * @param string  $originatorOwnerOrgName
+     * @param string  $identifier
+     * @param string  $comment
+     * @param string  $format
      */
     public function disposeBatch(
         ?string $archiveId = null,
@@ -104,7 +125,12 @@ trait archiveDestructionTrait
         ?string $originatorOwnerOrgId = null,
         ?string $depositStartDate = null,
         ?string $depositEndDate = null,
-        ?bool $partialRetentionRule = null
+        ?bool $partialRetentionRule = null,
+        ?string $depositorOrgRegNumber = null,
+        ?string $originatorOwnerOrgName = null,
+        ?string $identifier = null,
+        ?string $comment = null,
+        ?string $format = null
     ): array {
         $originatorArchiveId = $archiverArchiveId;
 
@@ -138,7 +164,7 @@ trait archiveDestructionTrait
             $toDeleteArchiveIds[] = (string) $toDeleteArchive->archiveId;
         }
 
-        $response = $this->dispose($toDeleteArchiveIds, null, $comment = null, $format = null);
+        $response = $this->dispose($toDeleteArchiveIds, $identifier, $comment, $format);
 
         return $response;
     }
@@ -229,8 +255,6 @@ trait archiveDestructionTrait
 
         return $archives;
     }
-
-
 
     /**
      * Eliminate archive

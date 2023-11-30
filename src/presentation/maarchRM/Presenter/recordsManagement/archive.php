@@ -339,8 +339,6 @@ class archive
         return $resultList;
     }
 
-
-
     /**
      * Get resource contents
      * @param digitalResource/digitalResource $digitalResource The resource object
@@ -580,7 +578,6 @@ class archive
         $this->view->addContentFile("recordsManagement/archive/resourceUnavailable.html");
 
         $this->view->translate();
-
 
         return $this->view->saveHtml();
     }
@@ -845,13 +842,12 @@ class archive
         $echec = 0;
         $success = 0;
 
-
         $success = count($result['success']);
         if (array_key_exists('error', $result)) {
             $echec = count($result['error']);
         }
 
-        $archivesNumber = $echec+$success;
+        $archivesNumber = $echec + $success;
         $this->translator->setCatalog('recordsManagement/messages');
 
         $this->json->message = $message = "";
@@ -868,9 +864,7 @@ class archive
                 $message = '%2$s / %3$s archive(s) not eliminable.';
                 $message = $this->translator->getText($message);
                 $this->json->message .= $message;
-            }      
-
-
+            }
         } else {
             if ($success) {
                 $this->json->message = 'The archive is flagged for destruction.';
@@ -879,7 +873,6 @@ class archive
                 $this->json->message = 'The archive cannot be eliminated.';
             }
         }
-        
 
         $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);
 
@@ -892,16 +885,15 @@ class archive
      *
      * @return object JSON object with a status and message parameters
      */
-    public function disposeBatch($result){
-
-
+    public function disposeBatch($result)
+    {
         $echec = 0;
         $success = 0;
         $success = count($result['success']);
         if (array_key_exists('error', $result)) {
             $echec = count($result['error']);
         }
-        $archivesNumber = $echec+$success;
+        $archivesNumber = $echec + $success;
         $this->translator->setCatalog('recordsManagement/messages');
 
         $this->json->message = $message = "";
@@ -928,9 +920,9 @@ class archive
                 $this->json->message = $this->translator->getText($this->json->message);
             }
         }
-        
-        $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);    
-    
+
+        $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);
+
         return $this->json->save();
     }
 
