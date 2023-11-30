@@ -345,6 +345,16 @@ interface archivesInterface
      * @param string  $text
      * @param string  $archiverArchiveId
      * @param integer $maxResults
+     * @param string  $retentionRuleCode
+     * @param string  $originatorOwnerOrgId
+     * @param string  $depositStartDate
+     * @param string  $depositEndDate
+     * @param string  $partialRetentionRule
+     * @param string  $depositorOrgRegNumber
+     * @param string  $originatorOwnerOrgName
+     * @param string  $identifier
+     * @param string  $comment
+     * @param string  $format
      *
      * @request UPDATE recordsManagement/disposeBatch
      * @action recordsManagement/archive/disposeBatch
@@ -366,7 +376,12 @@ interface archivesInterface
         $originatorOwnerOrgId = null,
         $depositStartDate = null,
         $depositEndDate = null,
-        $partialRetentionRule = null
+        $partialRetentionRule = null,
+        $depositorOrgRegNumber = null,
+        $originatorOwnerOrgName = null,
+        $identifier = null,
+        $comment = null,
+        $format = null
     );
 
 

@@ -38,6 +38,7 @@
     <span id="mtext_accessRule">Edit access rule</span>
     <span id="mtext_editOriginator">Edit Originating service</span>
     <span id="mtext_flagForDestruction">Flag for destruction</span>
+    <span id="mtext_flagForDestructionBatch">Flag for destruction batch</span>
     <span id="mtext_requestModification">Request a modification</span>
     <span id="mtext_cancelDestruction">Cancel destruction</span>
     <span id="mtext_freeze">Freeze</span>
@@ -61,7 +62,7 @@
 
 <script>
 
-$("#modal_destruction").hide();
+    $("#modal_destruction").hide();
 
     // empty description / reference fields / button state when the user press cancel
     $("#cancelEdit").on('click', function () {
@@ -101,8 +102,6 @@ $("#modal_destruction").hide();
         ModificationModal.save();
     });
 
-   
-
     ModificationModal = {
         actionsList: {
             accessRule: '/recordsManagement/archive/accessRule',
@@ -121,11 +120,9 @@ $("#modal_destruction").hide();
         dataTable: null,
 
         load: function (archiveId, archiveName, type, transaction) {
-
             this.modalType = type;
 
             this.loadTitle();
-
             $('#selectedArchiveId').css('display', '').find('span').text(archiveId);
             $('#selectedArchiveReference').css('display', '').find('span').text(archiveName);
             $('#archiveModificationForm').find('.modificationForm').css('display', 'none');
@@ -285,6 +282,7 @@ $("#modal_destruction").hide();
             this.modalType = type;
 
             this.loadTitle();
+
             $('#selectedArchiveId, #selectedArchiveReference').css('display', 'none');
             $('#archiveModificationForm').find('.modificationForm').css('display', 'none');
 
@@ -308,6 +306,9 @@ $("#modal_destruction").hide();
                     $('#derogationTr').hide();
                     $('#derogationInputTr').hide();
                 }
+            } else if (type === 'flagForDestructionBatch') {
+                $('#modal_destruction').show();
+                $("#destructionHide").hide();
             }
 
             $('#save').data("archiveids", ids);
@@ -337,28 +338,17 @@ $("#modal_destruction").hide();
             if (!parameters == -1) {
                 return;
             }
-
-            parameters.archiveIds = $("#save").data('archiveids');
-            if (!parameters.archiveIds) {
-                parameters.archiveIds = $('#selectedArchiveId').find('span').html();
+            if (this.modalType != 'flagForDestructionBatch') {
+                parameters.archiveIds = $("#save").data('archiveids');
+                if (!parameters.archiveIds) {
+                    parameters.archiveIds = $('#selectedArchiveId').find('span').html();
+                }
             }
 
             if (this.actionsType[this.modalType]) {
                 type = this.actionsType[this.modalType];
             } else {
                 type = 'PUT';
-            }
-
-            let batchDestruction = null;
-
-            if ($("#checkDestruction").prop('checked')) {
-                batchDestruction = this.actionsGroupDesctruction.flagForDestruction
-            } else {
-                batchDestruction = this.actionsList[this.modalType]
-                parameters.archiveIds = $("#save").data('archiveids');
-                if (!parameters == -1) {
-                    return;
-                }
             }
 
             $.ajax({

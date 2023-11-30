@@ -65,15 +65,23 @@ $('.multipleActionMenu').on('click', 'li', function() {
             ArchivesAction.checkHash(selection['ids'].join("&archiveIds[]="));
             break;
         case "flagForDestructionBatch":
-            var parameters = ArchiveSearchForm.searchFormSerialize();
-            ArchivesAction.disposeArchiveBatch(parameters);
-
+            var transaction = false;
+            $("#transaction").val() ? transaction = true : transaction = false;
+            ModificationModal.loadMultiple(selection.selected, selection.relevant, selection.ids, selection.names, type, transaction);
+            // var parameters = ArchiveSearchForm.searchFormSerialize();
+            // ArchivesAction.disposeArchiveBatch(parameters);
             break;
         default:
             var transaction = false;
             $("#transaction").val() ? transaction = true : transaction = false;
-
-            ModificationModal.loadMultiple(selection.selected, selection.relevant, selection.ids, selection.names,type, transaction);
+            ModificationModal.loadMultiple(
+                selection.selected,
+                selection.relevant,
+                selection.ids,
+                selection.names,
+                type,
+                transaction
+            );
             break;
     }
 });
@@ -169,7 +177,6 @@ var ArchivesAction = {
             ids: ids,
             names: names,
             hasNoRightsCount: hasNoRightsCount
-        
         };
 
         if (selectedArchives.selected == 0) {
@@ -251,19 +258,16 @@ var ArchivesAction = {
         $.ajax({
             url: "/recordsManagement/disposeBatch",
             type: "PUT",
-            dataType: 'application/json',
             data: parameters,
             success: function (response) {
-                console.log("it's a greaaaaaat success");
+                gritter.show(response.message, response.status);
             },
-            error: function (reponse) {
-                console.log('saaaaaaad');
+            error: function (response) {
+                gritter.show(response.message, response.status);
             }
         });
     }
-    
 }
-
 
     $('.collection').on('click', function() {
         var td = $(this.closest('td'));
@@ -272,6 +276,5 @@ var ArchivesAction = {
         //casting string to boolean
         var isInUserCollection = (td.attr('data-isinusercollection') == 'true');
         ArchivesAction.updateCollection(archiveId, isInUserCollection, this, td);
-        
     });
 </script>

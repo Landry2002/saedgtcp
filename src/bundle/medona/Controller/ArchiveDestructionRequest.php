@@ -164,7 +164,6 @@ class ArchiveDestructionRequest extends abstractMessage
         $message->senderOrgRegNumber = $requesterOrgRegNumber;
         $message->recipientOrgRegNumber = $archiverOrgRegNumber;
         $this->readOrgs($message); // read org names, addresses, communications, contacts
-
         try {
             $message->unitIdentifier = array();
             foreach ($archives as $archive) {
