@@ -438,8 +438,11 @@ msgstr "DUA"
 msgid "result(s)"
 msgstr "résultat(s)"
 
-msgid "archive(s) on"
-msgstr "archive(s) sur"
+msgid "archive(s) returned on"
+msgstr "archive(s) retournées sur"
+
+msgid "Select all results"
+msgstr "Sélectionner tous les résultats"
 
 msgid "Search"
 msgstr "Rechercher"

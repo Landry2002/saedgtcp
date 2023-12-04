@@ -7,13 +7,14 @@
         <div class="panel-heading clearfix">
             <div class="pull-left">
                 <?merge hasReachMaxResults.not() ?>
-                <h4><span id="numberResults"><?merge archive.count() ?></span> archive(s)</h4>
+                <h4><span id="numberResults" data-totalresult="[?merge archive.count() ?]" data-totalresultswithoutlimit="[?merge archive.count() ?]"><?merge archive.count() ?></span> archive(s)</h4>
                 <?merge hasReachMaxResults ?>
-                <h4><span id="numberResults"><?merge archive.count() ?></span> archive(s) on <?merge totalResultsWithoutLimit ?> result(s)</h4>
+                <h4><span id="numberResults" data-totalresult="[?merge archive.count() ?]" data-totalresultswithoutlimit="[?merge totalResultsWithoutLimit ?]"><?merge archive.count() ?></span> archive(s) returned on <?merge totalResultsWithoutLimit ?> result(s)</h4>
             </div>
             <div class="dropdown pull-right">
                 <?merge isCollectionView.bool() ?>
                 <button class="btn btn-warning" type="button" id="deleteCollections">Remove All Collections</button>
+                <button class="btn btn-warning hide" type="button" id="all_archives_actions" data-isactive="false" >Select all results<span>&nbsp;(<?merge totalResultsWithoutLimit ?>)&nbsp;</span><i class="fa fa-square-o">&nbsp;</i></button>
                 <button class="btn btn-warning dropdown-toggle" type="button" id="archiveList_actions" data-toggle="dropdown" aria-expanded="true" title="Actions" disabled="disabled">
                     <i class="fa fa-navicon">&nbsp;</i>&nbsp;Actions
                     <span class="caret"></span>
@@ -82,28 +83,75 @@
 
     $("#archiveList_selectAll").on('click', function () {
         $('table.dataTable').find('input[type="checkbox"]').prop('checked', $(this).prop('checked'));
+        var totalResults = $('#numberResults').data('totalresult');
+        var totalResultsWithoutLimit = $('#numberResults').data('totalresultswithoutlimit');
+        if (totalResultsWithoutLimit > totalResults) {
+            $('#all_archives_actions').removeClass('hide');
+        }
+
     });
 
     $(".paginate_button").on('click', '.paginate_button', function () {
         $("archiveList_actions").prop('disabled', true);
         $('#archiveList_table').find('input[type="checkbox"]').prop('checked', false);
+        $('#all_archives_actions').addClass('hide');
     });
 
     $("table.dataTable").on('click', function() {
-        if($('input[data-archive-status]:checked').length > 0) {
+        var nbInput = $('input[data-archive-status]').length;
+        var nbInputChecked = $('input[data-archive-status]:checked').length;
+        if(nbInputChecked > 0) {
             $("#archiveList_actions").prop('disabled', false);
+            if (
+                $("#archiveList_selectAll").prop('checked')
+                && (nbInputChecked != nbInput)
+            ) {
+                $("#archiveList_selectAll").prop('checked', false);
+                $('#all_archives_actions').addClass('hide');
+                $("#archiveList_actions").prop('disabled', true);
+            }
+            if ($('#all_archives_actions').data('isactive')) {
+                $('#all_archives_actions').removeClass('active');
+                $('#all_archives_actions i').addClass('fa-square-o');
+                $('#all_archives_actions i').removeClass('fa-check-square-o');
+                $('#all_archives_actions').data('isactive', false);
+            }
         } else {
+            $('#all_archives_actions').addClass('hide');
             $("#archiveList_actions").prop('disabled', true);
         }
     });
 
     $('#archiveList_actions').on('click', function () {
-        //use addToCollection because it includes all differents types
-        var archivesSelected = ArchivesAction.getSelectedArchives('addToCollection');
-        if (archivesSelected.hasNoRightsCount > 0) {
+        if ($('#all_archives_actions').data('isactive')) {
             $('#resultListHtmlAuthorizedMenu').hide();
+            $('#resultListHtmlAuthorizedMenuBatch').show();
         } else {
-            $('#resultListHtmlAuthorizedMenu').show();
+            $('#resultListHtmlAuthorizedMenuBatch').hide();
+            //use addToCollection because it includes all differents types
+            var archivesSelected = ArchivesAction.getSelectedArchives('addToCollection');
+            if (archivesSelected.hasNoRightsCount > 0) {
+                $('#resultListHtmlAuthorizedMenu').hide();
+            } else {
+                $('#resultListHtmlAuthorizedMenu').show();
+            }
+        }
+
+    });
+
+    $('#all_archives_actions').on('click', function() {
+        if ($('#all_archives_actions').data('isactive')) {
+            $('#all_archives_actions').removeClass('active');
+            $('#all_archives_actions i').addClass('fa-square-o');
+            $('#all_archives_actions i').removeClass('fa-check-square-o');
+            $('#all_archives_actions').data('isactive', false);
+            $("#archiveList_actions").prop('disabled', true);
+        } else {
+            $('#all_archives_actions').addClass('active');
+            $('#all_archives_actions i').removeClass('fa-square-o');
+            $('#all_archives_actions i').addClass('fa-check-square-o');
+            $('#all_archives_actions').data('isactive', true);
+            $("#archiveList_actions").prop('disabled', false);
         }
     });
 </script>
