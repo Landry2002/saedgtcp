@@ -300,7 +300,6 @@ file that was distributed with this source code.
                     }
 
                     mergeForm(response.descriptionField);
-                 
                 }
             },
             error: function (response) {
@@ -312,10 +311,6 @@ file that was distributed with this source code.
     });
 
     $("#descriptionField_tableList").on('click', '.deleteDescriptionField', function () {
-        /*if (!confirm($("#message_confirmDelete").text())) {
-            return;
-        }*/
-
         var descriptionFieldName = $(this).attr("data-descriptionFieldName");
         $("#descriptionField_tableList > button").prop("disabled", true);
 
@@ -390,10 +385,8 @@ file that was distributed with this source code.
             if (!pattern.test(data.descriptionField.name)) {
                 return;
             }            
-           
         
             var checkbox =  $("#sensitiveDataCheked")
-           
 
             var isChecked = ($("#sensitiveDataCheked").prop('checked'))
     
@@ -589,7 +582,6 @@ file that was distributed with this source code.
                     $("#keywordEnumForm").addClass("hide");
                     $('#keywordDefault').prop('checked', true);
                 }
-
                 break;
 
             case "date":
@@ -618,11 +610,7 @@ file that was distributed with this source code.
                     $('#booleanPropertyDefaultValue').find('[value=""]').parent().addClass("active");
                 }
                 break;
-
         }
-
-       
-
     }
 
     function checkRequiredFields(descriptionField) {
@@ -650,9 +638,8 @@ file that was distributed with this source code.
             name: $('#fieldName').find('input').val(),
             label: $('#propertyLabel').find('input').val(),
             type: type,
-            sensitiveData: "",
+            sensitiveData: false,
         };
-
 
         // Default value
         switch (field['type']) {
