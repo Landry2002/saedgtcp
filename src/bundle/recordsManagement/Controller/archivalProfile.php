@@ -343,7 +343,6 @@ class archivalProfile
             $eventItems = [
                 "archivalProfileReference" => $archivalProfile->reference,
                 "dataChanges" => $archivalProfileDiff,
-                "archivalProfileModifiedByAccountName" => $currentUserAccount->accountName
             ];
             $this->lifeCycleJournalController->logEvent(
                 'recordsManagement/archivalProfileModification',

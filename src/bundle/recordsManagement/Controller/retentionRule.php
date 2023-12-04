@@ -115,7 +115,6 @@ class retentionRule
                 $eventItems = [
                     'archivalProfileId' => $archivalProfiles[$i]->archivalProfileId,
                     "dataChanges" => [],
-                    "archivalProfileModifiedByAccountName" => $currentUserAccount->accountName
                 ];
                 $this->lifeCycleJournalController->logEvent(
                     'recordsManagement/archivalProfileModification',

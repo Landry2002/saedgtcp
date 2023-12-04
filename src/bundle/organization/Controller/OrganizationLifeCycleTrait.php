@@ -39,8 +39,7 @@ trait OrganizationLifeCycleTrait
             'userId' => $userPosition->userAccountId,
             'accountName' => $user->accountName,
             'orgId' => $userPosition->orgId,
-            'orgName' => $organization->orgName,
-            'userPositionAddedByAccountName' => $currentUser->accountName
+            'orgName' => $organization->orgName
         ];
 
         return $this->logLifeCycleEvent(
@@ -62,7 +61,6 @@ trait OrganizationLifeCycleTrait
             'accountName' => $user->accountName,
             'orgId' => $userPosition->orgId,
             'orgName' => $organization->orgName,
-            'userPositionRemovedByAccountName' => $currentUser->accountName
         ];
 
         return $this->logLifeCycleEvent(

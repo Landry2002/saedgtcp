@@ -34,7 +34,6 @@ trait UserLifeCycleTrait
         $eventInfos = [
             'userId' => $userAccount->accountId,
             'accountName' => $userAccount->accountName,
-            'createdByAccountName' => $this->getCurrentUserUserName(),
             'dataChanges' => $userAccount->dataChanges
         ];
 
@@ -51,7 +50,6 @@ trait UserLifeCycleTrait
         $eventInfos = [
             'userId' => $userAccount->accountId,
             'accountName' => $userAccount->accountName,
-            'modifiedByAccountName' => $this->getCurrentUserUserName(),
             'dataChanges' => $userAccount->dataChanges
         ];
 
@@ -68,7 +66,6 @@ trait UserLifeCycleTrait
         $eventInfos = [
             'userId' => $userAccount->accountId,
             'accountName' => $userAccount->accountName,
-            'disabledByAccountName' => $this->getCurrentUserUserName(),
         ];
 
         return $this->logLifeCycleEvent(
@@ -84,7 +81,6 @@ trait UserLifeCycleTrait
         $eventInfos = [
             'userId' => $userAccount->accountId,
             'accountName' => $userAccount->accountName,
-            'enabledByAccountName' => $this->getCurrentUserUserName(),
         ];
 
         return $this->logLifeCycleEvent(
@@ -100,7 +96,6 @@ trait UserLifeCycleTrait
         $eventInfos = [
             'userId' => $userAccount->accountId,
             'accountName' => $userAccount->accountName,
-            'lockByAccountName' => $this->getCurrentUserUserName()
         ];
 
         return $this->logLifeCycleEvent(
@@ -116,7 +111,6 @@ trait UserLifeCycleTrait
         $eventInfos = [
             'userId' => $userAccount->accountId,
             'accountName' => $userAccount->accountName,
-            'unlockByAccountName' => $this->getCurrentUserUserName()
         ];
 
         return $this->logLifeCycleEvent(
@@ -154,7 +148,6 @@ trait UserLifeCycleTrait
             'accountName' => $user->accountName,
             'roleId' => $roleMember->roleId,
             'roleName' => $role->roleName,
-            'roleAddedByAccountName' =>  $this->getCurrentUserUserName()
         ];
 
         return $this->logLifeCycleEvent(
@@ -175,7 +168,6 @@ trait UserLifeCycleTrait
             'accountName' => $user->accountName,
             'roleId' => $roleMember->roleId,
             'roleName' => $role->roleName,
-            'roleAddedByAccountName' =>  $this->getCurrentUserUserName()
         ];
 
         return $this->logLifeCycleEvent(
