@@ -515,7 +515,7 @@ INSERT INTO "recordsManagement"."archiveDescription" ("archivalProfileId", "fiel
 ('80', 'orderNumber', false, 5, false, NULL, false)
 ;
 
-INSERT INTO "recordsManagement"."descriptionField" (name, label, type, "default", "minLength", "maxLength", "minValue", "maxValue", enumeration, pattern, "isArray",sensitiveData) VALUES 
+INSERT INTO "recordsManagement"."descriptionField" ("name", "label", "type", "default", "minLength", "maxLength", "minValue", "maxValue", "enumeration", "pattern", "isArray", "sensitiveData") VALUES
 ('org', 'Organisation', 'name', '', NULL, NULL, NULL, NULL, '["ACME Paris","ACME Dakar","ACME Cotonou"]', NULL, false, false),
 ('fullname', 'Nom complet', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
 ('empid', 'Matricule', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
@@ -527,5 +527,5 @@ INSERT INTO "recordsManagement"."descriptionField" (name, label, type, "default"
 ('netPayable', 'Net à payer', 'number', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
 ('dueDate', 'Date d''échéance', 'date', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
 ('orderNumber', 'Numéro de commande', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
-('service', 'Service Concerné', 'name', '', NULL, NULL, NULL, NULL, '["MARK","DSG","DSI","DAF"]', NULL, false, true)
+('service', 'Service Concerné', 'name', '', NULL, NULL, NULL, NULL, '["MARK","DSG","DSI","DAF"]', NULL, false, false)
 ;

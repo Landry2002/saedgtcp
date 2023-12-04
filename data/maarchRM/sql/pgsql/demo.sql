@@ -523,6 +523,7 @@ INSERT INTO "recordsManagement"."archiveDescription" ("archivalProfileId","field
 ('81', 'service', false, 2, false, NULL, false),
 ('81', 'org', true, 3, false, NULL, false)
 ;
+
 INSERT INTO "recordsManagement"."descriptionField" ("name","label","type","default","minLength","maxLength","minValue","maxValue","enumeration","facets","pattern","isArray","sensitiveData") VALUES
 ('customer', 'Client', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
 ('documentId', 'Identifiant de document', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false ,false),
@@ -535,7 +536,7 @@ INSERT INTO "recordsManagement"."descriptionField" ("name","label","type","defau
 ('salesPerson', 'Vendeur', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
 ('service', 'Service Concerné', 'name', NULL, NULL, NULL, NULL, NULL, '["MARK","DSG","DSI","DAF"]', NULL, NULL, false, false),
 ('supplier', 'Fournisseur', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
-('taxIdentifier', 'N° TVA Intraco.', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, true)
+('taxIdentifier', 'N° TVA Intraco.', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false)
 ;
 
 INSERT INTO "recordsManagement"."serviceLevel" ("serviceLevelId","reference","digitalResourceClusterId","control","default","samplingFrequency","samplingRate") VALUES
