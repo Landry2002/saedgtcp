@@ -55,8 +55,19 @@ $('#archiveList').on('click', '.viewArchive', function () {
 $('.multipleActionMenu').on('click', 'li', function() {
     var button = $(this);
     var type = button.data('type');
-    var selection = ArchivesAction.getSelectedArchives(type);
-    if (selection === false) {
+    var isArchivesBatch = false;
+    if ($('#all_archives_actions').data('isactive')) {
+        isArchivesBatch = true;
+    }
+
+    var selection = false;
+    if (!isArchivesBatch) {
+        selection = ArchivesAction.getSelectedArchives(type);
+    }
+    if (
+        selection === false
+        && isArchivesBatch === false
+    ) {
         return;
     }
 
