@@ -54,14 +54,15 @@ class userAccount
         \dependency\csv\Csv $csv = null,
         $passwordEncryption = 'md5',
         $securityPolicy = [],
-        $adminUsers = []
+        $adminUsers = [],
+        $hasSecurityLevel = false
     ) {
         $this->csv = $csv;
         $this->sdoFactory = $sdoFactory;
         $this->passwordEncryption = $passwordEncryption;
         $this->securityPolicy = $securityPolicy;
         $this->adminUsers = \laabs::configuration('auth')['adminUsers'];
-        $this->hasSecurityLevel = (bool) \laabs::configuration('auth')['useSecurityLevel'] ?? false;
+        $this->hasSecurityLevel = $hasSecurityLevel;
         $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 

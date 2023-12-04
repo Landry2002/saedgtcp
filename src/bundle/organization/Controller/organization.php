@@ -49,7 +49,7 @@ class organization
         $this->sdoFactory = $sdoFactory;
         $this->csv = $csv;
         $this->accountController = \laabs::newController('auth/userAccount');
-        $this->hasSecurityLevel = (bool) \laabs::configuration('auth')['useSecurityLevel'] ?? false;
+        $this->hasSecurityLevel = isset(\laabs::configuration('auth')['useSecurityLevel']) ? (bool) \laabs::configuration('auth')['useSecurityLevel'] : false;
         $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 
