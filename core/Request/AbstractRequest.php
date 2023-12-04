@@ -179,8 +179,21 @@ abstract class AbstractRequest
                     }
                     break;
                 case LAABS_SAML_AUTH:
-                    if (isset($_SERVER['REMOTE_USER']) && isset($_SERVER['AUTH_TYPE'])) {
-                        return new remoteAuthentication($_SERVER['REMOTE_USER'], $_SERVER['AUTH_TYPE']);
+                    $samlLib = \laabs::getSAMLlib();
+                    if (!is_file($samlLib . '/lib/_autoload.php')) {
+                        throw new \Exception("Could not find saml autoload file '$samlLib/lib/_autoload.php'");
+                    }
+                    require_once($samlLib . '/lib/_autoload.php');
+                    $as = new \SimpleSAML\Auth\Simple('default-sp');
+                    $as->requireAuth();
+                    
+                    $attributes = $as->getAttributes();
+                    $login = $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'][0];
+                    if (empty($login)) {
+                        var_dump('Authentication Failed : login not present in attributes');
+                    }
+                    if (isset($login)) {
+                        return new samlAuthentication($login);
                     }
                     break;
             }

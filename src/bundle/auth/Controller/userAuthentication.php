@@ -358,5 +358,18 @@ class userAuthentication
 
         \laabs::unsetToken("AUTH");
         \laabs::unsetToken("ORGANIZATION");
+
+        // Redirect to SSO disconnect is saml is enabled
+        $authModes = \laabs::getAuthModes();
+        if (in_array("saml", $authModes)) {
+            $samlLib = \laabs::getSAMLlib();
+            if (!is_file($samlLib . '/lib/_autoload.php')) {
+                throw new \Exception("Could not find saml autoload file '$samlLib/lib/_autoload.php'");
+            }
+            require_once($samlLib . '/lib/_autoload.php');
+            $as = new \SimpleSAML\Auth\Simple('default-sp');
+            header('Location: ' . $as->getLogoutURL());
+            exit;
+        }
     }
 }

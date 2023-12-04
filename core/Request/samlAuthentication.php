@@ -6,14 +6,12 @@ namespace core\Request;
 class samlAuthentication
     extends abstractAuthentication
 {
-    public static $mode = LAABS_REMOTE_AUTH;
+    public static $mode = LAABS_SAML_AUTH;
 
     public $samlUser;
-    public $authType;
 
-    public function __construct($samlUser, $authType)
+    public function __construct($samlUser)
     {
         $this->samlUser = $samlUser;
-        $this->authType = $authType;
     }
 }
