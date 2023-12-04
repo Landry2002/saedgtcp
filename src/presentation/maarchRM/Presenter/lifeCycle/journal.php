@@ -328,11 +328,6 @@ class journal
     {
         $eventObject = new \stdClass();
 
-        foreach ($event as $key => $value) {
-            $newKey = $this->translator->getText($key, 'eventInfo');
-            $eventObject->$newKey = $value;
-        }
-
         $user = \laabs::callService('auth/userAccount/read_userAccountId_', $event->accountId);
 
         $eventObject->accountDisplayName = $user->displayName.' ('.$user->accountName.')';
@@ -351,6 +346,43 @@ class journal
             $eventObject->hasCertificate = true;
         }
 
+        foreach ($event as $key => $value) {
+            if ($key == 'dataChanges') {
+                $nonScalarValueLabel = $this->translator->getText('nonScalarValue', 'eventInfo');
+                $dataChanges = json_decode($value);
+                $value = [];
+                foreach ($dataChanges as $i => $dataChange) {
+                    if (is_object($dataChange[2])) {
+
+                    }
+                    if ($dataChange[0] == 'add') {
+                        $value[] = (object) [
+                            'name' => $dataChange[1],
+                            'type' => 'add',
+                            'after' => is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel,
+                        ];
+                    }
+                    if ($dataChange[0] == 'remove') {
+                        $value[] = (object) [
+                            'name' => $dataChange[1],
+                            'before' =>  is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel,
+                            'type' => 'remove',
+                        ];
+                    }
+                    if ($dataChange[0] == 'modification') {
+                        $value[] = (object) [
+                            'name' => $dataChange[1],
+                            'type' => 'modification',
+                            'before' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[0][2] : $nonScalarValueLabel,
+                            'after' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[1][2] : $nonScalarValueLabel,
+                        ];
+                    }
+                }
+            }
+            $newKey = $this->translator->getText($key, 'eventInfo');
+            $eventObject->$newKey = $value;
+        }
+        
         $this->json->load($eventObject);
 
         $this->json->formatDateTimes();

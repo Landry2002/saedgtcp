@@ -468,6 +468,14 @@ msgid "migratedHash"
 msgstr "Empreinte numérique précédent"
 msgctxt "eventInfo"
 
+msgid "dataChanges"
+msgstr "Modifications"
+msgctxt "eventInfo"
+
+msgid "nonScalarValue"
+msgstr "Valeur complexe"
+msgctxt "eventInfo"
+
 # ---------------------------------------------------------
 # Event types
 # ---------------------------------------------------------

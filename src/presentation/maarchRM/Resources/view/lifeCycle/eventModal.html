@@ -106,13 +106,35 @@ eventInfo = {
 
                 var eventInfoHtml = $('#eventInfo');
                 eventInfoHtml.html('');
+                var infoList = $('<ul></ul>').addClass('list-group').appendTo(eventInfoHtml);
                 $.each(response, function(key, value) {
-                    if (value) {
-                        if (Array.isArray(value)) {
-                            value = JSON.stringify(value);
-                        }
-                        $('<dt></dt>').text(key).appendTo(eventInfoHtml);
-                        $('<dd></dd>').html(value).css('word-break', 'break-all').appendTo(eventInfoHtml);
+                    if (!value)
+                        return;
+
+                    $('<dt/>').text(key).appendTo(eventInfoHtml);
+                    if (Array.isArray(value) && typeof value !== 'object') {
+                        value = JSON.stringify(value, null, 2);
+                        $('<dd/>').html(value).css('word-break', 'break-all').appendTo(eventInfoHtml);
+                    } else if (typeof value === 'object') {
+                        var changesList = $('<ul/>').appendTo(eventInfoHtml);
+                        $.each(value, function(pos, change) {
+                            var changeItem = $('<li/>').appendTo(changesList);
+
+                            var before = change.before;
+                            var after = change.after;
+                            if (change.type == 'add') {
+                                before = '<i>null</i>';
+                            }
+                            if (change.type == 'remove') {
+                                after = '<i>null</i>';
+                            } 
+                            $('<b/>').html(change.name+' : ').appendTo(changeItem);
+                            $('<span/>').html(before+' ').appendTo(changeItem);
+                            $('<i/>').addClass("fa fa-arrow-right").appendTo(changeItem);
+                            $('<span/>').html(' '+after).appendTo(changeItem);
+                        });
+                    } else {
+                        $('<dd/>').html(value).css('word-break', 'break-all').appendTo(eventInfoHtml);
                     }
                 });
 
