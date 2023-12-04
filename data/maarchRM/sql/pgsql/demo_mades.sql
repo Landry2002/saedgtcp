@@ -516,16 +516,16 @@ INSERT INTO "recordsManagement"."archiveDescription" ("archivalProfileId", "fiel
 ;
 
 INSERT INTO "recordsManagement"."descriptionField" (name, label, type, "default", "minLength", "maxLength", "minValue", "maxValue", enumeration, pattern, "isArray",sensitiveData) VALUES 
-('org', 'Organisation', 'name', '', NULL, NULL, NULL, NULL, '["ACME Paris","ACME Dakar","ACME Cotonou"]', NULL, false,false),
-('fullname', 'Nom complet', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('empid', 'Matricule', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('customer', 'Client', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('salesPerson', 'Vendeur', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('documentId', 'Identifiant de document', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('taxIdentifier', 'N° TVA Intraco.', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('supplier', 'Fournisseur', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('netPayable', 'Net à payer', 'number', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('dueDate', 'Date d''échéance', 'date', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('orderNumber', 'Numéro de commande', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false,false),
-('service', 'Service Concerné', 'name', '', NULL, NULL, NULL, NULL, '["MARK","DSG","DSI","DAF"]', NULL, false,true)
+('org', 'Organisation', 'name', '', NULL, NULL, NULL, NULL, '["ACME Paris","ACME Dakar","ACME Cotonou"]', NULL, false, false),
+('fullname', 'Nom complet', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('empid', 'Matricule', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('customer', 'Client', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('salesPerson', 'Vendeur', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('documentId', 'Identifiant de document', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('taxIdentifier', 'N° TVA Intraco.', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('supplier', 'Fournisseur', 'text', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('netPayable', 'Net à payer', 'number', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('dueDate', 'Date d''échéance', 'date', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('orderNumber', 'Numéro de commande', 'name', NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, false),
+('service', 'Service Concerné', 'name', '', NULL, NULL, NULL, NULL, '["MARK","DSG","DSI","DAF"]', NULL, false, true)
 ;
