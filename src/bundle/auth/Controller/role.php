@@ -42,11 +42,11 @@ class role
      * @param \dependency\sdo\Factory $sdoFactory The factory
      * @param \dependency\csv\Csv     $csv        The dependency csv
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, \dependency\csv\Csv $csv)
+    public function __construct(\dependency\sdo\Factory $sdoFactory, \dependency\csv\Csv $csv, $hasSecurityLevel = false)
     {
         $this->sdoFactory = $sdoFactory;
         $this->csv = $csv;
-        $this->hasSecurityLevel = (bool) \laabs::configuration('auth')['useSecurityLevel'] ?? false;
+        $this->hasSecurityLevel = $hasSecurityLevel;
         $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 
