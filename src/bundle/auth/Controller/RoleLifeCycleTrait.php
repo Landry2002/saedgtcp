@@ -35,7 +35,6 @@ trait RoleLifeCycleTrait
             'roleId' => $privilege->roleId,
             'roleName' => $role->roleName,
             'privilegeUserStory' => $privilege->userStory,
-            'privilegeAddedByAccountName' => $this->getCurrentUserUserName()
         ];
 
         return $this->logLifeCycleEvent(
@@ -54,7 +53,6 @@ trait RoleLifeCycleTrait
             'roleId' => $privilege->roleId,
             'roleName' => $role->roleName,
             'privilegeUserStory' => $privilege->userStory,
-            'privilegeRemovedByAccountName' => $this->getCurrentUserUserName()
         ];
 
         return $this->logLifeCycleEvent(
