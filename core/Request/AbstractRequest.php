@@ -178,6 +178,11 @@ abstract class AbstractRequest
                         return new remoteAuthentication($_SERVER['REMOTE_USER'], $_SERVER['AUTH_TYPE']);
                     }
                     break;
+                case LAABS_SAML_AUTH:
+                    if (isset($_SERVER['REMOTE_USER']) && isset($_SERVER['AUTH_TYPE'])) {
+                        return new remoteAuthentication($_SERVER['REMOTE_USER'], $_SERVER['AUTH_TYPE']);
+                    }
+                    break;
             }
         }
     }
