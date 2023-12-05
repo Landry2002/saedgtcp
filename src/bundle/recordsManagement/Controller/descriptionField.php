@@ -81,8 +81,10 @@ class descriptionField
         if ($this->sdoFactory->exists("recordsManagement/descriptionField", $descriptionField->name)) {
             throw new \core\Exception\ConflictException("The description field already exists.");
         }
+
         $model = \laabs::bundle('recordsManagement')->getClass('descriptionField');
         $differences = array_diff_key(get_object_vars($descriptionField), $model->getProperties());
+
         $facets = new \stdClass();
         foreach ($differences as $property => $value) {
             if (!is_null($value)) {
@@ -198,6 +200,7 @@ class descriptionField
         if (!empty($descriptionField->enumeration)) {
             $descriptionField->enumeration = json_encode($descriptionField->enumeration);
         }
+
         try {
             $res = $this->sdoFactory->update($descriptionField, 'recordsManagement/descriptionField');
         } catch (\core\Exception $e) {
