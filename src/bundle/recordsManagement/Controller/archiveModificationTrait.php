@@ -26,7 +26,6 @@ namespace bundle\recordsManagement\Controller;
  */
 trait archiveModificationTrait
 {
-
     /**
      * Read the retention rule of an archive
      * @param string $archiveId The archive identifier
@@ -435,6 +434,9 @@ trait archiveModificationTrait
             $this->checkRights($archive);
         }
 
+        $beforeValues = [];
+        $afterValues = [];
+
         if (!empty($archive->archivalProfileReference)) {
             $archivalProfileController = \laabs::newController('recordsManagement/archivalProfile');
             $archivalProfileDescription = $archivalProfileController->getByReference(
@@ -442,17 +444,25 @@ trait archiveModificationTrait
             )->archiveDescription;
         }
 
+        $beforeValues['archiveName'] = $archive->archiveName ?? null;
         if ($archiveName) {
             $archive->archiveName = $archiveName;
         }
+        $afterValues['archiveName'] = $archive->archiveName ?? null;
 
+        $beforeValues['originatorArchiveId'] = $archive->originatorArchiveId ?? null;
         $archive->originatorArchiveId = $originatorArchiveId;
+        $afterValues['originatorArchiveId'] = $archive->originatorArchiveId ?? null;
 
+        $beforeValues['archiverArchiveId'] = $archive->archiverArchiveId ?? null;
         if ($archiverArchiveId) {
             $archive->archiverArchiveId = $archiverArchiveId;
         }
+        $afterValues['archiverArchiveId'] = $archive->archiverArchiveId ?? null;
 
+        $beforeValues['originatingDate'] = $archive->originatingDate ?? null;
         $archive->originatingDate = $originatingDate;
+        $afterValues['originatingDate'] = $archive->originatingDate ?? null;
 
         $archive->lastModificationDate = \laabs::newTimestamp();
 
@@ -525,15 +535,21 @@ trait archiveModificationTrait
                     $descriptionObject[$key] = \laabs::castObject($value, $archive->descriptionClass);
                 }
             }
-            $diffService = \laabs::newService('dependency/diff/Diff');
-            $archiveDiff = $diffService->compare($archive->descriptionObject, $descriptionObject);
-            $archive->dataChanges = $archiveDiff;
+            if (!is_null($archive->descriptionObject)) {
+                $beforeValues = array_merge($beforeValues, (array) $archive->descriptionObject);
+            }
+            if (!is_null($descriptionObject)) {
+                $afterValues = array_merge($afterValues, (array) $descriptionObject);
+            }
+            $archive->dataChanges = $this->getUpdateMetadataArchiveDiff($beforeValues, $afterValues);
             $archive->descriptionObject = $descriptionObject;
             if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
                 $descriptionController->update($archive, $fullText);
             } else {
                 $descriptionController->update($archive);
             }
+        } else {
+            $archive->dataChanges = $this->getUpdateMetadataArchiveDiff($beforeValues, $afterValues);
         }
 
         $this->sdoFactory->update($archive, 'recordsManagement/archive');
@@ -548,6 +564,14 @@ trait archiveModificationTrait
         }
 
         return $res;
+    }
+
+    protected function getUpdateMetadataArchiveDiff(array $beforeValues, array $currentValues): array
+    {
+        $diffService = \laabs::newService('dependency/diff/Diff');
+        $archiveDiff = $diffService->compare($beforeValues, $currentValues);
+
+        return $archiveDiff;
     }
 
     /**
