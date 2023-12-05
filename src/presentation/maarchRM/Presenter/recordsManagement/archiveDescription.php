@@ -170,7 +170,10 @@ class archiveDescription
             $th->setAttribute('data-additionnal', 'additionnal');
         }
 
-        if ($descriptionField->sensitiveData) {
+        if (
+            isset($descriptionField->sensitiveData)
+            && $descriptionField->sensitiveData
+        ) {
             $span = $this->view->createElement('span', '&nbsp;');
             $i = $this->view->createElement('i');
             $i->setAttribute('class', 'fa fa-user');
