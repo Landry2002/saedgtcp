@@ -225,8 +225,10 @@ class journal
         }
 
         $hasReachMaxResults = false;
-        if (isset(\laabs::configuration('presentation.maarchRM')['maxResults'])
-            && $totalResults >= \laabs::configuration('presentation.maarchRM')['maxResults']) {
+        if (
+            isset(\laabs::configuration('presentation.maarchRM')['maxResults'])
+            && $totalResults >= \laabs::configuration('presentation.maarchRM')['maxResults']
+        ) {
             $hasReachMaxResults = true;
         }
 
@@ -281,7 +283,7 @@ class journal
 
         $user = \laabs::callService('auth/userAccount/read_userAccountId_', $event->accountId);
 
-        $eventObject->accountDisplayName = $user->displayName.' ('.$user->accountName.')';
+        $eventObject->accountDisplayName = $user->displayName . ' (' . $user->accountName . ')';
 
         $this->translator->setCatalog('lifeCycle/messages');
 
@@ -291,7 +293,11 @@ class journal
 
         // check event type to add button "download certificate"
         $hasCertificatePrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "journal/certificate");
-        $eventsToCertificate = ['recordsManagement/deposit', 'recordsManagement/integrityCheck', 'recordsManagement/destruction'];
+        $eventsToCertificate = [
+            'recordsManagement/deposit',
+            'recordsManagement/integrityCheck',
+            'recordsManagement/destruction'
+        ];
 
         if ($hasCertificatePrivilege && in_array($event->eventType, $eventsToCertificate)) {
             $eventObject->hasCertificate = true;
@@ -304,37 +310,39 @@ class journal
                 $value = [];
                 foreach ($dataChanges as $i => $dataChange) {
                     if (is_object($dataChange[2])) {
-
                     }
-                    if ($dataChange[0] == 'add') {
-                        $value[] = (object) [
-                            'name' => $dataChange[1],
-                            'type' => 'add',
-                            'after' => is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel,
-                        ];
-                    }
-                    if ($dataChange[0] == 'remove') {
-                        $value[] = (object) [
-                            'name' => $dataChange[1],
-                            'before' =>  is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel,
-                            'type' => 'remove',
-                        ];
-                    }
-                    if ($dataChange[0] == 'modification') {
-                        $value[] = (object) [
-                            'name' => $dataChange[1],
-                            'type' => 'modification',
-                            'before' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[0][2] : $nonScalarValueLabel,
-                            'after' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[1][2] : $nonScalarValueLabel,
-                        ];
+                    switch ($dataChange[0]) {
+                        case 'add':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'add',
+                                'after' => is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        case 'remove':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'remove',
+                                'before' =>  is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        case 'modification':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'modification',
+                                'before' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[0][2] : $nonScalarValueLabel,
+                                'after' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[1][2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        default:
+                            break;
                     }
                 }
             }
-
             $newKey = $this->translator->getText($key, 'eventInfo');
             $eventObject->$newKey = $value;
         }
-        
+
         $this->json->load($eventObject);
 
         $this->json->formatDateTimes();

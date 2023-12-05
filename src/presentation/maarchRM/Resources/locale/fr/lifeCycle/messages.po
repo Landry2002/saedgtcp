@@ -469,7 +469,7 @@ msgstr "Empreinte numérique précédent"
 msgctxt "eventInfo"
 
 msgid "dataChanges"
-msgstr "Modifications"
+msgstr "Données modifiées"
 msgctxt "eventInfo"
 
 msgid "nonScalarValue"
@@ -502,6 +502,10 @@ msgctxt "eventInfo"
 
 msgid "orgName"
 msgstr "Nom de service"
+msgctxt "eventInfo"
+
+msgid "archiveName"
+msgstr "Nom de l'archive"
 msgctxt "eventInfo"
 
 
