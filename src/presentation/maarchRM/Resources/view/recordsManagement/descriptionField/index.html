@@ -45,7 +45,7 @@ file that was distributed with this source code.
                                     <td class="action_btn">
                                         <?merge .extended.not() ?>
                                         <div class="btn-group pull-right">
-                                            <button type="button" data-descriptionFieldName="[?merge .name ?]"  class="editDescriptionField btn btn-warning" title="Edit">
+                                            <button type="button" data-descriptionFieldName="[?merge .name ?]" class="editDescriptionField btn btn-warning" title="Edit">
                                                 <span class="fa fa-fw fa-edit"></span>
                                             </button>
                                             <button type="button" data-descriptionFieldName="[?merge .name ?]" class="deleteDescriptionField btn btn-danger" title="Delete">
@@ -88,7 +88,6 @@ file that was distributed with this source code.
                                     <label class="btn btn-default">
                                         <input type="radio" name="type" autocomplete="off" value="boolean"/>Boolean
                                     </label>
-
                                 </div>
                             </div>
                         </div>
@@ -105,11 +104,10 @@ file that was distributed with this source code.
                                 <input type="text" class="form-control" name="label" placeholder="Label"/>
                             </div>
                         </div>
-                        <div class="form-group" id="fieldSensitive">
-                            <label id="toggleText" class="col-md-2 control-label">sensitiveData</label>
+                        <div class="form-group" id="gdprLabel">
+                            <label id="gdprToggle" class="col-md-2 control-label">Sensitive data</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="sensitiveData" id="sensitiveDataCheked"
-                                    data-toggle="toggle">
+                                <input type="checkbox" name="sensitiveData" id="sensitiveDataCheked" data-toggle="toggle">
                             </div>
                         </div>
                     
@@ -214,13 +212,13 @@ file that was distributed with this source code.
 
                         <!-- Date -->
                         <div class="form-group hide" id="defaultTodayDateGroup">
-                            <label id="toggleText" class="col-md-2 control-label">Today's date by default</label>
+                            <label id="todayDateDefaultToggle" class="col-md-2 control-label">Today's date by default</label>
                             <div class="col-md-8">
                                 <input type="checkbox" class="disableToggle" name="defaultTodayDate" id="defaultTodayDate" data-toggle="toggle">
                             </div>
                         </div>
                         <div class="form-group hide" id="dateWithTimeGroup">
-                            <label id="toggleText" class="col-md-2 control-label">With time</label>
+                            <label id="dateWithTimeToggle" class="col-md-2 control-label">With time</label>
                             <div class="col-md-8">
                                 <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime" data-toggle="toggle">
                             </div>
@@ -255,6 +253,11 @@ file that was distributed with this source code.
 <script src="/public/js/bootstrap-toggle/bootstrap-toggle.js"></script>
 
 <script type="text/javascript">
+
+    $('#sensitiveDataCheked').bootstrapToggle({
+        on: 'Oui',
+        off: 'Non',
+    });
 
     $("#descriptionField_formBtn").on('click', "#descriptionField_formCancelBtn", function () {
         clearForm();
@@ -334,14 +337,6 @@ file that was distributed with this source code.
             return;
         }
 
-        var checkbox = document.getElementById('sensitiveDataCheked');
-        var isChecked = checkbox.checked;
-        data.descriptionField.sensitiveData = checkbox.checked;
-
-        var checkbox = document.getElementById('sensitiveDataCheked');
-        var isChecked = checkbox.checked;
-        data.descriptionField.sensitiveData = checkbox.checked;
-
         $.ajax({
             url: '/descriptionField',
             type: 'POST',
@@ -370,12 +365,6 @@ file that was distributed with this source code.
         if (!pattern.test(data.descriptionField.name)) {
             return;
         }
-
-        var checkbox =  $("#sensitiveDataCheked")
-
-        var isChecked = ($("#sensitiveDataCheked").prop('checked'))
-
-        data.descriptionField.sensitiveData = checkbox.checked;
             
         if (!checkRequiredFields(data.descriptionField)) {
             gritter.show($("#message_requiredFields").text(), false);
@@ -622,7 +611,7 @@ file that was distributed with this source code.
             name: $('#fieldName').find('input').val(),
             label: $('#propertyLabel').find('input').val(),
             type: type,
-            sensitiveData: false,
+            sensitiveData: $("#sensitiveDataCheked").prop('checked'),
         };
 
         // Default value
@@ -749,6 +738,4 @@ file that was distributed with this source code.
         }
 
     });
-
-
 </script>
