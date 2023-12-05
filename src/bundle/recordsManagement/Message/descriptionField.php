@@ -98,4 +98,10 @@ class descriptionField
      * @var string
      */
     public $format;
+
+    /**
+     * @var boolean
+     * @notempty
+     */
+    public $sensitiveData;
 }
