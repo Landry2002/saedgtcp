@@ -329,6 +329,8 @@ class archivalProfile
 
             $this->deleteDetail($archivalProfile);
             $this->createDetail($archivalProfile);
+            $this->readDetail($archivalProfile);
+            $archivalProfile->containedProfiles = $this->getContentsProfiles((string)$archivalProfile->archivalProfileId, true);
 
             // archival profile
             $this->sdoFactory->update($archivalProfile, "recordsManagement/archivalProfile");

@@ -101,6 +101,7 @@ class descriptionField
 
     /**
      * @var boolean
+     * @notempty
      */
     public $sensitiveData;
 }

@@ -5,3 +5,5 @@ INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification")
 
 -- add column for certificate in medona.message
 ALTER TABLE "medona"."message" ADD COLUMN "certificateArchiveId" text;
+
+ALTER TABLE "recordsManagement"."descriptionField" ADD COLUMN "sensitiveData" boolean default false;
