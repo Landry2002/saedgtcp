@@ -107,11 +107,8 @@
                 parameter.format = this.modal.find('[name="format"]').val()
 
                 if (parameter!=-1 && !parameter.comment) {
-                    if ($("#checkDestruction").prop('checked')) {
-                    } else {
-                        gritter.show($('#empty_text').html(), false);
-                    }
-                   
+                    gritter.show($('#empty_text').html(), false);
+
                     return -1;
                 }
             }

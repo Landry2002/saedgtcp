@@ -36,6 +36,8 @@
     </span>
     <span id="resultListHtmlAuthorizedMenuBatch">
             <?merge hasDestructionPrivilege.bool() ?>
-            <li class="flagForDestructionBatch" data-type="flagForDestructionBatch"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;destruction of all archives</a></li>
+            <li class="flagForDestructionBatch" data-type="flagForDestructionBatch"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;Destruction of all archives</a></li>
+            <?merge hasRestitutionPrivilege.bool() ?>
+            <li class="flagForRestitutionBatch" data-type="flagForRestitutionBatch"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Restitution of all archives</a></li>
     </span>
 </ul>

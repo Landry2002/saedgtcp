@@ -209,6 +209,9 @@ class archive
         $currentDate = \laabs::newDate();
         $collection = \laabs::callService('Collection/Collection/readByUser');
 
+        $positionController = \laabs::newController("organization/userPosition");
+        $descendantServices = $positionController->listMyCurrentDescendantServices(\laabs::getToken("ORGANIZATION")->orgId);
+
         foreach ($archives as $archive) {
             $archive->finalDispositionDesc = $this->view->translator->getText(
                 $archive->finalDisposition,
@@ -221,6 +224,10 @@ class archive
                 "recordsManagement/messages"
             );
 
+            $archive->restituable = false;
+            if ($archive->status == 'preserved' && in_array($archive->originatorOrgRegNumber, $descendantServices)) {
+                $archive->restituable = true;
+            }
 
             $archive->archivalProfileName = null;
             if (!is_null($archive->archivalProfileReference)) {

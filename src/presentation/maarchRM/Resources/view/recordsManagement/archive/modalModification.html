@@ -39,6 +39,7 @@
     <span id="mtext_editOriginator">Edit Originating service</span>
     <span id="mtext_flagForDestruction">Flag for destruction</span>
     <span id="mtext_flagForDestructionBatch">Flag for destruction batch</span>
+    <span id="mtext_flagForRestitutionBatch">Flag for restitution batch</span>
     <span id="mtext_requestModification">Request a modification</span>
     <span id="mtext_cancelDestruction">Cancel destruction</span>
     <span id="mtext_freeze">Freeze</span>
@@ -105,14 +106,15 @@
     ModificationModal = {
         actionsList: {
             accessRule: '/recordsManagement/archive/accessRule',
-            retentionRule: '/recordsManagement/archive/retentionRule',
-            flagForDestruction: '/recordsManagement/dispose',
-            requestModification: '/modificationRequest',
             cancelDestruction: '/recordsManagement/cancelDestruction',
-            freeze: '/recordsManagement/archive/freeze',
-            unfreeze: '/recordsManagement/archive/unfreeze',
             editOriginator: '/recordsManagement/archive/originator',
-            flagForDestructionBatch: '/recordsManagement/disposeBatch'
+            flagForDestruction: '/recordsManagement/dispose',
+            flagForDestructionBatch: '/recordsManagement/disposeBatch',
+            flagForRestitutionBatch: '/recordsManagement/disposeBatch',
+            freeze: '/recordsManagement/archive/freeze',
+            requestModification: '/modificationRequest',
+            retentionRule: '/recordsManagement/archive/retentionRule',
+            unfreeze: '/recordsManagement/archive/unfreeze'
         },
         actionsType: {},
         modal: $('#modificationModal'),
@@ -306,7 +308,10 @@
                     $('#derogationTr').hide();
                     $('#derogationInputTr').hide();
                 }
-            } else if (type === 'flagForDestructionBatch') {
+            } else if (
+                type === 'flagForDestructionBatch'
+                || type === 'flagForRestitutionBatch'
+            ) {
                 $('#modal_destruction').show();
                 $("#destructionHide").hide();
             }
@@ -337,7 +342,10 @@
             if (!parameters == -1) {
                 return;
             }
-            if (this.modalType != 'flagForDestructionBatch') {
+            if (
+                this.modalType != 'flagForDestructionBatch'
+                && this.modalType != 'flagForRestitutionBatch'
+            ) {
                 parameters.archiveIds = $("#save").data('archiveids');
                 if (!parameters.archiveIds) {
                     parameters.archiveIds = $('#selectedArchiveId').find('span').html();
@@ -367,11 +375,7 @@
                     }
                 },
                 error: function (response) {
-                    if ($("#checkDestruction").prop('checked')) {
-                        console.log(response)
-                    } else {
-                        gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
-                    }
+                    gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
                 }
             });
         },

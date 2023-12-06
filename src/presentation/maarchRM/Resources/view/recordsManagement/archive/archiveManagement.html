@@ -76,11 +76,10 @@ $('.multipleActionMenu').on('click', 'li', function() {
             ArchivesAction.checkHash(selection['ids'].join("&archiveIds[]="));
             break;
         case "flagForDestructionBatch":
+        case "flagForRestitutionBatch":
             var transaction = false;
             $("#transaction").val() ? transaction = true : transaction = false;
             ModificationModal.loadMultiple(selection.selected, selection.relevant, selection.ids, selection.names, type, transaction);
-            // var parameters = ArchiveSearchForm.searchFormSerialize();
-            // ArchivesAction.disposeArchiveBatch(parameters);
             break;
         default:
             var transaction = false;
@@ -119,19 +118,20 @@ $('#archiveList').on('click', '.actionMenu li', function() {
 
 var ArchivesAction = {
     actionsPossibility : {
-        retentionRule             : ['preserved'],
         accessRule                : ['preserved'],
-        freeze                    : ['preserved', 'restituable', 'disposable', 'transferable'],
-        unfreeze                  : ['frozen'],
-        flagForDestruction        : ['preserved'],
-        flagForDestructionBatch   : ['preserved'],
+        addToCollection           : ['preserved', 'frozen', 'restituable', 'disposable', 'transferable'],
         cancelDestruction         : ['disposable'],
         checkHash                 : ['preserved', 'frozen', 'restituable', 'disposable'],
-        requestCommunication      : ['preserved', 'frozen'],
+        editOriginator            : ['preserved'],
+        flagForDestruction        : ['preserved'],
+        flagForDestructionBatch   : ['preserved'],
         flagForRestitution        : ['preserved'],
+        flagForRestitutionBatch   : ['preserved'],
         flagForTransfer           : ['preserved'],
-        addToCollection           : ['preserved', 'frozen', 'restituable', 'disposable', 'transferable'],
-        editOriginator            : ['preserved']
+        freeze                    : ['preserved', 'restituable', 'disposable', 'transferable'],
+        requestCommunication      : ['preserved', 'frozen'],
+        retentionRule             : ['preserved'],
+        unfreeze                  : ['frozen']
     },
 
     getSelectedArchives : function(type) {
@@ -155,7 +155,10 @@ var ArchivesAction = {
                     let additionalSelector2 = "[data-noretention='1']";
                     dataSelector.push('[data-archive-status="' + value + '"]'+additionalSelector);
                     dataSelector.push('[data-archive-status="' + value + '"]'+additionalSelector2);
-                } else if (type == "flagForRestitution") {
+                } else if (
+                    type == "flagForRestitution"
+                    || type == "flagForRestitutionBatch"
+                ) {
                     let additionalSelector = "[data-restituable='1']";
                     dataSelector.push('[data-archive-status="' + value + '"]'+additionalSelector);
                 } else {
@@ -260,20 +263,6 @@ var ArchivesAction = {
             },
             error: function (response) {
                 return false;
-            }
-        });
-    },
-
-    disposeArchiveBatch: function(parameters) {
-        $.ajax({
-            url: "/recordsManagement/disposeBatch",
-            type: "PUT",
-            data: parameters,
-            success: function (response) {
-                gritter.show(response.message, response.status);
-            },
-            error: function (response) {
-                gritter.show(response.message, response.status);
             }
         });
     }

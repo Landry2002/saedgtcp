@@ -372,8 +372,11 @@ msgstr "Demander l'élimination"
 msgid "Flag for destruction batch"
 msgstr "Demander l'élimination de toutes les archives recherchées"
 
-msgid "destruction of all archives"
+msgid "Destruction of all archives"
 msgstr "Destruction de toutes les archives"
+
+msgid "Restitution of all archives"
+msgstr "Restitution de toutes les archives"
 
 msgid "Cancel destruction request"
 msgstr "Annuler la demande d'élimination"
