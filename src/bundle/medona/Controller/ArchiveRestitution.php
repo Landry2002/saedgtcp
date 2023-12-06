@@ -28,7 +28,6 @@ namespace bundle\medona\Controller;
  */
 class ArchiveRestitution extends abstractMessage
 {
-
     /**
      * Get validation restitution message
      *
@@ -350,6 +349,92 @@ class ArchiveRestitution extends abstractMessage
 
         return $result;
     }
+
+    /**
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     * @param string  $retentionRuleCode
+     * @param string  $originatorOwnerOrgId
+     * @param string  $depositStartDate
+     * @param string  $depositEndDate
+     * @param string  $partialRetentionRule
+     * @param string  $depositorOrgRegNumber
+     * @param string  $originatorOwnerOrgName
+     * @param string  $identifier
+     * @param string  $comment
+     * @param string  $format
+     */
+    public function setForRestitutionBatch(
+        ?string $archiveId = null,
+        ?string $profileReference = null,
+        ?string $status = null,
+        ?string $archiveName = null,
+        ?string $agreementReference = null,
+        ?string $archiveExpired = null,
+        ?string $finalDisposition = null,
+        ?string $originatorOrgRegNumber = null,
+        ?string $description = null,
+        ?string $text = null,
+        ?string $archiverArchiveId = null,
+        ?int $maxResults = null,
+        ?string $retentionRuleCode = null,
+        ?string $originatorOwnerOrgId = null,
+        ?string $depositStartDate = null,
+        ?string $depositEndDate = null,
+        ?bool $partialRetentionRule = null,
+        ?string $depositorOrgRegNumber = null,
+        ?string $originatorOwnerOrgName = null,
+        ?string $identifier = null,
+        ?string $comment = null,
+        ?string $format = null
+    ): array {
+        $originatorArchiveId = $archiverArchiveId;
+        $toDeleteArchives = $this->archiveController->search(
+            $archiveId,
+            $profileReference,
+            $status,
+            $archiveName,
+            $agreementReference,
+            $archiveExpired,
+            $finalDisposition,
+            $originatorOrgRegNumber,
+            $originatorOwnerOrgId,
+            $originatorArchiveId,
+            $originatingDate = null,
+            $filePlanPosition = null,
+            $hasParent = null,
+            $description,
+            $text,
+            $partialRetentionRule,
+            $retentionRuleCode,
+            $depositStartDate,
+            $depositEndDate,
+            $originatingStartDate = null,
+            $originatingEndDate = null,
+            $archiverArchiveId
+        );
+
+        $toDeleteArchiveIds = [];
+        foreach ($toDeleteArchives as $toDeleteArchive) {
+            $toDeleteArchiveIds[] = (string) $toDeleteArchive->archiveId;
+        }
+
+        $response = $this->setForRestitution($toDeleteArchiveIds, $identifier, $comment, $format);
+
+        return $response;
+    }
+
+
 
     /**
      * Validate archive restitution message
