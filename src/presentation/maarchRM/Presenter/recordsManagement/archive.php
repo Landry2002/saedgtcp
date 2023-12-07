@@ -886,7 +886,7 @@ class archive
         return $this->json->save();
     }
 
-       /**
+    /**
      * Serializer JSON for delete method
      * @param array $result
      *
