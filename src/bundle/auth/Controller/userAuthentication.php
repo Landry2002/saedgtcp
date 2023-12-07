@@ -352,7 +352,7 @@ class userAuthentication
         // Redirect to SSO disconnect is saml is enabled
         $authModes = \laabs::getAuthModes();
         if (in_array("saml", $authModes)) {
-            $samlLib = \laabs::getSAMLlib();
+            $samlLib = \laabs::configuration('auth')['samlLibrariesDir'];
             if (!is_file($samlLib . '/lib/_autoload.php')) {
                 throw new \Exception("Could not find saml autoload file '$samlLib/lib/_autoload.php'");
             }
