@@ -62,7 +62,7 @@ interface restitutionRequestInterface
      * @param integer $maxResults
      *
      * @uses medona/archiveRestitution/updateSetforRestitutionBatch
-     * @return medona/archive/restitutionBatch
+     * @return medona/archiveModification/restitutionBatch
      */
     public function updateRestitutionbatch(
         $archiveId = null,
