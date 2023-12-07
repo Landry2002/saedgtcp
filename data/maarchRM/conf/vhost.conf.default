@@ -72,4 +72,12 @@
     #         Require valid-user
     #     </If>
     # </Directory>
+
+    ### AUTHENTICATION WITH SAML (AZURE AD) ### 
+    # SetEnv SIMPLESAMLPHP_CONFIG_DIR /var/www/laabs/data/maarchRM/conf/saml/config
+
+    # <Directory /var/www/simplesamlphp/www>
+    #     Require all granted
+    # </Directory>
+
 </VirtualHost>
