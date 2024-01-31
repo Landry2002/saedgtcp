@@ -36,6 +36,7 @@
     </div>
 
     <?hinclude auth/userAccount/login/forgotAccount.html ?>
+    <?hinclude auth/userAccount/login/invalidAccount.html ?>
 
     <div class="modal fade" id="changePasswordModal">
         <div class="modal-dialog">
@@ -191,11 +192,15 @@
                 if (response.status == true) {
                     $(location).attr('href', "/");
                 } else if (response.passwordChangeRequired) {
-                    $('#signInModal').modal('hide');
-                    $('#changePasswordModal').modal({
-                        backdrop: 'static',
-                        keyboard: false,
-                    });
+                    if (response.passwordValidityEnded) {
+                        InvalidAccount.show();
+                    } else {
+                        $('#signInModal').modal('hide');
+                        $('#changePasswordModal').modal({
+                            backdrop: 'static',
+                            keyboard: false,
+                        });
+                    }
                 } else {
                     $('#userName').parent().addClass("has-error");
                     $('#password').parent().addClass("has-error");
@@ -206,11 +211,15 @@
             error    : function(response) {
                 var response = JSON.parse(response.responseText);
                 if (response.passwordChangeRequired) {
-                    $('#signInModal').modal('hide');
-                    $('#changePasswordModal').modal({
-                        backdrop: 'static',
-                        keyboard: false,
-                    });
+                    if (response.passwordValidityEnded) {
+                        InvalidAccount.show();
+                    } else {
+                        $('#signInModal').modal('hide');
+                        $('#changePasswordModal').modal({
+                            backdrop: 'static',
+                            keyboard: false,
+                        });
+                    }
                 } else if (response.status == false) {
                     $('#userName').parent().addClass("has-error");
                     $('#password').parent().addClass("has-error");

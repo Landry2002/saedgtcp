@@ -85,15 +85,6 @@ class userAuthentication
         // Set token
         $this->setToken($userLogin, $tokenDuration);
 
-        // Require password change
-        if ($this->securityPolicy['passwordValidity'] && $this->securityPolicy["passwordValidity"] != 0) {
-            // (dernier login - dernier moddification mdp) / 1 jour en sec
-            $diff = ($userLogin->lastLogin->getTimestamp() - $userAccount->passwordLastChange->getTimestamp()) / 86400;
-            if ($diff > $this->securityPolicy['passwordValidity']) {
-                throw \laabs::newException('auth/userPasswordChangeRequestException');
-            }
-        }
-
         if ($userAccount->passwordChangeRequired == true) {
             \laabs::setToken('TEMP-AUTH', $userLogin, $tokenDuration);
             \laabs::unsetToken('AUTH');
@@ -208,6 +199,24 @@ class userAuthentication
         }
 
         // Check locked
+        $this->verifyLocked($userAccount);
+
+        // Login success, update user account values
+        $userLogin->badPasswordCount = 0;
+        $userLogin->locked = false;
+        $userLogin->lockDate = null;
+        $userLogin->tokenDate = null;
+        $userLogin->lastLogin = $currentDate;
+        $this->verifyValidity($userAccount, $userLogin);
+
+        $this->sdoFactory->update($userLogin, 'auth/account');
+
+        return $userLogin;
+    }
+
+    private function verifyLocked($userAccount)
+    {
+        $currentDate = \laabs::newTimestamp();
         if ($userAccount->locked == true) {
             if (
                 !isset($this->securityPolicy['lockDelay']) // No delay while locked
@@ -222,17 +231,17 @@ class userAuthentication
                 );
             }
         }
+    }
 
-        // Login success, update user account values
-        $userLogin->badPasswordCount = 0;
-        $userLogin->locked = false;
-        $userLogin->lockDate = null;
-        $userLogin->tokenDate = null;
-        $userLogin->lastLogin = $currentDate;
-
-        $this->sdoFactory->update($userLogin, 'auth/account');
-
-        return $userLogin;
+    private function verifyValidity($userAccount, $userLogin)
+    {
+        if ($this->securityPolicy['passwordValidity'] && $this->securityPolicy["passwordValidity"] != 0) {
+            $diff = ($userLogin->lastLogin->getTimestamp() - $userAccount->passwordLastChange->getTimestamp());
+            // (timestamp de dernier login - timestamp de dernier chgt mdp) / durée de la session
+            if ($diff > $this->securityPolicy['passwordValidity']) {
+                throw \laabs::newException('auth/userPasswordValidityExpiredRequestException');
+            }
+        }
     }
 
     /**
