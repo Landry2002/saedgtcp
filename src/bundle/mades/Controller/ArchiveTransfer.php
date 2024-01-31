@@ -746,11 +746,6 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                 $digitalResource->mimetype = $binaryDataObject->format->mimetype;
             }
 
-            if (isset($binaryDataObject->messageDigest)) {
-                $digitalResource->hash = $binaryDataObject->messageDigest->content;
-                $digitalResource->hashAlgorithm = $binaryDataObject->messageDigest->algorithm;
-            }
-
             if (isset($binaryDataObject->fileInformation->filename)) {
                 $digitalResource->fileName = $binaryDataObject->fileInformation->filename;
             } elseif (isset($binaryDataObject->attachment->filename)) {
@@ -765,6 +760,27 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             } elseif (isset($binaryDataObject->attachment->uri)) {
                 $handler = fopen($binaryDataObject->attachment->uri, 'r');
                 $digitalResource->setHandler($handler);
+            }
+
+            if (isset($binaryDataObject->messageDigest)) {
+                if (
+                    strtolower($binaryDataObject->messageDigest->content)
+                    != strtolower(
+                        \laabs\hash_stream(
+                            $binaryDataObject->messageDigest->algorithm,
+                            $digitalResource->gethandler()
+                        )
+                    )
+                ) {
+                    throw new \core\Exception\BadRequestException(
+                        "Calculated hash does for %s does not match with file provided",
+                        207,
+                        null,
+                        $digitalResource->fileName ?? ""
+                    );
+                }
+                $digitalResource->hash = $binaryDataObject->messageDigest->content;
+                $digitalResource->hashAlgorithm = $binaryDataObject->messageDigest->algorithm;
             }
 
             $messageDir = dirname($message->path);
