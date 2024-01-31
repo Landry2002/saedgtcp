@@ -1,5 +1,11 @@
 -- Migration script for PGSQL from Maarch RM V2.9 to V3.0
 
+-- add column for certificate in medona.message
+ALTER TABLE "medona"."message" ADD COLUMN "certificateArchiveId" text;
+
+ALTER TABLE "recordsManagement"."descriptionField" ADD COLUMN "sensitiveData" boolean default false;
+
+INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification") VALUES ('recordsManagement/hashMigration', 'resId hashAlgorithm hash address convertedHashAlgorithm convertedHash', 'Migration cryptographique', false);
 UPDATE "lifeCycle"."eventFormat" SET format = 'resId hashAlgorithm hash address originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges' WHERE type = 'recordsManagement/metadataModification';
 UPDATE "lifeCycle"."eventFormat" SET format = 'resId hashAlgorithm hash address retentionStartDate retentionDuration finalDisposition previousStartDate previousDuration previousFinalDisposition originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges' WHERE type = 'recordsManagement/retentionRuleModification';
 UPDATE "lifeCycle"."eventFormat" SET format = 'resId hashAlgorithm hash address accessRuleStartDate accessRuleDuration previousAccessRuleStartDate previousAccessRuleDuration originatorOrgRegNumber archiverOrgRegNumber originatorArchiveId dataChanges'  WHERE type = 'recordsManagement/accessRuleModification';
