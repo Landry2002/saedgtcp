@@ -33,14 +33,13 @@ trait archiveDestructionTrait
      * @param string $identifier
      * @param string $comment
      * @param string $format    The message format
-     * 
+     *
      * @return mixed
      * @throws \bundle\recordsManagement\Exception\notDisposableArchiveException
      */
     public function dispose($archiveIds, $identifier = null, $comment = null, $format = null)
     {
-        $archives = [];
-
+        $toDestructArchives = [];
         $archiveChildrenIds = [];
         foreach ($archiveIds as $archiveId) {
             $archiveChildrenIds[$archiveId] = $this->listChildrenArchiveId($archiveId);
@@ -52,37 +51,122 @@ trait archiveDestructionTrait
 
         foreach ($archiveChildrenIds as $archiveParentId => $childrenArchiveIds) {
             foreach ($childrenArchiveIds as $childrenArchiveId) {
-                $archive = $this->sdoFactory->read('recordsManagement/archive', $childrenArchiveId);
-                foreach ($archives as $a) {
-                    if ($a->archiveId == $archive->archiveId) {
+                $childrenArchive = $this->sdoFactory->read('recordsManagement/archive', $childrenArchiveId);
+                foreach ($toDestructArchives as $toDestructArchive) {
+                    if ($toDestructArchive->archiveId == $childrenArchive->archiveId) {
                         continue 2;
                     }
                 }
 
-                $this->checkRights($archive);
-                if ($this->checkDisposalRights($archive)) {
+                $this->checkRights($childrenArchive);
+                if ($this->checkDisposalRights($childrenArchive)) {
                     $res['error'][] = $archiveParentId;
                     continue 2;
                 } else {
                     $res['success'][] = $archiveParentId;
                 }
 
-                $this->listChildrenArchive($archive, true);
-                $archives[] = $archive;
+                $this->listChildrenArchive($childrenArchive, true);
+                $toDestructArchives[] = $childrenArchive;
             }
         }
-
         $archiveList = $this->setStatus($res['success'], 'disposable');
 
-        foreach ($archives as $archive) {
-            $this->logDestructionRequest($archive);
+        foreach ($toDestructArchives as $toDestructArchive) {
+            $this->logDestructionRequest($toDestructArchive);
         }
 
         if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
-            $this->sendDestructionRequest($archives, $identifier, $comment, $format);
+            $this->sendDestructionRequest($toDestructArchives, $identifier, $comment, $format);
         }
 
         return $res;
+    }
+
+
+    /**
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     * @param string  $retentionRuleCode
+     * @param string  $originatorOwnerOrgId
+     * @param string  $depositStartDate
+     * @param string  $depositEndDate
+     * @param string  $partialRetentionRule
+     * @param string  $depositorOrgRegNumber
+     * @param string  $originatorOwnerOrgName
+     * @param string  $identifier
+     * @param string  $comment
+     * @param string  $format
+     */
+    public function disposeBatch(
+        ?string $archiveId = null,
+        ?string $profileReference = null,
+        ?string $status = null,
+        ?string $archiveName = null,
+        ?string $agreementReference = null,
+        ?string $archiveExpired = null,
+        ?string $finalDisposition = null,
+        ?string $originatorOrgRegNumber = null,
+        ?string $description = null,
+        ?string $text = null,
+        ?string $archiverArchiveId = null,
+        ?int $maxResults = null,
+        ?string $retentionRuleCode = null,
+        ?string $originatorOwnerOrgId = null,
+        ?string $depositStartDate = null,
+        ?string $depositEndDate = null,
+        ?bool $partialRetentionRule = null,
+        ?string $depositorOrgRegNumber = null,
+        ?string $originatorOwnerOrgName = null,
+        ?string $identifier = null,
+        ?string $comment = null,
+        ?string $format = null
+    ): array {
+        $originatorArchiveId = $archiverArchiveId;
+
+        $toDeleteArchives = $this->search(
+            $archiveId,
+            $profileReference,
+            $status,
+            $archiveName,
+            $agreementReference,
+            $archiveExpired,
+            $finalDisposition,
+            $originatorOrgRegNumber,
+            $originatorOwnerOrgId,
+            $originatorArchiveId,
+            $originatingDate = null,
+            $filePlanPosition = null,
+            $hasParent = null,
+            $description,
+            $text,
+            $partialRetentionRule,
+            $retentionRuleCode,
+            $depositStartDate,
+            $depositEndDate,
+            $originatingStartDate = null,
+            $originatingEndDate = null,
+            $archiverArchiveId
+        );
+
+        $toDeleteArchiveIds = [];
+        foreach ($toDeleteArchives as $toDeleteArchive) {
+            $toDeleteArchiveIds[] = (string) $toDeleteArchive->archiveId;
+        }
+
+        $response = $this->dispose($toDeleteArchiveIds, $identifier, $comment, $format);
+
+        return $response;
     }
 
     /**
@@ -93,7 +177,7 @@ trait archiveDestructionTrait
      * @param null $identifier
      * @param null $comment
      * @param string $format
-     * 
+     *
      * @return mixed
      * @throws \Exception
      */
@@ -101,29 +185,34 @@ trait archiveDestructionTrait
     {
         $archiveDestructionRequestController = \laabs::newController("medona/ArchiveDestructionRequest");
 
-        $archivesByOriginator = array();
+        // Créez un tableau associatif pour regrouper les archives par originatorOrgRegNumber
+        $archivesByOriginators = [];
         foreach ($archives as $archive) {
-            if (!isset($archivesByOriginator[$archive->originatorOrgRegNumber])) {
-                $archivesByOriginator[$archive->originatorOrgRegNumber] = array();
+            $originatorOrgRegNumber = $archive->originatorOrgRegNumber;
+            if (!isset($archivesByOriginators[$originatorOrgRegNumber])) {
+                $archivesByOriginators[$originatorOrgRegNumber] = [];
             }
 
-            $archivesByOriginator[$archive->originatorOrgRegNumber][] = $archive;
+            $archivesByOriginators[$originatorOrgRegNumber][] = $archive;
         }
+
         $requesterOrg = null;
         if (!$requesterOrg) {
             $requesterOrg = \laabs::getToken('ORGANIZATION');
             if (!$requesterOrg) {
-                throw \laabs::newException('medona/invalidMessageException', "No current organization choosen");
+                throw \laabs::newException('medona/invalidMessageException', "No current organization chosen");
             }
         }
         $requesterOrgRegNumber = $requesterOrg->registrationNumber;
 
         if (!$identifier) {
-            $identifier = "archiveDestructionRequest_".date("Y-m-d-H-i-s");
+            $identifier = "archiveDestructionRequest_" . date("Y-m-d-H-i-s");
         }
 
         $reference = $identifier;
-        foreach ($archivesByOriginator as $originatorOrgRegNumber => $archives) {
+        $idCount = 0;
+
+        foreach ($archivesByOriginators as $originatorOrgRegNumber => $archives) {
             $i = 1;
             $recipientOrgRegNumber = $archives[0]->archiverOrgRegNumber;
 
@@ -135,18 +224,33 @@ trait archiveDestructionTrait
 
             while ($this->sdoFactory->exists("medona/message", $unique)) {
                 $i++;
-                $unique['reference'] = $reference = $identifier.'_'.$i;
+                $unique['reference'] = $reference = $identifier . '_' . $i;
             }
 
-            $archiveDestructionRequestController->send(
-                $reference,
-                $archives,
-                $comment,
-                $requesterOrgRegNumber,
-                $recipientOrgRegNumber,
-                $originatorOrgRegNumber,
-                $format
-            );
+            $batchSize = null;
+            $archivesGroups = [$archives];
+            if (
+                isset(\laabs::configuration("recordsManagement")['batchSize'])
+                && !empty(\laabs::configuration("recordsManagement")['batchSize'])
+            ) {
+                $batchSize = \laabs::configuration("recordsManagement")['batchSize'];
+                $batchSize = intval($batchSize);
+                $archivesGroups = array_chunk($archives, $batchSize);
+            }
+
+            // Create batchSize number of message
+            foreach ($archivesGroups as $archivesSplit) {
+                $archiveDestructionRequestController->send(
+                    $reference . $i,
+                    $archivesSplit,
+                    $comment,
+                    $requesterOrgRegNumber,
+                    $recipientOrgRegNumber,
+                    $originatorOrgRegNumber,
+                    $format
+                );
+                $idCount++;
+            }
         }
 
         return $archives;
@@ -237,7 +341,8 @@ trait archiveDestructionTrait
         foreach ($archives['success'] as $archiveId) {
             $archive = $this->retrieve((string)$archiveId);
 
-            if ($archive->status != 'disposed'
+            if (
+                $archive->status != 'disposed'
                 && $archive->status != 'restituted'
                 && $archive->status != 'transfered'
             ) {
@@ -318,7 +423,6 @@ trait archiveDestructionTrait
             }
 
             $destroyedArchiveId[] = $archive->archiveId;
-
         } catch (\Exception $exception) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
@@ -338,7 +442,7 @@ trait archiveDestructionTrait
         $archiveIds = [];
 
         foreach ($archivesChildren as $archive) {
-            $this->checkDisposalRights($archive, true) ;
+            $this->checkDisposalRights($archive, true);
 
             if ($archive->contents) {
                 $archiveChildrenIds = $this->checkChildren($archive->contents);
@@ -364,7 +468,7 @@ trait archiveDestructionTrait
         $this->checkRights($archive);
         $currentDate = \laabs::newTimestamp();
 
-        $beforeError = ($isChild) ? "Children archives : ": "";
+        $beforeError = ($isChild) ? "Children archives : " : "";
 
         if (isset(\laabs::configuration("recordsManagement")['actionWithoutRetentionRule'])) {
             $actionWithoutRetentionRule = \laabs::configuration("recordsManagement")['actionWithoutRetentionRule'];
@@ -377,7 +481,7 @@ trait archiveDestructionTrait
             //     $beforeError."Archive not set for destruction."
             // );
             return new \bundle\recordsManagement\Exception\notDisposableArchiveException(
-                $beforeError."Archive not set for destruction."
+                $beforeError . "Archive not set for destruction."
             );
         }
         if (isset($archive->disposalDate) && $archive->disposalDate > $currentDate) {
@@ -385,7 +489,7 @@ trait archiveDestructionTrait
             //     $beforeError."Disposal date not reached."
             // );
             return new \bundle\recordsManagement\Exception\notDisposableArchiveException(
-                $beforeError."Disposal date not reached."
+                $beforeError . "Disposal date not reached."
             );
         }
 
@@ -394,20 +498,23 @@ trait archiveDestructionTrait
             //     $beforeError."Archive not set for destruction."
             // );
             return new \bundle\recordsManagement\Exception\notDisposableArchiveException(
-                $beforeError."Archive not set for destruction."
+                $beforeError . "Archive not set for destruction."
             );
         }
 
-        if ((!isset($archive->finalDisposition)
+        if (
+            (
+                !isset($archive->finalDisposition)
                 || empty($archive->finalDisposition)
                 || empty($archive->disposalDate)
             )
-            && $actionWithoutRetentionRule == "preserve") {
+            && $actionWithoutRetentionRule == "preserve"
+        ) {
             // throw new \bundle\recordsManagement\Exception\notDisposableArchiveException(
             //     $beforeError."There is a missing management information (date or retention rule)."
             // );
             return new \bundle\recordsManagement\Exception\notDisposableArchiveException(
-                $beforeError."There is a missing management information (date or retention rule)."
+                $beforeError . "There is a missing management information (date or retention rule)."
             );
         }
     }
@@ -426,10 +533,14 @@ trait archiveDestructionTrait
         $archive = $this->sdoFactory->read('recordsManagement/archive', $archiveId);
 
         $userAccountController = \laabs::newController('auth/userAccount');
-        if (($currentService->registrationNumber != $archive->archiverOrgRegNumber
-                || !$userAccountController->hasPrivilege("archiveManagement/addResource"))
-            && !in_array("owner", $currentService->orgRoleCodes)) {
-            return false ;
+        if (
+            (
+                $currentService->registrationNumber != $archive->archiverOrgRegNumber
+                || !$userAccountController->hasPrivilege("archiveManagement/addResource")
+            )
+            && !in_array("owner", $currentService->orgRoleCodes)
+        ) {
+            return false;
         }
         $destructResources = [];
         $destructResources['error'] = [];
@@ -447,8 +558,10 @@ trait archiveDestructionTrait
             }
         }
 
-        if (isset(\laabs::configuration("medona")['transaction'])
-            && \laabs::configuration("medona")['transaction']) {
+        if (
+            isset(\laabs::configuration("medona")['transaction'])
+            && \laabs::configuration("medona")['transaction']
+        ) {
             $this->sendModificationNotification([$archive]);
         }
 

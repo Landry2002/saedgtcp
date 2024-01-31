@@ -209,6 +209,9 @@ class archive
         $currentDate = \laabs::newDate();
         $collection = \laabs::callService('Collection/Collection/readByUser');
 
+        $positionController = \laabs::newController("organization/userPosition");
+        $descendantServices = $positionController->listMyCurrentDescendantServices(\laabs::getToken("ORGANIZATION")->orgId);
+
         foreach ($archives as $archive) {
             $archive->finalDispositionDesc = $this->view->translator->getText(
                 $archive->finalDisposition,
@@ -221,6 +224,10 @@ class archive
                 "recordsManagement/messages"
             );
 
+            $archive->restituable = false;
+            if ($archive->status == 'preserved' && in_array($archive->originatorOrgRegNumber, $descendantServices)) {
+                $archive->restituable = true;
+            }
 
             $archive->archivalProfileName = null;
             if (!is_null($archive->archivalProfileReference)) {
@@ -579,7 +586,6 @@ class archive
 
         $this->view->translate();
 
-
         return $this->view->saveHtml();
     }
 
@@ -848,7 +854,53 @@ class archive
             $echec = count($result['error']);
         }
 
-        $archivesNumber = $echec+$success;
+        $archivesNumber = $echec + $success;
+        $this->translator->setCatalog('recordsManagement/messages');
+
+        $this->json->message = $message = "";
+
+        if ($archivesNumber > 1) {
+            if ($success) {
+                $message = '%1$s / %3$s archive(s) flagged for destruction.';
+                $message = $this->translator->getText($message);
+                $this->json->message .= $message;
+                $this->json->message .= "</br>";
+            }
+            if ($echec) {
+                (!empty($this->json->message)) ? $this->json->message .= "</br>" : "";
+                $message = '%2$s / %3$s archive(s) not eliminable.';
+                $message = $this->translator->getText($message);
+                $this->json->message .= $message;
+            }
+        } else {
+            if ($success) {
+                $this->json->message = 'The archive is flagged for destruction.';
+                $this->json->message = $this->translator->getText($this->json->message);
+            } else {
+                $this->json->message = 'The archive cannot be eliminated.';
+            }
+        }
+
+        $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);
+
+        return $this->json->save();
+    }
+
+    /**
+     * Serializer JSON for delete method
+     * @param array $result
+     *
+     * @return object JSON object with a status and message parameters
+     */
+    public function disposeBatch($result)
+    {
+        $echec = 0;
+        $success = 0;
+        $success = count($result['success']);
+        if (array_key_exists('error', $result)) {
+            $echec = count($result['error']);
+        }
+        $archivesNumber = $echec + $success;
         $this->translator->setCatalog('recordsManagement/messages');
 
         $this->json->message = $message = "";

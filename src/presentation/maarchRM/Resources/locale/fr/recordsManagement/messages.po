@@ -369,6 +369,15 @@ msgstr "Annuler la demande de restitution"
 msgid "Flag for destruction"
 msgstr "Demander l'élimination"
 
+msgid "Flag for destruction batch"
+msgstr "Demander l'élimination de toutes les archives recherchées"
+
+msgid "Destruction of all archives"
+msgstr "Destruction de toutes les archives"
+
+msgid "Restitution of all archives"
+msgstr "Restitution de toutes les archives"
+
 msgid "Cancel destruction request"
 msgstr "Annuler la demande d'élimination"
 
@@ -432,8 +441,11 @@ msgstr "DUA"
 msgid "result(s)"
 msgstr "résultat(s)"
 
-msgid "archive(s) on"
-msgstr "archive(s) sur"
+msgid "archive(s) returned on"
+msgstr "archive(s) retournées sur"
+
+msgid "Select all results"
+msgstr "Sélectionner tous les résultats"
 
 msgid "Search"
 msgstr "Rechercher"
@@ -709,12 +721,25 @@ msgstr "Modifier la règle de communicabilité"
 msgid "Access rule"
 msgstr "Règle de communicabilité"
 
+msgid "The modification will be applied on all archives"
+msgstr "L'action portera sur toutes les archives éliminables"
+msgctxt "validationModal"
+
 msgid "The modification will be applied on"
 msgstr "L'action portera sur"
 msgctxt "validationModal"
 
+msgid "%1$s / %3$s archive(s) flagged for restitution."
+msgstr "%1$s archive(s) marquée(s) pour restitution"
+
 msgid "%1$s archive(s) flagged for restitution."
 msgstr "%1$s archive(s) marquée(s) pour restitution."
+
+msgid "The archive is flagged for restitution."
+msgstr "L'archive est marquée pour restitution"
+
+msgid "The archive cannot be restitued."
+msgstr "L'archive ne peut pas être restituée"
 
 msgid "%1$s / %3$s archive(s) flagged for destruction."
 msgstr "%1$s archive(s) marquée(s) pour destruction."
@@ -1337,6 +1362,9 @@ msgstr "Archive(s) retirée(s) des favoris."
 
 msgid "Remove All Collections"
 msgstr "Supprimer tous les favoris"
+
+msgid "Remove all select archive"
+msgstr "Supprimer l'ensemble des archives choisies"
 
 msgid "You must select a description field and set corresponding value."
 msgstr "Veuillez choisir un champ et renseigner une valeur associée."

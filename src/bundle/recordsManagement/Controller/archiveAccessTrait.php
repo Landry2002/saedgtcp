@@ -85,10 +85,10 @@ trait archiveAccessTrait
         $checkAccess = true,
         $maxResults = null
     ) {
-        if(is_null($originatorArchiveId)) {
+        if (is_null($originatorArchiveId)) {
             $originatorArchiveId = $archiverArchiveId;
         }
-        
+
         $accountController = \laabs::newController('auth/userAccount');
         $accountController->isAuthorized('user');
 
@@ -633,7 +633,7 @@ trait archiveAccessTrait
 
         $archive->contents = $this->sdoFactory->find(
             "recordsManagement/archive",
-            "parentArchiveId='".(string) $archive->archiveId."'"
+            "parentArchiveId='" . (string) $archive->archiveId . "'"
         );
 
         if ($archive->contents) {
@@ -651,7 +651,7 @@ trait archiveAccessTrait
 
         $archives = $this->sdoFactory->find(
             "recordsManagement/archive",
-            "parentArchiveId='".(string) $archiveId."'"
+            "parentArchiveId='" . (string) $archiveId . "'"
         );
 
         foreach ($archives as $archive) {
