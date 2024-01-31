@@ -468,6 +468,47 @@ msgid "migratedHash"
 msgstr "Empreinte numérique précédent"
 msgctxt "eventInfo"
 
+msgid "dataChanges"
+msgstr "Données modifiées"
+msgctxt "eventInfo"
+
+msgid "nonScalarValue"
+msgstr "Valeur complexe"
+msgctxt "eventInfo"
+
+msgid "roleId"
+msgstr "Identifiant de rôle"
+msgctxt "eventInfo"
+
+msgid "roleName"
+msgstr "Nom du rôle"
+msgctxt "eventInfo"
+
+msgid "privilegeUserStory"
+msgstr "Privilège"
+msgctxt "eventInfo"
+
+msgid "userId"
+msgstr "Identifiant d'utilisateur"
+msgctxt "eventInfo"
+
+msgid "accountName"
+msgstr "Nom d'utilisateur"
+msgctxt "eventInfo"
+
+msgid "orgId"
+msgstr "Identifiant de service"
+msgctxt "eventInfo"
+
+msgid "orgName"
+msgstr "Nom de service"
+msgctxt "eventInfo"
+
+msgid "archiveName"
+msgstr "Nom de l'archive"
+msgctxt "eventInfo"
+
+
 # ---------------------------------------------------------
 # Event types
 # ---------------------------------------------------------
@@ -500,7 +541,7 @@ msgid "recordsManagement/restitution"
 msgstr "Restitution"
 
 msgid "recordsManagement/destruction"
-msgstr "Éliminée"
+msgstr "Élimination"
 
 msgid "recordsManagement/export"
 msgstr "Export"
@@ -518,10 +559,7 @@ msgid "recordsManagement/profileDestruction"
 msgstr "Destruction de profil"
 
 msgid "recordsManagement/integrityCheck"
-msgstr "Test de conformité"
-
-msgid "recordsManagement/integrity"
-msgstr "Test de conformité"
+msgstr "Contrôle d'intégrité"
 
 msgid "recordsManagement/depositNewResource"
 msgstr "Dépôt d'une ressource"
@@ -530,7 +568,7 @@ msgid "recordsManagement/delivery"
 msgstr "Communication"
 
 msgid "recordsManagement/elimination"
-msgstr "En cours d'élimination"
+msgstr "Demande d'élimination"
 
 msgid "recordsManagement/conversion"
 msgstr "Conversion"
@@ -579,7 +617,6 @@ msgstr "Réception d'une archive"
 
 msgid "recordsManagement/validation"
 msgstr "Validation d'une archive"
-
 
 msgid "recordsManagement/outgoingTransfer"
 msgstr "Transfert sortant"
@@ -634,6 +671,22 @@ msgstr "Lister le nombre d'identifiant"
 
 msgid "organization/journal"
 msgstr "Lecture journal"
+
+msgid "auth/addPrivilegeToRole"
+msgstr "Ajout d'un privilège à un rôle"
+
+msgid "auth/removePrivilegeToRole"
+msgstr "Retrait d'un privilège à un rôle"
+
+msgid "organization/addUserPosition"
+msgstr "Affectation d'un utilisateur à un service"
+
+msgid "organization/removeUserPosition"
+msgstr "Retrait d'un utilisateur d'un service"
+
+# ---------------------------------------------------------
+# MISC
+# ---------------------------------------------------------
 
 msgid "Result"
 msgstr "Résultat"
@@ -807,7 +860,7 @@ msgid "auth/userUnlock"
 msgstr "Déverrouillage d'un utilisateur"
 
 msgid "recordsManagement/hashMigration"
-msgstr "Migration de hash"
+msgstr "Migration cryptographique"
 
 # ---------------------------------------------------------
 # deposit certificate

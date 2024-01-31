@@ -81,55 +81,6 @@ class journal
             $bundle = strtok($eventType, '/');
             $name = strtok('');
             switch ($bundle) {
-                case 'auth':
-                    $domainLabel = 'Authorization';
-                    switch ($name) {
-                        case 'addPrivilegeToRole':
-                            $objectType = 'auth/addPrivilegeToRole';
-                            // $domainLabel = '';
-                            break;
-                        case 'removePrivilegeToRole':
-                            $objectType = 'auth/removePrivilegeToRole';
-                            // $domainLabel = '';
-                            break;
-                        case 'userAddRole':
-                            $objectType = 'auth/userAddRole';
-                            // $domainLabel = '';
-                            break;
-                        case 'userCreation':
-                            $objectType = 'auth/userCreation';
-                            // $domainLabel = '';
-                            break;
-                        case 'userDisabled':
-                            $objectType = 'auth/userDisabled';
-                            // $domainLabel = '';
-                            break;
-                        case 'userEnabled':
-                            $objectType = 'auth/userEnabled';
-                            // $domainLabel = '';
-                            break;
-                        case 'userLock':
-                            $objectType = 'auth/userLock';
-                            // $domainLabel = '';
-                            break;
-                        case 'userModification':
-                            $objectType = 'auth/userModification';
-                            // $domainLabel = '';
-                            break;
-                        case 'userPasswordModification':
-                            $objectType = 'auth/userPasswordModification';
-                            // $domainLabel = '';
-                            break;
-                        case 'userRemoveRole':
-                            $objectType = 'auth/userRemoveRole';
-                            // $domainLabel = '';
-                            break;
-                        case 'userUnlock':
-                            $objectType = 'auth/userUnlock';
-                            // $domainLabel = '';
-                            break;
-                    }
-                    break;
                 case 'recordsManagement':
                     $domainLabel = 'Archive';
                     $objectType = 'recordsManagement/archive';
@@ -274,8 +225,10 @@ class journal
         }
 
         $hasReachMaxResults = false;
-        if (isset(\laabs::configuration('presentation.maarchRM')['maxResults'])
-            && $totalResults >= \laabs::configuration('presentation.maarchRM')['maxResults']) {
+        if (
+            isset(\laabs::configuration('presentation.maarchRM')['maxResults'])
+            && $totalResults >= \laabs::configuration('presentation.maarchRM')['maxResults']
+        ) {
             $hasReachMaxResults = true;
         }
 
@@ -328,14 +281,9 @@ class journal
     {
         $eventObject = new \stdClass();
 
-        foreach ($event as $key => $value) {
-            $newKey = $this->translator->getText($key, 'eventInfo');
-            $eventObject->$newKey = $value;
-        }
-
         $user = \laabs::callService('auth/userAccount/read_userAccountId_', $event->accountId);
 
-        $eventObject->accountDisplayName = $user->displayName.' ('.$user->accountName.')';
+        $eventObject->accountDisplayName = $user->displayName . ' (' . $user->accountName . ')';
 
         $this->translator->setCatalog('lifeCycle/messages');
 
@@ -345,10 +293,54 @@ class journal
 
         // check event type to add button "download certificate"
         $hasCertificatePrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "journal/certificate");
-        $eventsToCertificate = ['recordsManagement/deposit', 'recordsManagement/integrityCheck', 'recordsManagement/destruction'];
+        $eventsToCertificate = [
+            'recordsManagement/deposit',
+            'recordsManagement/integrityCheck',
+            'recordsManagement/destruction'
+        ];
 
         if ($hasCertificatePrivilege && in_array($event->eventType, $eventsToCertificate)) {
             $eventObject->hasCertificate = true;
+        }
+
+        foreach ($event as $key => $value) {
+            if ($key == 'dataChanges') {
+                $nonScalarValueLabel = $this->translator->getText('nonScalarValue', 'eventInfo');
+                $dataChanges = json_decode($value);
+                $value = [];
+                foreach ($dataChanges as $i => $dataChange) {
+                    if (is_object($dataChange[2])) {
+                    }
+                    switch ($dataChange[0]) {
+                        case 'add':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'add',
+                                'after' => is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        case 'remove':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'remove',
+                                'before' =>  is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        case 'modification':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'modification',
+                                'before' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[0][2] : $nonScalarValueLabel,
+                                'after' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[1][2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            $newKey = $this->translator->getText($key, 'eventInfo');
+            $eventObject->$newKey = $value;
         }
 
         $this->json->load($eventObject);

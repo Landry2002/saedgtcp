@@ -30,15 +30,17 @@ namespace bundle\auth\Controller;
 class userAccount
 {
     use ForgotAccountTrait;
+    use UserLifeCycleTrait;
 
-    protected $sdoFactory;
-    protected $csv;
-    protected $passwordEncryption;
-    protected $securityPolicy;
-    protected $adminUsers;
-    protected $currentAccount;
     protected $accountPrivileges;
+    protected $adminUsers;
+    protected $csv;
+    protected $currentAccount;
     protected $hasSecurityLevel;
+    protected $lifeCycleJournalController;
+    protected $passwordEncryption;
+    protected $sdoFactory;
+    protected $securityPolicy;
 
     /**
      * Constructor
@@ -47,14 +49,21 @@ class userAccount
      * @param string                  $passwordEncryption The password encryption algorythm
      * @param array                   $securityPolicy     The array of security policy parameters
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory = null, \dependency\csv\Csv $csv = null, $passwordEncryption = 'md5', $securityPolicy = [], $adminUsers = [])
-    {
+    public function __construct(
+        \dependency\sdo\Factory $sdoFactory = null,
+        \dependency\csv\Csv $csv = null,
+        $passwordEncryption = 'md5',
+        $securityPolicy = [],
+        $adminUsers = [],
+        $hasSecurityLevel = false
+    ) {
         $this->csv = $csv;
         $this->sdoFactory = $sdoFactory;
         $this->passwordEncryption = $passwordEncryption;
         $this->securityPolicy = $securityPolicy;
         $this->adminUsers = \laabs::configuration('auth')['adminUsers'];
-        $this->hasSecurityLevel = isset(\laabs::configuration('auth')['useSecurityLevel']) ? (bool) \laabs::configuration('auth')['useSecurityLevel'] : false;
+        $this->hasSecurityLevel = $hasSecurityLevel;
+        $this->lifeCycleJournalController = \laabs::newController("lifeCycle/journal");
     }
 
     /**
@@ -100,7 +109,7 @@ class userAccount
         $account = $this->sdoFactory->read("auth/account", array("accountId" => $accountId));
 
         if (!empty($this->adminUsers) && !in_array($account->accountName, $this->adminUsers)) {
-            $queryAssert[] = "accountId!=['".\laabs\implode("','", $this->adminUsers)."']";
+            $queryAssert[] = "accountId!=['" . \laabs\implode("','", $this->adminUsers) . "']";
         }
 
         if ($this->hasSecurityLevel) {
@@ -251,7 +260,7 @@ class userAccount
             throw \laabs::newException("auth/invalidUserInformationException", $validationErrors);
         }
 
-        $securityLevel = NULL;
+        $securityLevel = null;
         if ($this->hasSecurityLevel) {
             $securityLevel = $account->getSecurityLevel();
         }
@@ -260,7 +269,6 @@ class userAccount
                 throw new \core\Exception\UnauthorizedException("You are not allowed to do this action");
             }
         } elseif ($securityLevel == $account::SECLEVEL_FUNCADMIN) {
-            
             if (!$organizations || $userAccount->isAdmin) {
                 throw new \core\Exception\UnauthorizedException("You are not allowed to do this action");
             }
@@ -286,6 +294,15 @@ class userAccount
                 $organizationController->addUserPosition($userAccount->accountId, $orgId);
             }
         }
+
+        $diffService = \laabs::newService('dependency/diff/Diff');
+        $userDiff = $diffService->compare(
+            $this->cleanUserAccountForLog($this->newUser()),
+            $this->cleanUserAccountForLog($userAccount)
+        );
+        $userAccount->dataChanges = $userDiff;
+         // Life cycle journal
+        $this->logUserAccountCreation($userAccount);
 
         return $userAccount->accountId;
     }
@@ -381,21 +398,36 @@ class userAccount
         $userAccount = $this->updateUserInformation($userAccount);
 
         $oldUserAccount = $this->sdoFactory->read('auth/account', $userAccount->accountId);
-        if ($oldUserAccount->ownerOrgId && $oldUserAccount->ownerOrgId != $userAccount->ownerOrgId ||
-            !$oldUserAccount->ownerOrgId && $userAccount->ownerOrgId
+        if (
+            $oldUserAccount->ownerOrgId
+            && $oldUserAccount->ownerOrgId != $userAccount->ownerOrgId
+            || !$oldUserAccount->ownerOrgId && $userAccount->ownerOrgId
         ) {
             throw new \core\Exception\UnauthorizedException("The owner org id cannot be modified");
         }
 
-        $this->sdoFactory->deleteChildren("auth/roleMember", $userAccount, "auth/account");
-
-        if (is_array($userAccount->roles) && !empty($userAccount->roles)) {
+        if (
+            is_array($userAccount->roles)
+            && !empty($userAccount->roles)
+        ) {
+            $roleMemberController = \laabs::newController('auth/roleMember');
+            $oldUserAccount->roleMembers = $roleMemberController->readByUserAccount($userAccountId);
+            $existingRoles = [];
+            // Remove role
+            foreach ($oldUserAccount->roleMembers as $k => $existingRole) {
+                $existingRoles[] = (string) $existingRole->roleId;
+                if (!in_array($existingRole->roleId, $userAccount->roles)) {
+                    $roleMemberController->delete($oldUserAccount->roleMembers[$k]);
+                }
+            }
+            // Add role if does not exist
             foreach ($userAccount->roles as $roleId) {
                 if ($roleId == null) {
                     continue;
                 }
-
-                $roleMemberController = \laabs::newController('auth/roleMember');
+                if (in_array($roleId, $existingRoles)) {
+                    continue;
+                }
                 $roleMemberController->create($roleId, $userAccount->accountId);
             }
         }
@@ -432,11 +464,13 @@ class userAccount
             $userAccount->emailAddress = $user->emailAddress;
         }
 
-        
-        if ($this->hasSecurityLevel && $currentUserAccount->getSecurityLevel() == \bundle\auth\Model\role::SECLEVEL_FUNCADMIN) {
+        if (
+            $this->hasSecurityLevel
+            && $currentUserAccount->getSecurityLevel() == \bundle\auth\Model\role::SECLEVEL_FUNCADMIN
+        ) {
             $this->checkPrivilegesAccess($currentUserAccount, $userAccount);
         }
-        
+
         if (!$userAccount->isAdmin) {
             if (isset($userAccount->modificationRight)) {
                 if ($userAccount->organizations == null) {
@@ -448,7 +482,41 @@ class userAccount
             }
         }
 
+        $oldUserAccount = $this->sdoFactory->read('auth/account', $userAccount->accountId);
+
         $this->sdoFactory->update($userAccount, "auth/account");
+
+        $newUserAccount = clone $userAccount;
+        unset($newUserAccount->roles);
+        unset($newUserAccount->organizations);
+        unset($newUserAccount->modificationRight);
+        $diffService = \laabs::newService('dependency/diff/Diff');
+        $userDiff = $diffService->compare($this->cleanUserAccountForLog($oldUserAccount), $newUserAccount);
+        $userAccount->dataChanges = $userDiff;
+
+         // Life cycle journal
+        $this->logUserAccountModification($userAccount);
+
+        return $userAccount;
+    }
+
+    protected function cleanUserAccountForLog($userAccount)
+    {
+        unset($userAccount->accountType);
+        unset($userAccount->authentication);
+        unset($userAccount->badPasswordCount);
+        unset($userAccount->enabled);
+        unset($userAccount->lastIp);
+        unset($userAccount->lastLogin);
+        unset($userAccount->lockDate);
+        unset($userAccount->locked);
+        unset($userAccount->password);
+        unset($userAccount->passwordChangeRequired);
+        unset($userAccount->passwordLastChange);
+        unset($userAccount->preferences);
+        unset($userAccount->replacingUserAccountId);
+        unset($userAccount->salt);
+        unset($userAccount->tokenDate);
 
         return $userAccount;
     }
@@ -493,7 +561,10 @@ class userAccount
     {
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
 
-        if (!password_verify($oldPassword, $userAccount->password) && hash($this->passwordEncryption, $oldPassword) != $userAccount->password) {
+        if (
+            !password_verify($oldPassword, $userAccount->password)
+            && hash($this->passwordEncryption, $oldPassword) != $userAccount->password
+        ) {
             throw new \core\Exception\UnauthorizedException("User password error.");
         }
 
@@ -511,12 +582,17 @@ class userAccount
 
         $encryptedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
 
+        $oldUserPassword = $this->sdoFactory->read("auth/account", $userAccountId)->password;
         $userAccount->password = $encryptedPassword;
         $userAccount->passwordLastChange = \laabs::newTimestamp();
         $userAccount->badPasswordCount = 0;
         $userAccount->passwordChangeRequired = false;
 
-        return $this->sdoFactory->update($userAccount);
+        $user = $this->sdoFactory->update($userAccount);
+        $userAccount->oldHashedPassword = $oldUserPassword;
+        $this->logChangePassword($userAccount);
+
+        return $user;
     }
 
     /**
@@ -549,8 +625,10 @@ class userAccount
         if ($setLockDate) {
             $userAccount->lockDate = \laabs::newTimestamp();
         }
+        $user = $this->sdoFactory->update($userAccount);
+        $this->logLockedUser($userAccount);
 
-        return $this->sdoFactory->update($userAccount);
+        return $user;
     }
 
     /**
@@ -563,8 +641,10 @@ class userAccount
     {
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
         $userAccount->locked = false;
+        $user = $this->sdoFactory->update($userAccount);
+        $this->logUnlockedUser($userAccount);
 
-        return $this->sdoFactory->update($userAccount);
+        return $user;
     }
 
     /**
@@ -589,7 +669,10 @@ class userAccount
         $userAccount->enabled = true;
         $userAccount->replacingUserAccountId = null;
 
-        return $this->sdoFactory->update($userAccount);
+        $user = $this->sdoFactory->update($userAccount);
+        $this->logEnableUser($userAccount);
+
+        return $user;
     }
 
     /**
@@ -612,7 +695,11 @@ class userAccount
 
         $userAccount->enabled = false;
 
-        return $this->sdoFactory->update($userAccount);
+        $user = $this->sdoFactory->update($userAccount);
+
+        $this->logDisableUser($userAccount);
+
+        return $user;
     }
 
     /**
@@ -897,7 +984,8 @@ class userAccount
                 throw new \core\Exception\BadRequestException("Password cannot be null");
             }
 
-            if (!$user->isAdmin
+            if (
+                !$user->isAdmin
                 && (
                     is_null($user->organizations)
                     || empty($user->organizations)
@@ -1123,7 +1211,7 @@ class userAccount
             if (!$targetUserAccount->organizations || $targetUserAccount->isAdmin) {
                 throw new \core\Exception\UnauthorizedException("You are not allowed to do this action");
             }
-            
+
             if (array_search($targetUserAccount->accountName, array_column($this->userList(), 'accountName')) === false) {
                 throw new \core\Exception\UnauthorizedException("You are not allowed to modify this user account");
             }

@@ -103,22 +103,57 @@ class retentionRule
             $res = $this->sdoFactory->update($retentionRule, 'recordsManagement/retentionRule');
 
             // Archival profile modification
-            $archivalProfiles = $this->sdoFactory->find('recordsManagement/archivalProfile', "retentionRuleCode='$retentionRule->code'");
+            $archivalProfiles = $this->sdoFactory->find(
+                'recordsManagement/archivalProfile',
+                "retentionRuleCode='$retentionRule->code'"
+            );
+
+            $accountToken = \laabs::getToken('AUTH');
+            $currentUserAccount = $this->sdoFactory->read("auth/account", $accountToken->accountId);
+
             for ($i = 0; $i < count($archivalProfiles); $i++) {
-                $eventItems = array('archivalProfileId' => $archivalProfiles[$i]->archivalProfileId);
-                $this->lifeCycleJournalController->logEvent('recordsManagement/archivalProfileModification', 'recordsManagement/retentionRule', $retentionRule->code, $eventItems);
+                $eventItems = [
+                    'archivalProfileId' => $archivalProfiles[$i]->archivalProfileId,
+                    "dataChanges" => [],
+                ];
+                $this->lifeCycleJournalController->logEvent(
+                    'recordsManagement/archivalProfileModification',
+                    'recordsManagement/retentionRule',
+                    $retentionRule->code,
+                    $eventItems
+                );
             }
 
             // Archives update
             if ($retentionRule->implementationDate) {
                 $retentionRule->implementationDate = $retentionRule->implementationDate->format('Y-m-d');
 
-                $this->sdoFactory->updateCollection('recordsManagement/archiveRetentionRule', ['retentionRuleStatus'=> 'changed'], "retentionRuleCode = '$retentionRule->code' AND retentionStartDate != null AND retentionStartDate >= '$retentionRule->implementationDate'");
-                $this->sdoFactory->updateCollection('recordsManagement/archiveRetentionRule', ['retentionRuleStatus'=> 'old'], "retentionRuleCode = '$retentionRule->code' AND ((retentionStartDate != null AND retentionStartDate < '$retentionRule->implementationDate') OR (retentionStartDate = null))")  ;
+                $this->sdoFactory->updateCollection(
+                    'recordsManagement/archiveRetentionRule',
+                    ['retentionRuleStatus' => 'changed'],
+                    "retentionRuleCode = '$retentionRule->code'"
+                    . " AND retentionStartDate != null "
+                    . "AND retentionStartDate >= '$retentionRule->implementationDate'"
+                );
+                $this->sdoFactory->updateCollection(
+                    'recordsManagement/archiveRetentionRule',
+                    ['retentionRuleStatus' => 'old'],
+                    "retentionRuleCode = '$retentionRule->code' "
+                    . "AND ("
+                        . "("
+                            . "retentionStartDate != null "
+                            . "AND retentionStartDate < '$retentionRule->implementationDate'"
+                        . ") "
+                    . "OR (retentionStartDate = null)"
+                    . ")"
+                )  ;
             } else {
-                $this->sdoFactory->updateCollection('recordsManagement/archiveRetentionRule', ['retentionRuleStatus'=> 'changed'], "retentionRuleCode = '$retentionRule->code' AND retentionStartDate != null");
+                $this->sdoFactory->updateCollection(
+                    'recordsManagement/archiveRetentionRule',
+                    ['retentionRuleStatus' => 'changed'],
+                    "retentionRuleCode = '$retentionRule->code' AND retentionStartDate != null"
+                );
             }
-
         } catch (\core\Exception $e) {
             throw new \bundle\recordsManagement\Exception\retentionRuleException("Retention rule not updated.");
         }
@@ -184,7 +219,10 @@ class retentionRule
                 $retentionRules = $this->index();
 
                 foreach ($retentionRules as $retentionRule) {
-                    $archivalProfiles = $this->sdoFactory->find('recordsManagement/archivalProfile', "retentionRuleCode='$retentionRule->code'");
+                    $archivalProfiles = $this->sdoFactory->find(
+                        'recordsManagement/archivalProfile',
+                        "retentionRuleCode='$retentionRule->code'"
+                    );
                     foreach ($archivalProfiles as $archivalProfile) {
                         $archivalProfile->retentionRuleCode = null;
                         $this->sdoFactory->update($archivalProfile, 'recordsManagement/archivalProfile');
@@ -194,10 +232,14 @@ class retentionRule
                 }
             }
 
-            $retentionRules = $this->csv->readStream($data, 'recordsManagement/retentionRule', true);
+            $retentionRules = $this->csv->readStream(
+                $data,
+                'recordsManagement/retentionRule',
+                true
+            );
             foreach ($retentionRules as $key => $retentionRule) {
-
-                if ($isReset
+                if (
+                    $isReset
                     || !$this->sdoFactory->exists('recordsManagement/retentionRule', $retentionRule->code)
                 ) {
                     $this->sdoFactory->create($retentionRule, 'recordsManagement/retentionRule');
