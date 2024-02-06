@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 2.9.7
+ - `Fixed` Erreur de taille limite de mémoire lors du versement de zip de très grande taille
+ - `Fixed` Erreur dans medona lors de la réponse de la validation d'un message quand ce dernier était non valide
+
 ## Version 2.9.6
  - `Fixed` Erreurs dans le calcul de la date de prochaine exécution du planificateur de tâches
  - `Fixed` Prise en compte de la date de départ de la durée de conservation dans les bordereaux medona
