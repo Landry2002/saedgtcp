@@ -314,7 +314,7 @@ trait archiveDestructionTrait
         }
 
         foreach ($destructResult['error'] as $key => $error) {
-            $res['error'][$key]['archiveId'] = $error['archiveId']
+            $res['error'][$key]['archiveId'] = $error['archiveId'];
             $res['error'][$key]['message'] = $error['message'];
         }
 
