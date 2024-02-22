@@ -289,8 +289,11 @@ class authentication
      */
     private function getAccountAuth()
     {
-        // Decode authentication object from JSON
-        $this->accountAuth = json_decode($this->account->authentication);
+        $this->accountAuth = null;
+        if (!is_null($this->account->authentication)) {
+            // Decode authentication object from JSON
+            $this->accountAuth = json_decode($this->account->authentication);
+        }
 
         // Create authentication object if not set
         if (empty($this->accountAuth)) {
