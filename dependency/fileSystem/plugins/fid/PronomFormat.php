@@ -93,7 +93,7 @@ class PronomFormat
        
         $this->version = (string) $formatElement->getAttribute('Version');
 
-        $this->mimetypes = explode(',', $formatElement->getAttribute('MIMEType'));
+        $this->mimetypes = \laabs\explode(',', $formatElement->getAttribute('MIMEType'));
 
         $extensionElements = $formatElement->getElementsByTagName('Extension');
         for ($i=0, $l=$extensionElements->length; $i<$l; $i++) {

@@ -99,7 +99,7 @@ abstract class AbstractSequence
                         next($bytes);
                     }
                     break;
-                
+
                 // White space
                 case ' ':
                     break;
@@ -107,16 +107,19 @@ abstract class AbstractSequence
                 // Hex value
                 default:
                     $hex = $byte . next($bytes);
-                    $dec = hexdec($hex);
-                    if ($dec >= 32 && $dec <= 126) {
-                        $pattern .= preg_quote(chr($dec), "/");
+                    if (ctype_xdigit($hex)) {
+                        $dec = hexdec($hex);
+                        if ($dec >= 32 && $dec <= 126) {
+                            $pattern .= preg_quote(chr($dec), "/");
+                        } else {
+                            $pattern .= '\x' . $hex;
+                        }
                     } else {
                         $pattern .= '\x' . $hex;
                     }
             }
 
             next($bytes);
-
         }
 
         return $pattern;
