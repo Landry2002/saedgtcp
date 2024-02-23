@@ -52,6 +52,21 @@ class log implements archiveDescriptionInterface
     }
 
     /**
+     * Return all log type
+     *
+     * @return array
+     */
+    public function listLogType(): array
+    {
+        $logTypes = $this->sdoFactory->summarise(
+            "recordsManagement/log",
+            "type"
+        );
+
+        return array_keys($logTypes);
+    }
+
+    /**
      * Get a  search result
      *
      * @param string  $archiveId   The archive identifier
@@ -394,7 +409,7 @@ class log implements archiveDescriptionInterface
             1
         );
 
-        if (!count($nextJournal)) {
+        if (empty($nextJournal)) {
             return null;
         }
 
