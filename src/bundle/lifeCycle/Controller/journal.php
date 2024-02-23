@@ -46,7 +46,8 @@ class journal
     protected $journals;
 
     protected $eventNotifier;
-
+    protected int $nbJournalsChecked;
+    protected int $nbErrors;
     protected $archiveController;
     protected $digitalResourceController;
     protected $logController;
@@ -73,6 +74,9 @@ class journal
         }
 
         $this->eventNotifier = \laabs::newController("lifeCycle/eventNotifier");
+
+        $this->nbJournalsChecked = 0;
+        $this->nbErrors = 0;
     }
 
     /**
@@ -480,11 +484,16 @@ class journal
             // Query parts for archive or global
             if (empty($objectClass) || $objectClass == 'recordsManagement/archive') {
                 // Bind originatorArchiveId to the right column for each event
-                if (empty($eventType) || $eventType = 'recordsManagement/deposit'
-                    || $eventType = 'recordsManagement/depositNewResource') {
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/deposit'
+                    || $eventType = 'recordsManagement/depositNewResource'
+                ) {
                     $businessIdQueryParts[] = '"eventInfo"::jsonb->>9 = :objectId';
                 }
-                if (empty($eventType) || $eventType = 'recordsManagement/addRelationship'
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/addRelationship'
                     || $eventType = 'recordsManagement/deleteRelationship'
                     || $eventType = 'recordsManagement/delivery'
                     || $eventType = 'recordsManagement/destruction'
@@ -494,23 +503,33 @@ class journal
                     || $eventType = 'recordsManagement/outgoingTransfer'
                     || $eventType = 'recordsManagement/restitution'
                     || $eventType = 'recordsManagement/restitutionRequest'
-                    || $eventType = 'recordsManagement/restitutionRequestCanceling') {
+                    || $eventType = 'recordsManagement/restitutionRequestCanceling'
+                ) {
                     $businessIdQueryParts[] = '"eventInfo"::jsonb->>7 = :objectId';
                 }
-                if (empty($eventType) || $eventType = 'recordsManagement/consultation'
-                    || $eventType = 'recordsManagement/periodicIntegrityCheck') {
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/consultation'
+                    || $eventType = 'recordsManagement/periodicIntegrityCheck'
+                ) {
                     $businessIdQueryParts[] = '"eventInfo"::jsonb->>5 = :objectId';
                 }
-                if (empty($eventType) || $eventType = 'recordsManagement/conversion'
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/conversion'
                     || $eventType = 'recordsManagement/depositOfLinkedResource'
-                    || $eventType = 'recordsManagement/accessRuleModification') {
+                    || $eventType = 'recordsManagement/accessRuleModification'
+                ) {
                     $businessIdQueryParts[] = '"eventInfo"::jsonb->>10 = :objectId';
                 }
-                if (empty($eventType) || $eventType = 'recordsManagement/freeze'
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/freeze'
                     || $eventType = 'recordsManagement/unfreeze'
                     || $eventType = 'recordsManagement/integrityCheck'
                     || $eventType = 'recordsManagement/metadataModification'
-                    || $eventType = 'recordsManagement/resourceDestruction') {
+                    || $eventType = 'recordsManagement/resourceDestruction'
+                ) {
                     $businessIdQueryParts[] = '"eventInfo"::jsonb->>6 = :objectId';
                 }
                 if (empty($eventType) || $eventType = 'recordsManagement/retentionRuleModification') {
@@ -548,14 +567,19 @@ class journal
             // Query parts for archive or global
             if (empty($objectClass) || $objectClass == 'recordsManagement/archive') {
                 // Bind org query parts according to type of event
-                if (empty($eventType) || $eventType = 'recordsManagement/deposit'
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/deposit'
                     || $eventType = 'recordsManagement/depositNewResource'
-                    || $eventType = 'recordsManagement/depositOfLinkedResource') {
+                    || $eventType = 'recordsManagement/depositOfLinkedResource'
+                ) {
                     $infoOrgQueryParts[] = '"eventInfo"::jsonb->>4 = :org';
                     $infoOrgQueryParts[] = '"eventInfo"::jsonb->>5 = :org';
                     $infoOrgQueryParts[] = '"eventInfo"::jsonb->>6 = :org';
                 }
-                if (empty($eventType) || $eventType = 'recordsManagement/delivery'
+                if (
+                    empty($eventType)
+                    || $eventType = 'recordsManagement/delivery'
                     || $eventType = 'recordsManagement/destruction'
                     || $eventType = 'recordsManagement/deleteRelationship'
                     || $eventType = 'recordsManagement/addRelationship'
@@ -569,7 +593,8 @@ class journal
                     || $eventType = 'recordsManagement/restitution'
                     || $eventType = 'recordsManagement/restitutionRequest'
                     || $eventType = 'recordsManagement/restitutionRequestCanceling'
-                    || $eventType = 'recordsManagement/metadataModification') {
+                    || $eventType = 'recordsManagement/metadataModification'
+                ) {
                     $infoOrgQueryParts[] = '"eventInfo"::jsonb->>4 = :org';
                     $infoOrgQueryParts[] = '"eventInfo"::jsonb->>5 = :org';
                 }
@@ -765,6 +790,52 @@ class journal
         return $events;
     }
 
+    public function checkCompleteIntegrity()
+    {
+        $logController = \laabs::newController('recordsManagement/log');
+        $journalTypes = $logController->listLogType();
+        $firstJournals = [];
+        foreach ($journalTypes as $journalType) {
+            $firstJournals[$journalType] = $logController->getFirstJournal($journalType);
+        }
+
+        foreach ($firstJournals as $journalType => $firstJournal) {
+            $logs[$journalType] = $this->checkIntegrityDescendant($firstJournal->archiveId);
+            $this->nbErrors = 0;
+            $this->nbJournalsChecked = 0;
+        }
+
+        return $logs;
+    }
+
+    public function checkIntegrityDescendant($archiveId): array
+    {
+        $errors = [];
+        try {
+            $this->checkIntegrity($archiveId);
+        } catch (\Exception $e) {
+            $this->nbErrors++;
+            $errors[] = [
+                'journalId' => $archiveId,
+                'error' => $e->getMessage()
+            ];
+        }
+
+        $this->nbJournalsChecked++;
+        $logController = \laabs::newController('recordsManagement/log');
+        $nextJournal = $logController->getNextJournal($archiveId);
+        $logs = [];
+        if (!is_null($nextJournal)) {
+            $this->checkIntegrityDescendant($nextJournal->archiveId);
+        }
+
+        return [
+            'nbJournalsChecked' => $this->nbJournalsChecked,
+            'nbErrors' => $this->nbErrors,
+            'errors' => $errors
+        ];
+    }
+
     /**
      * Check integrity
      * @param string $archiveId
@@ -801,12 +872,10 @@ class journal
 
         // Journal is the last... simply check its hash against min rotate
         if ($nextJournal == null) {
-            $now = \laabs::newTimestamp();
-
-            $diff = $journal->toDate->diff($now);
-
+            $now = new \DateTime();
+            $journalDate = new \DateTime($journal->toDate);
             // In the future ????
-            if ($diff->invert) {
+            if ($journalDate > $now) {
                 throw \laabs::newException(
                     'recordsManagement/journalException',
                     "Invalid journal date: latest date is in the future."
@@ -875,6 +944,7 @@ class journal
                 );
             }
         }
+
         return $chainEvent;
     }
 
@@ -910,12 +980,12 @@ class journal
      */
     protected function processChaining($ownerOrgRegNumber = null)
     {
-        $this->logController = \laabs::newController('recordsManagement/log');
+        $logController = \laabs::newController('recordsManagement/log');
         $this->archiveController = \laabs::newController('recordsManagement/archive');
         $this->digitalResourceController = \laabs::newController('digitalResource/digitalResource');
 
         // Get start date from previous journal or first event ever written
-        $previousJournal = $this->logController->getLastJournal('lifeCycle', $ownerOrgRegNumber);
+        $previousJournal = $logController->getLastJournal('lifeCycle', $ownerOrgRegNumber);
         if ($previousJournal) {
             $previousJournalId = $previousJournal->archiveId;
             $fromDate = $previousJournal->toDate;
@@ -931,12 +1001,13 @@ class journal
 
         // End date is now, will be lowered to start of current second
         $toDate = \laabs::newTimestamp();
-
         // Get ranges of max 24h
         $dateRanges = $this->getTimeRanges($fromDate, $toDate);
 
+
         // Lopp over ranges to create journals
         $startTime = $fromDate;
+
         $journals = [];
         foreach ($dateRanges as $endTime) {
             // Event after startTime up to endTime
@@ -947,16 +1018,16 @@ class journal
                 $objectClass = null,
                 $objectId = null,
                 $minDate = $startTime,
-                $maxDate = $endTime,
+                $maxDate = clone $endTime,
                 $org = $ownerOrgRegNumber,
                 $sortBy = "<timestamp",
                 $maxResults = null
             );
-            
+
             $this->writeJournalFile($journal, $events, $previousJournal);
 
             $journals[] = $journal;
- 
+
             $previousJournal = $journal;
             $startTime = $endTime;
         }
@@ -1022,7 +1093,10 @@ class journal
 
         // create timestamp file
         $timestampFileName = null;
-        if (isset(\laabs::configuration('audit')['chainWithTimestamp']) && \laabs::configuration('audit')['chainWithTimestamp']==true) {
+        if (
+            isset(\laabs::configuration('audit')['chainWithTimestamp'])
+            && \laabs::configuration('audit')['chainWithTimestamp'] == true
+        ) {
             try {
                 $timestampServiceUri = \laabs::configuration('audit')['timestampService'];
                 $timestampService = \laabs::newService($timestampServiceUri);
@@ -1031,8 +1105,9 @@ class journal
                 throw $e;
             }
         }
+        $logController = \laabs::newController('recordsManagement/log');
 
-        return $this->logController->archiveJournal($journalFilename, $journal, $timestampFileName);
+        return $logController->archiveJournal($journalFilename, $journal, $timestampFileName);
     }
 
     protected function getPreviousJournalEvent($journal, $previousJournal = null)
