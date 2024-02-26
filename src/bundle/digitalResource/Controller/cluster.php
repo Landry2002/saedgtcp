@@ -353,9 +353,9 @@ class cluster
                 $address->integrityCheckResult = false;
                 $this->sdoFactory->update($address);
                 // No content retrieved : send error as audit event
-                throw $e;
-
                 \laabs::notify(LAABS_BUSINESS_EXCEPTION, $e);
+                
+                throw $e;                
             }
         }
 
