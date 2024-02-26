@@ -359,7 +359,7 @@ class cluster
             }
         }
 
-        throw \laabs::newException(
+        $noAdressException = \laabs::newException(
             "digitalResource/clusterException",
             "No address found for ressource %s",
             404,
@@ -368,14 +368,10 @@ class cluster
         );
         \laabs::notify(
             LAABS_BUSINESS_EXCEPTION,
-            \laabs::newException(
-                "digitalResource/clusterException",
-                "No address found for ressource %s",
-                404,
-                null,
-                [$resource->resId]
-            )
+            $noAdressException
         );
+
+        throw $noAdressException;
     }
 
     /**
