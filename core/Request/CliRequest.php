@@ -95,7 +95,7 @@ class CliRequest
             $jsonToken = \laabs::decrypt($binToken, $key);
             $token = \json_decode(trim($jsonToken));
 
-            $this->token[$name] = $token;
+            $this->tokens[$name] = $token;
             $GLOBALS['TOKEN'][$name] = $token;
         }
     }
