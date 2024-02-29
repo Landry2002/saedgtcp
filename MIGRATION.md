@@ -8,12 +8,19 @@ Voir le fichier spécifique
 
 ## Nouvelle dépendance
 
-Les fichiers de configuration de l'hôte virtuel et des scripts en ligne d ecommande doivent être modifiés afin d'ajouter
+Les fichiers de configuration de l'hôte virtuel et des scripts en ligne de commande doivent être modifiés afin d'ajouter
 la dépendance de comparaison de données `diff`: 
 
 ```
 SetEnv LAABS_DEPENDENCIES repository;xml;html;localisation;datasource;sdo;json;fileSystem;notification;PDF;csrf;timestamp;csv;diff
 ```
+
+## Supprimer le cache de l'utilitaire de détection de format
+
+Un correctif appliqué dansle module nécessite de supprimer les fichiers générés lors de la première exécution.
+Ils sont localisés dans le répertoire `dependency/fileSystem/plugins/fid/cache`.
+
+Supprimez tous les fichiers présents dans ce répertoire.
 
 # Migration 2.9
 
