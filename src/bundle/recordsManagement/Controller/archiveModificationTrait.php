@@ -468,9 +468,11 @@ trait archiveModificationTrait
 
         $descriptionController = $this->useDescriptionController($archive->descriptionClass);
         $serviceLevel = $this->serviceLevelController->getByReference($archive->serviceLevelReference);
-        if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
-            $text = $descriptionController->read($archiveId, false)->text;
-            $fullText = substr($text, strpos($text, PHP_EOL));
+        if (isset($serviceLevel->control) && !is_null($serviceLevel->control)) {
+            if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
+                $text = $descriptionController->read($archiveId, false)->text;
+                $fullText = substr($text, strpos($text, PHP_EOL));
+            }
         }
 
         if (!empty($description)) {
@@ -541,9 +543,14 @@ trait archiveModificationTrait
             if (!is_null($descriptionObject)) {
                 $afterValues = array_merge($afterValues, (array) $descriptionObject);
             }
+
             $archive->dataChanges = $this->getUpdateMetadataArchiveDiff($beforeValues, $afterValues);
             $archive->descriptionObject = $descriptionObject;
-            if (strpos($serviceLevel->control, 'fullTextIndexation') !== false) {
+            if (
+                isset($serviceLevel->control)
+                && !is_null($serviceLevel->control)
+                && strpos($serviceLevel->control, 'fullTextIndexation') !== false
+            ) {
                 $descriptionController->update($archive, $fullText);
             } else {
                 $descriptionController->update($archive);
