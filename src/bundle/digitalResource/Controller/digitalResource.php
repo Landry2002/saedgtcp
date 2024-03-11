@@ -63,6 +63,7 @@ class digitalResource
     public function __construct(\dependency\sdo\Factory $sdoFactory, $hashAlgorithm = null)
     {
         $this->hashAlgorithm = $hashAlgorithm;
+
         if (is_null($this->hashAlgorithm)) {
             $this->hashAlgorithm = \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256';
         }
@@ -784,11 +785,11 @@ class digitalResource
     {
         $resCount = $this->sdoFactory->count("digitalResource/digitalResource");
         $resourcesToCheck = (int) ceil($resCount / $samplingFrequency);
-        $resources = $this->getResourcesToUpdateForBatchByEvent(
-            "recordsManagement/completenessCheck",
-            $resourcesToCheck
-        );
-
+        $allResources = $this->getResourcesToUpdateForBatchByEvent("recordsManagement/completenessCheck");
+        $resources = $allResources;
+        if (!empty($allResources)) {
+            $resources = array_chunk($allResources, $resourcesToCheck)[0];
+        }
         $success = true;
         $nbFailed = 0;
         $checkedResources = 0;
@@ -1069,11 +1070,15 @@ class digitalResource
      */
     public function updateHashBash(int $resourcesNumber, int $duration)
     {
-        $resources = $this->getResourcesToUpdateForBatchByEvent('recordsManagement/hashMigration', $resourcesNumber);
+        $totalResources = $this->getResourcesToUpdateForBatchByEvent('recordsManagement/hashMigration');
+        $resources = $totalResources;
+        if (!empty($totalResources)) {
+            $resources = array_chunk($totalResources, $resourcesNumber)[0];
+        }
         $endTime = time() + $duration;
         $nbFailed = 0;
         $updatedResourceNumber = 0;
-        $lastHashUpdatedResourceId = null;
+        $lastHashUpdatedResourceId = 'none';
 
         foreach ($resources as $resource) {
             if (time() >= $endTime) {
@@ -1084,13 +1089,13 @@ class digitalResource
             try {
                 $this->updateHash((string) $resource->resId);
                 $lastHashUpdatedResourceId = (string) $resource->resId;
+                $updatedResourceNumber++;
             } catch (Exception $e) {
                 $nbFailed++;
             }
-            $updatedResourceNumber++;
         }
 
-        $this->notifyUpdateBash("%s resource(s) to update hash\n", count($resources));
+        $this->notifyUpdateBash("%s resource(s) to update hash\n", count($totalResources));
         $this->notifyUpdateBash("%s resource(s) checked for update hash\n", $updatedResourceNumber);
         $this->notifyUpdateBash("%s failed resource(s) to update hash\n", $nbFailed);
         $this->notifyUpdateBash("Last resource with hash updated identifier : %s\n", $lastHashUpdatedResourceId);
@@ -1108,7 +1113,7 @@ class digitalResource
         fclose($out);
     }
 
-    private function getResourcesToUpdateForBatchByEvent(string $eventName, int|null $resourcesNumber): array
+    private function getResourcesToUpdateForBatchByEvent(string $eventName): array
     {
         $nbResourcesUpdated = 0;
         $lastUpdatedResId = null;
@@ -1127,33 +1132,16 @@ class digitalResource
         $queryParts = [];
         $queryParams = [];
 
-        if ($lastUpdatedResId) {
-            $queryParts['resId'] = "resId > :lastUpdatedResId";
-            $queryParams['lastUpdatedResId'] = $lastUpdatedResId;
-        }
+        $queryParts['hashAlgorithm'] = "hashAlgorithm != :hashAlgorithm";
+        $queryParams['hashAlgorithm'] = $this->hashAlgorithm;
 
         $queryString = implode(' AND ', $queryParts);
 
-        $sortBy = "<created, <resId";
         $resources = $this->sdoFactory->find(
             "digitalResource/digitalResource",
             $queryString,
-            $queryParams,
-            $sortBy,
-            0,
-            $resourcesNumber
+            $queryParams
         );
-        if (count($resources) < $resourcesNumber) {
-            $alreadyUpdatedResources = $this->sdoFactory->find(
-                'digitalResource/digitalResource',
-                null,
-                null,
-                $sortBy,
-                0,
-                $resourcesNumber - count($resources)
-            );
-            $resources = array_merge($resources, $alreadyUpdatedResources);
-        }
 
         return $resources;
     }
