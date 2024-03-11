@@ -934,13 +934,22 @@ trait archiveAccessTrait
             $userService = $this->organizationController->getOrgByRegNumber($userServiceOrgRegNumber);
 
             // User orgUnit is owner
-            if (isset($userService->orgRoleCodes) && (strpos((string) $userService->orgRoleCodes, 'owner') !== false) && $ownerIsSuperUser) {
+            if (
+                isset($userService->orgRoleCodes)
+                && (
+                    !is_null($userService->orgRoleCodes)
+                    && strpos((string) $userService->orgRoleCodes, 'owner') !== false
+                )
+                && $ownerIsSuperUser
+            ) {
                 return true;
             }
 
             // Archiver or Originator
-            if ($userServiceOrgRegNumber == (string) $archive->archiverOrgRegNumber
-                || $userServiceOrgRegNumber == (string) $archive->originatorOrgRegNumber) {
+            if (
+                $userServiceOrgRegNumber == (string) $archive->archiverOrgRegNumber
+                || $userServiceOrgRegNumber == (string) $archive->originatorOrgRegNumber
+            ) {
                 return true;
             }
 
