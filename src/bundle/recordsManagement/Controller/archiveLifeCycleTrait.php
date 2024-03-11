@@ -138,7 +138,11 @@ trait archiveLifeCycleTrait
 
         $serviceLevel = $this->serviceLevelController->getByReference($archive->serviceLevelReference);
 
-        if (strrpos($serviceLevel->control, "logConsultation") === false) {
+        if (
+            isset($serviceLevel->control)
+            && (!is_null($serviceLevel->control))
+            && strrpos($serviceLevel->control, "logConsultation") === false
+        ) {
             return;
         }
 

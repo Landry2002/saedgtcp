@@ -104,7 +104,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     /**************************************************************************
                                 ITERATOR AGGREGATE
     **************************************************************************/
-    public function getIterator()
+    public function getIterator(): \Traversable
     {
         return new \ArrayIterator($this->values);
     }
@@ -112,17 +112,17 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     /**************************************************************************
                                    ARRAY ACCESS
     **************************************************************************/
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return isset($this->values[$offset]);
     }
 
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return $this->values[$offset];
     }
 
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         if (!empty($offset)) {
             $this->values[$offset] = $value;
@@ -131,7 +131,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
         }
     }
 
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         unset($this->values[$offset]);
     }
@@ -139,7 +139,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
     /**************************************************************************
                                     COUNTABLE
     **************************************************************************/
-    public function count()
+    public function count(): int
     {
         return count($this->values);
     }

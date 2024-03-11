@@ -27,7 +27,7 @@
                         <tr>
                             <?merge multipleInstance.bool() ?>
                             <td><?merge .instanceName ?></td>
-                            <td><?merge .accountName?></td>
+                            <td><?merge .accountName ?></td>
                             <td><?merge .timestamp ?></td>
                             <td data-type="[?merge .eventType ?]"><?merge .description ?></td>
                             <td><i class="fa fa-[?merge .operationResult.then('check text-success', 'times text-danger') ?]"></i></td>

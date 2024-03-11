@@ -340,7 +340,11 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             // Get file format information
             $fileInfo = new \stdClass();
 
-            if (strpos($serviceLevel->control, 'formatDetection') !== false) {
+            if (
+                isset($serviceLevel->control)
+                && (!is_null($serviceLevel->control))
+                && strpos($serviceLevel->control, 'formatDetection') !== false
+            ) {
                 $format = $pronomFormatController->identifyFormat($filepath);
                 if (!$format) {
                     $this->sendError(
@@ -362,7 +366,11 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             }
 
             // Validate format
-            if (strpos($serviceLevel->control, 'formatValidation') !== false) {
+            if (
+                isset($serviceLevel->control)
+                && (!is_null($serviceLevel->control))
+                && strpos($serviceLevel->control, 'formatValidation') !== false
+            ) {
                 $validation = $pronomFormatController->validateFormat($filepath);
                 if (!$validation !== true && is_array($validation)) {
                     $this->sendError(
