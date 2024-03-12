@@ -598,6 +598,9 @@ trait archiveAccessTrait
         $archive->lifeCycleEvent = $this->getArchiveLifeCycleEvent($archive->archiveId);
         $archive->relationships = $this->getArchiveRelationship($archive->archiveId);
 
+       
+
+
         return $archive;
     }
 
@@ -866,9 +869,7 @@ trait archiveAccessTrait
 
         $archive->messages = $this->getMessageByArchiveid($archive->archiveId);
 
-        var_dump($archive['childrenRelationships']);
-        die();
-
+       
         return $archive;
     }
 
@@ -1593,6 +1594,7 @@ trait archiveAccessTrait
 
         $this->logDelivery($archive);
 
+     
         return $archive;
     }
 
