@@ -10,12 +10,15 @@
                 <th style="opacity: 0;"/>
             </tr>
         </thead>
+      
             <tbody>
                 <?merge archive.relationships ?>
+
                 <tr>
                     <td>
                         <?merge .typeCode ?>
                     </td>
+             
                     <td data-sort="[?merge .relatedArchiveId ?]">
                         <?merge .relatedArchiveName ?>
                     </td>

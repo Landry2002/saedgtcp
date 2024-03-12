@@ -20,14 +20,14 @@
                     <?merge archive.childrenRelationships ?>
                     <tr>
                         <td><i class="fa fa-thumb-tack" style="font-size:25px">&nbsp;</i></td>
-                        <td><?merge .typeCode ?></td>
+                        <td><?merge relationship.typeCode ?></td>
                         <td>
-                            <button type="button" class="btn btn-success btn-sm viewRelatedArchive" title="Show the archive info" data-archiveid='[?merge .relatedArchiveId ?]'>
-                                <i class="fa fa-info-circle"></i>&nbsp;<?merge .relatedArchiveId ?>
+                            <button type="button" class="btn btn-success btn-sm viewRelatedArchive" title="Show the archive info" data-archiveid='[?merge relationship.relatedArchiveId ?]'>
+                                <i class="fa fa-info-circle"></i>&nbsp;<?merge relationship.relatedArchiveId ?>
                             </button>
                         </td>
-                        <td><?merge .description ?></td>
                     </tr>
+
                     <?merge archive.parentRelationships ?>
                     <tr>
                         <td>
