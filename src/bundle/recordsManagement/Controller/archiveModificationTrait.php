@@ -519,14 +519,16 @@ trait archiveModificationTrait
                     }
                 }
             }
+
             if (
                 !empty($archive->archivalProfileReference)
                 && is_object($descriptionObject)
                 && \laabs::configuration("recordsManagement")['archivalProfileType'] != 1
             ) {
                 $this->useArchivalProfile($archive->archivalProfileReference);
-
-                $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
+                if (empty($this->currentArchivalProfile->profileFile)) {
+                    $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
+                }
             }
 
             if (
