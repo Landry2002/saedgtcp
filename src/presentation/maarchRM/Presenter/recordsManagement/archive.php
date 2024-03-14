@@ -1412,13 +1412,11 @@ class archive
               
 
             }
-          
 
             $archive->relationships = $relationships;
 
         }
        
-
         if (!empty($archive->relationships["parentRelationships"])) {
             foreach ($archive->relationships["parentRelationships"] as $parentRelationship) {
                 $relationship = new \stdClass();
@@ -1433,8 +1431,7 @@ class archive
         }
        
         $archive->relationships = $relationships;
-        
-        
+         
     }
        
     }
