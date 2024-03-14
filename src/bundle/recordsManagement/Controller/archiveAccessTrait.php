@@ -598,9 +598,6 @@ trait archiveAccessTrait
         $archive->lifeCycleEvent = $this->getArchiveLifeCycleEvent($archive->archiveId);
         $archive->relationships = $this->getArchiveRelationship($archive->archiveId);
 
-       
-
-
         return $archive;
     }
 
