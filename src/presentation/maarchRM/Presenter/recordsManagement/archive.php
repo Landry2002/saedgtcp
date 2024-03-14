@@ -21,6 +21,8 @@
 
 namespace presentation\maarchRM\Presenter\recordsManagement;
 
+use LengthException;
+
 /**
  * archive html serializer
  *
@@ -1353,19 +1355,25 @@ class archive
 
         
         if (!empty($archive->relationships["childrenRelationships"])) {
+
             foreach ($archive->relationships["childrenRelationships"] as $childRelationship) {
+
                 $relationship = new \stdClass();
                 $relationship->relatedArchiveId = $childRelationship->relatedArchiveId;
                 $relationship->relatedArchiveName = $childRelationship->relatedArchiveName;
                 $relationship->description = $childRelationship->description;
                 $relationship->typeCode = $childRelationship->typeCode;
                 $relationships[] = $relationship;
+              
+              
 
             }
+          
+
             $archive->relationships = $relationships;
 
-
         }
+       
 
         if (!empty($archive->relationships["parentRelationships"])) {
             foreach ($archive->relationships["parentRelationships"] as $parentRelationship) {
@@ -1375,12 +1383,16 @@ class archive
                 $relationship->description = $parentRelationship->description;
                 $relationship->typeCode = $parentRelationship->typeCode;
                 $relationships[] = $relationship;
-
-            }
+              
             $archive->relationships = $relationships;
 
         }
+       
         $archive->relationships = $relationships;
+        
+        
+    }
+       
     }
 
     protected function checkMessage($archive)
