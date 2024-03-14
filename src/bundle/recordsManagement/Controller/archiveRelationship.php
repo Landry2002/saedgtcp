@@ -125,9 +125,11 @@ class archiveRelationship
     {
         $archiveRelationships = $this->sdoFactory->find("recordsManagement/archiveRelationship", "archiveId='$archiveId'");
 
+
         foreach ($archiveRelationships as $relationship) {
-            $this->decodeDescription($relationship);
+        $this->decodeDescription($relationship);
         }
+
 
         return $archiveRelationships;
     }
