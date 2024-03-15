@@ -31,16 +31,7 @@ class zip
     public function __construct($zipExecutable = false)
     {
         if (!$zipExecutable) {
-            switch (DIRECTORY_SEPARATOR) {
-                // Windows installation
-                case '\\':
-                    $this->executable = 'C:\Program Files (x86)\7-Zip\7z.exe';
-                    break;
-
-                case "/":
-                default:
-                    $this->executable = "7z";
-            }
+            $this->executable = "7z";
         } else {
             $this->executable = $zipExecutable;
         }

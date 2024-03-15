@@ -47,10 +47,10 @@ class jhove
         putenv('JAVA_HOME="'.$javaHome.'"');
         //putenv('CLASSPATH=' . __DIR__ . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'JhoveApp.jar');
         $classpath = 
-            __DIR__ . DIRECTORY_SEPARATOR . 'jhove' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'JhoveApp.jar' 
+            __DIR__ . DIRECTORY_SEPARATOR . 'jhove' . DIRECTORY_SEPARATOR . 'bin' 
             . PATH_SEPARATOR . __DIR__ . DIRECTORY_SEPARATOR . 'jhove' . DIRECTORY_SEPARATOR . 'classes'
             . PATH_SEPARATOR . '.';
-        $this->executable = "java -cp " . $classpath . " Jhove";
+        $this->executable = 'java -cp "'.$classpath.'" Jhove';
 
         $this->modules = $jhoveModules;
     }
