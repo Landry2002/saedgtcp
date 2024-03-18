@@ -327,11 +327,23 @@ class journal
                             ];
                             break;
                         case 'modification':
+                            $before = $nonScalarValueLabel;
+                            $after = $nonScalarValueLabel;
+                            if (is_scalar($dataChange[2]->values[0][2])) {
+                                $before = null;
+                                $after = null;
+                                if (isset($dataChange[2]->values[0][2])) {
+                                    $before = $dataChange[2]->values[0][2];
+                                }
+                                if (isset($dataChange[2]->values[1][2])) {
+                                    $after = $dataChange[2]->values[1][2];
+                                }
+                            }
                             $value[] = (object) [
                                 'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
                                 'type' => 'modification',
-                                'before' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[0][2] : $nonScalarValueLabel,
-                                'after' => is_scalar($dataChange[2]->values[0][2]) ? $dataChange[2]->values[1][2] : $nonScalarValueLabel
+                                'before' => $before,
+                                'after' => $after
                             ];
                             break;
                         default:
