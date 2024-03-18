@@ -50,12 +50,22 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
                 $a = $a?->format('Y-m-d H:i:s');
                 $b = $b?->format('Y-m-d H:i:s');
                 $this->diffScalar($a, $b);
+                break;
             case 'array':
                 $this->diffAssoc($a, $b);
                 break;
-
             case 'object':
-                $this->diffAssoc(get_object_vars($a), get_object_vars($b));
+                switch (get_class($a)) {
+                    case 'core\Type\Date':
+                    case 'core\Type\DateTime':
+                        $a = $a?->format('Y-m-d H:i:s');
+                        $b = $b?->format('Y-m-d H:i:s');
+                        $this->diffScalar($a, $b);
+                        break;
+                    default:
+                        $this->diffAssoc(get_object_vars($a), get_object_vars($b));
+                        break;
+                }
                 break;
         }
         return $this->values;

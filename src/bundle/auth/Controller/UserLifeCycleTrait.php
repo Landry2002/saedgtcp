@@ -200,7 +200,7 @@ trait UserLifeCycleTrait
         $type,
         $user,
         $operationResult = true,
-        $eventInfos = null,
+        $eventInfos = null
     ) {
         $eventItems = !empty($eventInfos) ? $eventInfos : [];
         $res = null;
