@@ -582,7 +582,7 @@ class userAccount
 
         $encryptedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
 
-        $oldUserPassword = $this->sdoFactory->read("auth/account", $userAccountId)->password;
+        $oldUserPassword = $this->sdoFactory->read("auth/account", $userAccount)->password;
         $userAccount->password = $encryptedPassword;
         $userAccount->passwordLastChange = \laabs::newTimestamp();
         $userAccount->badPasswordCount = 0;

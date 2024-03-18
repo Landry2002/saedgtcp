@@ -236,9 +236,11 @@ class userAuthentication
     private function verifyValidity($userAccount, $userLogin)
     {
         if ($this->securityPolicy['passwordValidity'] && $this->securityPolicy["passwordValidity"] != 0) {
-            $diff = ($userLogin->lastLogin->getTimestamp() - $userAccount->passwordLastChange->getTimestamp());
-            // (timestamp de dernier login - timestamp de dernier chgt mdp) / durée de la session
-            if ($diff > $this->securityPolicy['passwordValidity']) {
+            $userLastPasswordChange = $userAccount->passwordLastChange->getTimestamp();
+            $now = new \DateTime('now');
+            $dayInSeconds = 24 * 3600;
+            $NbDaysSinceLastPasswordModification = ($now->getTimestamp() - $userLastPasswordChange) / $dayInSeconds;
+            if ($NbDaysSinceLastPasswordModification > $this->securityPolicy['passwordValidity']) {
                 throw \laabs::newException('auth/userPasswordValidityExpiredRequestException');
             }
         }

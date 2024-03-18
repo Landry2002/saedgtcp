@@ -443,15 +443,16 @@ adminUsers = "['superadmin']"
 ; Allow the user to modify his or her information
 allowUserModification = true
 
-; Number of login attempts before the user account is locked. ignored if 0
-; Duration of validity for password. ignored if 0
-; Duration in hour of the generated password. ignored if 0
-; Minimum length for password. ignored if 0
-; Password must content non alphanumeric characters (On|Off, 0|1, true|false)
-; Password must content character digits from 0 to 9 (On|Off, 0|1, true|false)
-; Password must content mixed case alphabetic characters (On|Off, 0|1, true|false)
-; Time in second of the session
-; Lock time in seconds
+; Security parameters for password
+; loginAttempts :                Number of login attempts before the user account is locked. ignored if 0
+; passwordValidity :             Duration of validity for password. ignored if 0
+; newPasswordValidity :          Duration in hour of the generated password. ignored if 0
+; passwordMinLength :            Minimum length for password. ignored if 0
+; passwordRequiresSpecialChars : Password must content non alphanumeric characters (On|Off, 0|1, true|false)
+; passwordRequiresDigits :       Password must content character digits from 0 to 9 (On|Off, 0|1, true|false)
+; passwordRequiresMixedCase :    Password must content mixed case alphabetic characters (On|Off, 0|1, true|false)
+; sessionTimeout :               Time in second of the session
+; lockDelay :                    Lock time in seconds
 securityPolicy = "{
     'loginAttempts' : 3,
     'passwordValidity' : 0,
