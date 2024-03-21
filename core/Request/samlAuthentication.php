@@ -8,9 +8,9 @@ class samlAuthentication
 {
     public static $mode = LAABS_SAML_AUTH;
 
-    public $samlUser;
+    public string $samlUser;
 
-    public function __construct($samlUser)
+    public function __construct(string $samlUser)
     {
         $this->samlUser = $samlUser;
     }
