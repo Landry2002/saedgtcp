@@ -71,28 +71,12 @@ class archive
     {
         $currentService = \laabs::getToken("ORGANIZATION");
 
-        $ownerOriginatorOrgs = [];
-
         if (!$currentService) {
             $emptyRole = true;
         } else {
             $emptyRole = false;
-            // $ownerOriginatorOrgs = $this->getOwnerOriginatorsOrgs($currentService);
-
-            /* $orgController = \laabs::newController('organization/organization');
-            $originators = $orgController->getOriginator();
-            foreach ($originators as $originator) {
-                if (!isset($ownerOriginatorOrgs[(string) $originator->ownerOrgId])) {
-                    $ownerOriginatorOrgs[(string) $originator->ownerOrgId] = new \stdClass();
-                    $ownerOriginatorOrgs[(string) $originator->ownerOrgId]->displayName = $originator->ownerOrgName;
-                    $ownerOriginatorOrgs[(string) $originator->ownerOrgId]->originators = [];
-                }
-                if (!in_array($originator, $ownerOriginatorOrgs[(string) $originator->ownerOrgId]->originators)) {
-                    $ownerOriginatorOrgs[(string)$originator->ownerOrgId]->originators[] = $originator;
-                }
-            } */
-
         }
+
         $descriptionSchemeNames = \laabs::callService('recordsManagement/descriptionScheme/read_name_Descriptionfields');
         $retentionRuleController = \laabs::newController('recordsManagement/retentionRule');
         $retentionRules = $retentionRuleController->index();
@@ -125,7 +109,6 @@ class archive
         $this->view->setSource("retentionRules", $retentionRules);
         $this->view->setSource("emptyRole", $emptyRole);
         $this->view->setSource("profiles", $profiles);
-        // $this->view->setSource("organizationsOriginator", $ownerOriginatorOrgs);
         $this->view->setSource("deleteDescription", $deleteDescription);
         $this->view->setSource("descriptionScheme", $descriptionSchemeNames);
 
@@ -1459,55 +1442,6 @@ class archive
         $this->view->setSource('hasDeliveryPrivilege', $hasDeliveryPrivilege);
         $this->view->setSource('hasTransferPrivilege', $hasTransferPrivilege);
         $this->view->setSource('hasModificationRequestPrivilege', $hasModificationRequestPrivilege);
-    }
-
-    /**
-     * Get the list of owner originators oranizations
-     * @param object $currentService The user's current service
-     *
-     * @return array The list of owner originators orgs
-     */
-    protected function getOwnerOriginatorsOrgs($currentService)
-    {
-        $originators = \laabs::callService('organization/organization/readIndex', null, 'isOrgUnit=true');
-
-        $userPositionController = \laabs::newController('organization/userPosition');
-        $orgController = \laabs::newController('organization/organization');
-
-        $owner = false;
-        $userServices = [];
-        $ownerOriginatorOrgs = [];
-
-        // Get all user services,  and check OWNER role on one of them
-        $userServiceOrgRegNumbers = array_merge(array($currentService->registrationNumber), $userPositionController->readDescandantService((string) $currentService->orgId));
-        foreach ($userServiceOrgRegNumbers as $userServiceOrgRegNumber) {
-            $userService = $orgController->getOrgByRegNumber($userServiceOrgRegNumber);
-            $userServices[] = $userService;
-            if (isset($userService->orgRoleCodes)) {
-                foreach ($userService->orgRoleCodes as $orgRoleCode) {
-                    if ($orgRoleCode == 'owner') {
-                        $owner = true;
-                        break;
-                    }
-                }
-            }
-        }
-        foreach ($userServices as $userService) {
-            foreach ($originators as $originator) {
-                if ($owner || $originator->registrationNumber == $userService->registrationNumber) {
-                    if (!empty((string) $originator->ownerOrgId) && !isset($ownerOriginatorOrgs[(string) $originator->ownerOrgId])) {
-                        $orgObject = \laabs::callService('organization/organization/read_orgId_', (string) $originator->ownerOrgId);
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId] = new \stdClass();
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId]->displayName = $orgObject->displayName;
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId]->orgId = $orgObject->orgId;
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId]->originators = [];
-                    }
-                    $ownerOriginatorOrgs[$originator->ownerOrgId]->originators[] = $originator;
-                }
-            }
-        }
-
-        return $ownerOriginatorOrgs;
     }
 
     /**
