@@ -108,12 +108,13 @@ var BootstrapTree = {
     },
 
     toggleNode: function(event) {
-        var children = $(this).closest('li.parent_li').find(' > ul > li');
+        var parentLi = $(this).closest('li.parent_li');
+        var children = parentLi.find(' > ul > li');
         var i = $(this).parent().find(' > i');
-
+    
         var closedIcon = i.data('closed-icon');
         var openedIcon = i.data('opened-icon');
-
+    
         if (i.hasClass(openedIcon)) {
             children.css({'display':'none'});
             i.addClass(closedIcon).removeClass(openedIcon);
@@ -122,9 +123,30 @@ var BootstrapTree = {
             children.css({'display':'block'});
             i.addClass(openedIcon).removeClass(closedIcon);
         }
+    
+        function toggleChildren(element) {
+            element.each(function() {
+                var childLi = $(this);
+                var childIcon = childLi.find(' > span > i');
+    
+                if (childIcon.hasClass(openedIcon)) {
+                    childLi.find('> ul > li').css({'display':'none'});
+                    childIcon.addClass(closedIcon).removeClass(openedIcon);
+                } else {
+                    childLi.find('> ul > li').css({'display':'block'});
+                    childIcon.addClass(openedIcon).removeClass(closedIcon);
+                }
+    
+                toggleChildren(childLi.find('> ul > li'));
+            });
+        }
+    
+        toggleChildren(children);
+    
         event.stopPropagation();
         $('.tree').find('.hideTreeElement').css('display', 'none');
     },
+    
 
     findNode: function(tree, text) {
         this.openNode(tree.find("li:contains('"+text+"')"));
