@@ -111,10 +111,10 @@ var BootstrapTree = {
         var parentLi = $(this).closest('li.parent_li');
         var children = parentLi.find(' > ul > li');
         var i = $(this).parent().find(' > i');
-    
+
         var closedIcon = i.data('closed-icon');
         var openedIcon = i.data('opened-icon');
-    
+
         if (i.hasClass(openedIcon)) {
             children.css({'display':'none'});
             i.addClass(closedIcon).removeClass(openedIcon);
@@ -146,7 +146,6 @@ var BootstrapTree = {
         event.stopPropagation();
         $('.tree').find('.hideTreeElement').css('display', 'none');
     },
-    
 
     findNode: function(tree, text) {
         this.openNode(tree.find("li:contains('"+text+"')"));
