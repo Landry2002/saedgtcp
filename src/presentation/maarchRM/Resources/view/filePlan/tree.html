@@ -100,6 +100,7 @@
 
         select: function(e) {
             if (this.selectedNode && (this.selectedNode.attr('id') == e.attr('id'))) {
+
                 return;
             }
             e.find('.dropdown:first').css('visibility', 'visible');
@@ -131,6 +132,7 @@
         },
 
         load: function(e) {
+
             if (this.locked) {
                 return;
             }
@@ -168,6 +170,7 @@
             var path = [[$.trim(e.find('b:first').text()), e.attr('id')]];
             var parent = $(e).closest('ul').closest('li');
 
+
             if (parent.length) {
                 path = $.merge(path, this.getPath(parent));
             }
@@ -199,6 +202,7 @@
         },
 
         addFolder: function() {
+            
             var folder = {
                 parentFolderId    : this.selectedNode.not('.organization').attr('id'),
                 ownerOrgRegNumber : this.selectedNode.data('orgregnumber')
@@ -396,6 +400,7 @@
     // Folder selection
     $('#filePlanTree').on('mouseenter', '.folderNode, .orgNode', function() {
         FilePlan.mouseenter($(this));
+
     })
     $('#filePlanTree').on('mouseleave', '.folderNode, .orgNode', function() {
         FilePlan.mouseleave($(this));
@@ -403,6 +408,7 @@
     $('#filePlanTree').on('click', '.folderNode, .orgNode', function() {
         $("#cancel").click();
         FilePlan.load($(this).closest('li'));
+
     })
 
     // File plan menu
