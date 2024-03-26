@@ -205,8 +205,14 @@ class Repository implements \dependency\repository\RepositoryInterface
         $this->deleteFile($path);
 
         $pathDirName = dirname($path);
+
         if ($this->checkFile($pathDirName . DIRECTORY_SEPARATOR .  ".metadata")) {
             $this->deleteFile($pathDirName . DIRECTORY_SEPARATOR .  ".metadata");
+        }
+
+        // delete containing folder if folder empty
+        if ($this->isDirEmpty($pathDirName)) {
+            rmdir($this->root . DIRECTORY_SEPARATOR . $pathDirName);
         }
 
         return true;
@@ -238,6 +244,17 @@ class Repository implements \dependency\repository\RepositoryInterface
         }
 
         return $dir;
+    }
+
+    protected function isDirEmpty($dirPath)
+    {
+        $path = $this->root . DIRECTORY_SEPARATOR . $dirPath;
+        if (file_exists($path)) {
+            // 2 because an empty dir contains . and .. file
+            return (count(scandir($path)) == 2);
+        }
+
+        return false;
     }
 
     protected function getName($name, $dir)
