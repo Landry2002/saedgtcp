@@ -18,12 +18,7 @@
 
 
                 <div class="pull-right">
-                    <?merge archive.parentArchiveId.bool() ?>
-                    <button type="button" class="btn btn-success btn-sm viewRelatedArchive" title="Show the parent info"
-                    data-archiveid='[?merge archive.parentArchiveId ?]'>
-                    Show the parent info
-                    <i class="fa fa-eye"></i>
-                     </button>
+                
                     <?merge modificationPrivilege.bool() ?>
                         <button type="button" class="btn btn-warning editMetadata"  data-archiveid="[?merge archive.archiveId ?]" title="Edit metadata"><i class="fa fa-edit">&nbsp;</i>Edit metadata</button>
                 </div>
