@@ -7,15 +7,7 @@
     <ul>
         <li class="archive" data-archive-id="[?merge archive.archiveId ?]">
 
-            <?merge archive.parentArchiveId.bool() ?>
-            <span  id="parentArchive">
-                <span id='archiveParent'><?merge archive.parentArchiveId ?></span>
-                <button type="button" class="btn btn-success btn-sm viewRelatedArchive" title="Show the parent info"
-                data-archiveid='[?merge archive.parentArchiveId ?]'>
-                <i class="fa fa-eye"></i>
-            </button>
-            </span>
-            <br/>
+           
             <span class="node-default">
                 <i id="rootArchiveTreeOpenner" class="fa" data-closed-icon="fa-caret-right" data-opened-icon="fa-caret-down">&nbsp;</i>
                 <b class="archiveName"><i class="fa fa-folder">&nbsp;</i><?merge archive.archiveName ?></b>
