@@ -1421,9 +1421,8 @@ trait laabsAppTrait
      */
     public static function getSAMLlib()
     {
-        if (isset($_SERVER['SAML_LIBRARIES_DIR'])) {
-            return $_SERVER['SAML_LIBRARIES_DIR'];
-        }
+        $SAMLlib = isset($_SERVER['SAML_LIBRARIES_DIR']) ? $_SERVER['SAML_LIBRARIES_DIR'] : null;
+        return $SAMLlib;
     }
 
 }

@@ -181,7 +181,7 @@ abstract class AbstractRequest
                 case LAABS_SAML_AUTH:
                     $samlLib = \laabs::configuration('auth')['samlLibrariesDir'];
                     if (!is_file($samlLib . '/lib/_autoload.php')) {
-                        throw new \Exception("Le fichier '$samlLib/lib/_autoload.php' n\a pas été trouvé.");
+                        throw new \Exception("File '$samlLib/lib/_autoload.php' was not found on the server.");
                     }
                     require_once($samlLib . '/lib/_autoload.php');
                     $as = new \SimpleSAML\Auth\Simple('default-sp');
@@ -191,7 +191,7 @@ abstract class AbstractRequest
                     $attribute = \laabs::configuration('auth')['samlIdentitiClaims'];
                     $login = $attributes[$attribute][0];
                     if (empty($login)) {
-                        throw new \Exception("Authentification échouée : L'attribut $attribute n'a pas été trouvé dans le xml retourné par l'IDP");
+                        throw new \Exception("Authentication failled : The attribute $attribute was not found in the XML returned by the IDP.");
                     }
                     return new samlAuthentication($login);
                     

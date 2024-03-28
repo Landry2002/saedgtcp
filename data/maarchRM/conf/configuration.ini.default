@@ -432,7 +432,7 @@ menu = "[
 useSecurityLevel = false
 
 ; If the saml authentication is activated in the vhost :
-; Path where the simplesamlphp library 
+; Path to simplesamlphp library 
 samlLibrariesDir = /var/www/simplesamlphp
 
 ; Path of the claims returned by the adfs (by default http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name)
