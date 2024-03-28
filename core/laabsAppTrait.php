@@ -1106,7 +1106,7 @@ trait laabsAppTrait
     {
         if (isset($_SERVER['LAABS_CRYPT_KEY'])) {
             return (string) $_SERVER['LAABS_CRYPT_KEY'];
-        } 
+        }
 
         return "LAABS";
     }
@@ -1149,8 +1149,8 @@ trait laabsAppTrait
     public static function getOpensslVersionNumber(
         bool $patchAsNumber = false,
         bool $returnAsInt = false,
-        ?string $opensslVersionNumber = null
-    ) {
+        ?string $opensslVersionNumber = null,
+    ): string | int {
         if (is_null($opensslVersionNumber)) {
             $opensslVersionNumber = OPENSSL_VERSION_NUMBER;
         }
