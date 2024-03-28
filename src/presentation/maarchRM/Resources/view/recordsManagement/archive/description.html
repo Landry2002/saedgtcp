@@ -7,6 +7,8 @@
             </button>
             <h3>
                 <?merge archive.archiveName.bool() ?>
+           
+            
                 <span id='archiveNameH3'><?merge archive.archiveName ?></span>
                 <?merge archive.archiveName.bool().not() ?>
                 <span id='archiveNameH3'>Archive</span>
@@ -20,6 +22,7 @@
     </div>
     <div class="container-fluid">
         <div class="col-sm-4">
+
             <?hinclude recordsManagement/archive/archiveTree/tree.html ?>
         </div>
         <div class="col-sm-8" id ="archiveInformationDiv">
