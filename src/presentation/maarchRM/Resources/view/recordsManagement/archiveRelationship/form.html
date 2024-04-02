@@ -105,7 +105,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             success  : function(response) {
             
                 if (response.status) {
-                  
+                    getRelationships();
+
                     inputGroup = searchBtn.parent();
                     searchBtn.remove();
                     $('#changeArchiveBtn').clone().attr('id', 'changeArchive').appendTo(inputGroup);
@@ -115,7 +116,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
                 } else {
                     $('#relationshipResult').html('');
-                    console.log(response)
                     gritter.show(response.message, response.status);
                 }
             },

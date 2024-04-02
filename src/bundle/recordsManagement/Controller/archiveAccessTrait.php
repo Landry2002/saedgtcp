@@ -850,7 +850,6 @@ trait archiveAccessTrait
         $this->getRelatedInformation($archive, $checkAccess);
         $this->listChildrenArchive($archive, true, $withBinary, $checkAccess);
 
-
         $this->getParentArchive($archive);
 
         if (!empty($archive->contents)) {
