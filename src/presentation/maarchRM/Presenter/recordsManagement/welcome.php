@@ -81,6 +81,7 @@ class welcome
         ) {
             $isArchiver = true;
         }
+
         $this->view->setSource("isArchiver", $isArchiver);
 
         $orgUnitList = \laabs::callService('organization/organization/readOrgunitList');
@@ -151,6 +152,7 @@ class welcome
         if (isset(\laabs::configuration('presentation.maarchRM')['maxResults'])) {
             $maxResults = \laabs::configuration('presentation.maarchRM')['maxResults'];
         }
+
 
         $this->view->setSource("archivalProfiles", $archivalProfiles);
         $this->view->setSource("userArchivalProfiles", $this->userArchivalProfiles);
