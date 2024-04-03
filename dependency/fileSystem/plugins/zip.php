@@ -19,6 +19,9 @@
  */
 namespace dependency\fileSystem\plugins;
 
+use ZipArchive;
+use RecursiveDirectoryIterator, RecursiveIteratorIterator, FilesystemIterator; 
+
 /**
  * Class for a file in file system
  *
@@ -31,16 +34,7 @@ class zip
     public function __construct($zipExecutable = false)
     {
         if (!$zipExecutable) {
-            switch (DIRECTORY_SEPARATOR) {
-                // Windows installation
-                case '\\':
-                    $this->executable = 'C:\Program Files (x86)\7-Zip\7z.exe';
-                    break;
-
-                case "/":
-                default:
-                    $this->executable = "7z";
-            }
+            $this->executable = "7z";
         } else {
             $this->executable = $zipExecutable;
         }
@@ -49,18 +43,95 @@ class zip
         putenv('LC_ALL=' . $locale);
     }
 
-    public function add($archive, $filename, array $options=null)
+    public function add($archive, $filename)
+    {
+        switch ($this->executable) {
+            case 'zip':
+                break;
+            
+            case 'php_zip':
+                return $this->addPhpZip($archive, $filename);
+
+            default:
+                return $this->add7z($archive, $filename);
+        }
+    }
+
+    public function extract($archive, $outdir, $filename = null)
+    {
+        switch ($this->executable) {
+            case 'zip':
+                break;
+            
+            case 'php_zip':
+                return $this->extractPhpZip($archive, $outdir, $filename);
+
+            default:
+                return $this->extract7z($archive, $outdir, $filename);
+        }
+    }
+
+    public function contents($archive)
+    {
+        switch ($this->executable) {
+            case 'zip':
+                return false;
+            
+            case 'php_zip':
+                return false;
+
+            default:
+                return $this->contents7z($archive, $outdir, $filename);
+        }
+    }
+
+    protected function addPhpZip($archive, $filename)
+    {
+        $zip = new ZipArchive();
+        $opened = $zip->open($archive, ZipArchive::CREATE);
+        
+        if (!$opened) {
+            throw new \dependency\fileSystem\Exception('Can not open zip file for add');
+        }
+
+        if (substr($filename, -1) == '*') {
+            $dir = dirname($filename);
+            $fileinfos = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator(
+                    $dir,
+                    FilesystemIterator::SKIP_DOTS
+                ),
+                RecursiveIteratorIterator::SELF_FIRST
+            );
+            foreach ($fileinfos as $fileinfo) {
+                $filename = $fileinfo->getPathname();
+                $basename = $fileinfo->getBasename();
+                $relname = substr($filename, strlen($dir)+1);               
+                if ($fileinfo->isDir()) {
+                    $zip->addEmptyDir($relname.'/');
+                } elseif ($fileinfo->isFile()) {
+                    $zip->addFile($filename, $relname);
+                }
+            }
+        } else {
+            if (!is_file($filename)) {
+                throw new \dependency\fileSystem\Exception('Can not add file');
+            }
+
+            $zip->addFile($filename);
+        }
+
+        $zip->close();
+        
+        return true;
+    }
+
+    protected function add7z($archive, $filename)
     {
         $tokens = array('"' . $this->executable . '"');
         $tokens[] = "a";
         $tokens[] = '"' . $archive . '"';
         $tokens[] = '"' . $filename . '"';
-//        $tokens[] = '-scsUTF-8';
-        if ($options) {
-            foreach ($options as $option) {
-                $tokens[] = $option;
-            }
-        }
 
         $command = implode(' ', $tokens);
         $output = array();
@@ -79,6 +150,25 @@ class zip
         }
     }
 
+    protected function extractPhpZip($archive, $outdir, $filename = null)
+    {
+        $zip = new ZipArchive();
+        $opened = $zip->open($archive);
+
+        if (!$opened) {
+            throw new \dependency\fileSystem\Exception('Can not open zip file for add');
+        }
+
+        if (!is_dir($outdir)) {
+            throw new \dependency\fileSystem\Exception('Can not write in output dir');
+        }
+
+        $zip->extractTo($outdir, $filename);
+        $zip->close();
+        
+        return true;
+    }
+
     /**
      * Extract a compressed archive
      *
@@ -93,20 +183,16 @@ class zip
      * @return boolean
      * @throws \dependency\fileSystem\Exception
      */
-    public function extract($archive, $outdir, $filename = false, array $options = null, $command = "x")
+    protected function extract7z($archive, $outdir, $filename = false)
     {
         $tokens = array('"' . $this->executable . '"');
-        $tokens[] = $command;
+        $tokens[] = 'x';
         $tokens[] = '"' . $archive . '"';
         $tokens[] = '-o"' . $outdir . '"';
         //$tokens[] = '-scsUTF-8';
+        $tokens[] = '-sccUTF-8';
         if ($filename) {
             $tokens[] = '"' . $filename . '"';
-        }
-        if ($options) {
-            foreach ($options as $option) {
-                $tokens[] = $option;
-            }
         }
 
         $command = implode(' ', $tokens);
@@ -130,7 +216,7 @@ class zip
         }
     }
 
-    public function contents($archive)
+    protected function contents7z($archive)
     {
         $tokens = array('"' . $this->executable . '"');
         $tokens[] = "l";
@@ -154,53 +240,6 @@ class zip
 
         if ($return === 0) {
             return $contents;
-        } else {
-            $message = $this->handleError($return);
-            // Output hidden for security reason (https://forge.maarch.org/issues/21936), uncomment for debug
-            // throw new \dependency\fileSystem\Exception($message, $return, null, $output);
-            throw new \dependency\fileSystem\Exception($message, $return, null);
-        }
-    }
-
-    public function info($archive)
-    {
-        $tokens = array('"' . $this->executable . '"');
-        $tokens[] = "l";
-        $tokens[] = '"' . $archive . '"';
-        $tokens[] = "-slt";
-        $tokens[] = '-scsUTF-8';
-
-        $command = implode(' ', $tokens);
-
-        $output = array();
-        $return = null;
-
-        exec($command, $output, $return);
-
-        //var_dump($command);
-        //var_dump($output);
-        //var_dump($return);
-        for ($offset = 0, $end = 12; $offset <= $end; $offset++) {
-            $line = $output[$offset];
-            if (strpos($line, "=") !== false) {
-                $infos[trim(strtok($line, "="))] = trim(strtok("="));
-            }
-        }
-
-        $infos['contents'] = array();
-        for ($offset = 14, $end = count($output); $offset < $end; $offset++) {
-            $line = $output[$offset];
-            if ($line == "") {
-                $infos['contents'][] = $content;
-                continue;
-            }
-            if (strpos($line, "=") !== false) {
-                $content[trim(strtok($line, "="))] = trim(strtok("="));
-            }
-        }
-
-        if ($return === 0) {
-            return $infos;
         } else {
             $message = $this->handleError($return);
             // Output hidden for security reason (https://forge.maarch.org/issues/21936), uncomment for debug
