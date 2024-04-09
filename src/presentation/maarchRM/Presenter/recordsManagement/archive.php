@@ -483,7 +483,6 @@ class archive
         $this->view->setSource("canDeleteResource", $canDeleteResource);
         $this->view->setSource("canAddResource", $canAddResource);
         $this->view->setSource("archive", $archive);
-      //  var_dump($archive);
 
         $this->view->translate();
         $this->view->merge();
