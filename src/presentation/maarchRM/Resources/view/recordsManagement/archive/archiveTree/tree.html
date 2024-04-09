@@ -10,6 +10,11 @@
                 <i id="rootArchiveTreeOpenner" class="fa" data-closed-icon="fa-caret-right" data-opened-icon="fa-caret-down">&nbsp;</i>
                 <b class="archiveName"><i class="fa fa-folder">&nbsp;</i><?merge archive.archiveName ?></b>
             </span>
+            <?merge archive.parentArchiveId.bool() ?>
+            <button type="button" class="btn btn-success btn-sm viewRelatedArchive pull-right" title="Show the parent info"
+            data-archiveid='[?merge archive.parentArchiveId ?]'>
+            <i class="fa fa-arrow-up"></i>
+             </button>
             <ul>
                 <?merge archive.contents /recordsManagement/archive/archiveTree/archiveNodeTemplate.html ?>
                 <?merge archive.digitalResources /recordsManagement/archive/archiveTree/archiveContentTemplate.html ?>
@@ -24,6 +29,12 @@
     }
     #archiveTree .archivalProfile > span > span {
         color: grey;
+    }
+    #parentArchive{
+        border: 1px solid #999;
+        color: #333;
+        background-color: #2b5c2b;
+        color: rgb(255, 255, 255);
     }
 
     #archiveTree li > span {
