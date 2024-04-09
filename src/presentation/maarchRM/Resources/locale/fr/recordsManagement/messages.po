@@ -667,7 +667,7 @@ msgid "Show the archive info"
 msgstr "Afficher les informations de l'archive"
 
 msgid "Show the parent info"
-msgstr "Afficher les informations de l'archive parent"
+msgstr "Afficher les informations de l'archive parente"
 
 msgid "Archiver Name"
 msgstr "Service d'Archives"
