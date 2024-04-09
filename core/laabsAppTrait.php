@@ -1106,7 +1106,7 @@ trait laabsAppTrait
     {
         if (isset($_SERVER['LAABS_CRYPT_KEY'])) {
             return (string) $_SERVER['LAABS_CRYPT_KEY'];
-        } 
+        }
 
         return "LAABS";
     }
@@ -1118,16 +1118,93 @@ trait laabsAppTrait
      */
     public static function getCryptCipher()
     {
-        return "idea-cbc";
-        if (isset($_SERVER['LAABS_CRYPT_CIPHER'])) {
-            $cipherName = (string) $_SERVER['LAABS_CRYPT_CIPHER'];
+        $opensslVersion = static::getOpensslVersionNumber(true, true);
+        if ($opensslVersion < 3000) {
+            return "CAST5-CBC";
+        }
 
-            if (in_array($cipherName, openssl_get_cipher_methods())) {
-                return $cipherName;
+        return "aes-256-cbc";
+    }
+
+    /**
+     * Get human readable number version of openssl
+     * OPENSSL_VERSION_NUMBER retrieves number version in hexadecimal format for easier version comparaison
+     * this function translate it to decimal number
+     * OPENSSL_VERSION_NUMBER parser, works from OpenSSL v.0.9.5b+ (e.g. for use with version_compare())
+     * OPENSSL_VERSION_NUMBER is a numeric release version identifier for OpenSSL
+     * Syntax: MNNFFPPS: major minor fix patch status (HEX)
+     * The status nibble meaning: 0 => development, 1 to e => betas, f => release
+     * Examples:
+     * - 0x000906023 => 0.9.6b beta 3
+     * - 0x00090605f => 0.9.6e release
+     * - 0x1000103f  => 1.0.1c
+     *
+     * @param  bool|boolean  $patchAsNumber        If true return full number version, easier for text comparison
+     * @param  bool          $returnAsInt          Remove dot from number version and return result as int
+     *                                             if $patchAsNumber is true
+     * @param  string|null   $openssl_version_number OpenSSL version to translate, server version given by default
+     *
+     * @return string
+     */
+    public static function getOpensslVersionNumber(
+        bool $patchAsNumber = false,
+        bool $returnAsInt = false,
+        ?string $opensslVersionNumber = null,
+    ): string | int {
+        if (is_null($opensslVersionNumber)) {
+            $opensslVersionNumber = OPENSSL_VERSION_NUMBER;
+        }
+        $opensslNumericIdentifier = str_pad((string)dechex($opensslVersionNumber), 8, '0', STR_PAD_LEFT);
+        $opensslVersionParsed = [];
+        $preg = '/(?<major>[[:xdigit:]])(?<minor>[[:xdigit:]][[:xdigit:]])(?<fix>[[:xdigit:]][[:xdigit:]])';
+        $preg .= '(?<patch>[[:xdigit:]][[:xdigit:]])(?<type>[[:xdigit:]])/';
+        preg_match_all($preg, $opensslNumericIdentifier, $opensslVersionParsed);
+        $opensslVersion = false;
+        if (!empty($opensslVersionParsed)) {
+            $alphabet = [
+                1 => 'a',
+                2 => 'b',
+                3 => 'c',
+                4 => 'd',
+                5 => 'e',
+                6 => 'f',
+                7 => 'g',
+                8 => 'h',
+                9 => 'i',
+                10 => 'j',
+                11 => 'k',
+                12 => 'l',
+                13 => 'm',
+                14 => 'n',
+                15 => 'o',
+                16 => 'p',
+                17 => 'q',
+                18 => 'r',
+                19 => 's',
+                20 => 't',
+                21 => 'u',
+                22 => 'v',
+                23 => 'w',
+                24 => 'x',
+                25 => 'y',
+                26 => 'z'
+            ];
+            $opensslVersion = intval($opensslVersionParsed['major'][0]) . '.';
+            $opensslVersion .= intval($opensslVersionParsed['minor'][0]) . '.';
+            $opensslVersion .= intval($opensslVersionParsed['fix'][0]);
+            $patchlevelDec = hexdec($opensslVersionParsed['patch'][0]);
+            if (!$patchAsNumber && array_key_exists($patchlevelDec, $alphabet)) {
+                $opensslVersion .= $alphabet[$patchlevelDec]; // ideal for text comparison
+            } else {
+                $opensslVersion .= '.' . $patchlevelDec; // ideal for version_compare
             }
-        } 
+        }
 
-        return "CAST5-CBC";
+        if ($patchAsNumber && $returnAsInt) {
+            $opensslVersion = intval(str_replace('.', '', $opensslVersion));
+        }
+
+        return $opensslVersion;
     }
 
     /* Array retrieval
