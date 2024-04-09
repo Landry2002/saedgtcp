@@ -106,10 +106,14 @@ var BootstrapTree = {
             i.addClass(openedIcon).removeClass(closedIcon);
         }
     },
-     toggleChildren :function(element) {
+
+    toggleChildren: function(element) {
         element.each(function() {
             var childLi = $(this);
             var childIcon = childLi.find(' > span > i');
+
+            var closedIcon = childIcon.data('closed-icon');
+            var openedIcon = childIcon.data('opened-icon');
 
             if (childIcon.hasClass(openedIcon)) {
                 childLi.find('> ul > li').css({'display':'none'});
@@ -119,7 +123,7 @@ var BootstrapTree = {
                 childIcon.addClass(openedIcon).removeClass(closedIcon);
             }
 
-            toggleChildren(childLi.find('> ul > li'));
+            BootstrapTree.toggleChildren(childLi.find('> ul > li'));
         });
     },
 
@@ -139,10 +143,8 @@ var BootstrapTree = {
             children.css({'display':'block'});
             i.addClass(openedIcon).removeClass(closedIcon);
         }
-    
-       
-    
-        toggleChildren(children);
+
+        BootstrapTree.toggleChildren(children);
     
         event.stopPropagation();
         $('.tree').find('.hideTreeElement').css('display', 'none');

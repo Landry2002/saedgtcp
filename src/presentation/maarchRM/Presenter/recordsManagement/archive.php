@@ -384,6 +384,12 @@ class archive
         $lifeCycleDataTable->setPaginationType("full_numbers");
         $lifeCycleDataTable->setSorting(array(array(0, 'desc')));
 
+        $relationshipDataTable = $this->view->getElementById('relationshipsTable')->plugin['dataTable'];
+        $relationshipDataTable->setPaginationType("full_numbers");
+        $relationshipDataTable->setUnsearchableColumns(3);
+        $relationshipDataTable->setUnsortableColumns(3);
+        $relationshipDataTable->setSorting(array(array(0, 'desc')));
+
         $this->view->translate();
         $this->view->merge();
 
