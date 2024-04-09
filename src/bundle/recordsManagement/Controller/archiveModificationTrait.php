@@ -450,19 +450,19 @@ trait archiveModificationTrait
         }
         $afterValues['archiveName'] = $archive->archiveName ?? null;
 
-        $beforeValues['originatorArchiveId'] = $archive->originatorArchiveId ?? null;
+        $beforeValues['originatorArchiveId'] = (string) $archive->originatorArchiveId ?? null;
         $archive->originatorArchiveId = $originatorArchiveId;
-        $afterValues['originatorArchiveId'] = $archive->originatorArchiveId ?? null;
+        $afterValues['originatorArchiveId'] = (string) $archive->originatorArchiveId ?? null;
 
-        $beforeValues['archiverArchiveId'] = $archive->archiverArchiveId ?? null;
+        $beforeValues['archiverArchiveId'] = (string) $archive->archiverArchiveId ?? null;
         if ($archiverArchiveId) {
             $archive->archiverArchiveId = $archiverArchiveId;
         }
-        $afterValues['archiverArchiveId'] = $archive->archiverArchiveId ?? null;
+        $afterValues['archiverArchiveId'] = (string) $archive->archiverArchiveId ?? null;
 
-        $beforeValues['originatingDate'] = $archive->originatingDate ?? null;
+        $beforeValues['originatingDate'] = $archive->originatingDate?->format('Y-m-d H:i:s') ?? null;
         $archive->originatingDate = $originatingDate;
-        $afterValues['originatingDate'] = $archive->originatingDate ?? null;
+        $afterValues['originatingDate'] = $archive->originatingDate?->format('Y-m-d H:i:s') ?? null;
 
         $archive->lastModificationDate = \laabs::newTimestamp();
 
@@ -519,14 +519,16 @@ trait archiveModificationTrait
                     }
                 }
             }
+
             if (
                 !empty($archive->archivalProfileReference)
                 && is_object($descriptionObject)
                 && \laabs::configuration("recordsManagement")['archivalProfileType'] != 1
             ) {
                 $this->useArchivalProfile($archive->archivalProfileReference);
-
-                $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
+                if (empty($this->currentArchivalProfile->profileFile)) {
+                    $this->validateDescriptionModel($descriptionObject, $this->currentArchivalProfile);
+                }
             }
 
             if (
@@ -564,10 +566,11 @@ trait archiveModificationTrait
         $operationResult = true;
         $res = true;
 
-        $this->logMetadataModification($archive, $operationResult);
-
-        if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
-            $this->sendModificationNotification([$archive]);
+        if (!empty($archive->dataChanges)) {
+            $this->logMetadataModification($archive, $operationResult);
+            if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
+                $this->sendModificationNotification([$archive]);
+            }
         }
 
         return $res;

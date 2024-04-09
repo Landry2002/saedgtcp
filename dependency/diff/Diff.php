@@ -45,13 +45,27 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
             case 'NULL':
                 $this->diffScalar($a, $b);
                 break;
-
+            case 'Date':
+            case 'DateTime':
+                $a = $a?->format('Y-m-d H:i:s');
+                $b = $b?->format('Y-m-d H:i:s');
+                $this->diffScalar($a, $b);
+                break;
             case 'array':
                 $this->diffAssoc($a, $b);
                 break;
-
             case 'object':
-                $this->diffAssoc(get_object_vars($a), get_object_vars($b));
+                switch (get_class($a)) {
+                    case 'core\Type\Date':
+                    case 'core\Type\DateTime':
+                        $a = $a?->format('Y-m-d H:i:s');
+                        $b = $b?->format('Y-m-d H:i:s');
+                        $this->diffScalar($a, $b);
+                        break;
+                    default:
+                        $this->diffAssoc(get_object_vars($a), get_object_vars($b));
+                        break;
+                }
                 break;
         }
         return $this->values;
@@ -92,6 +106,7 @@ class Diff implements \IteratorAggregate, \ArrayAccess, \Countable
                 }
             }
         }
+
         if (!is_null($b)) {
             foreach ($b as $key => $bItem) {
                 if (!array_key_exists($key, $a)) {

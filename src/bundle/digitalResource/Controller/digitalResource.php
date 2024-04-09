@@ -246,13 +246,13 @@ class digitalResource
      *
      * @return digitalResource/digitalResource The digitalResource
      */
-    public function createFromStream($stream, $filename = null)
+    public function createFromStream($stream, $filename = null, $hashAlgorithm = false)
     {
         $resource = $this->newResource();
 
         $resource->setHandler($stream);
 
-        $this->getHash($resource);
+        $this->getHash($resource, $hashAlgorithm);
         $this->getMimetype($resource);
         $this->getSize($resource);
         if ($filename) {
