@@ -865,7 +865,6 @@ trait archiveAccessTrait
 
         $archive->messages = $this->getMessageByArchiveid($archive->archiveId);
 
-       
         return $archive;
     }
 
@@ -1590,7 +1589,6 @@ trait archiveAccessTrait
 
         $this->logDelivery($archive);
 
-     
         return $archive;
     }
 
