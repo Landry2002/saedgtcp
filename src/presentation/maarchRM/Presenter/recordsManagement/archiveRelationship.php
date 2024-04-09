@@ -82,14 +82,12 @@ class archiveRelationship
      * @return string
      */
     public function getByArchiveId($archiveRelationships)
-    {       
-        
+    {
         $this->view->addContentFile("recordsManagement/archiveRelationship/relationshipTable.html");
         $this->view->setSource("archiveRelationships", $archiveRelationships);
         $this->view->merge();
         $this->view->translate();
-        
-        
+
         return $this->view->saveHtml();
     }
     

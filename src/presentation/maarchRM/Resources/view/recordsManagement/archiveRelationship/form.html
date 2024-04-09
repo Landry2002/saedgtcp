@@ -103,7 +103,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             dataType : 'json',
             async    : true,
             success  : function(response) {
-            
                 if (response.status) {
                     getRelationships();
 
@@ -279,10 +278,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                 $('#relationshipType').removeAttr("disabled");
                 $('#description').removeAttr("disabled");
                 $('#relationshipResult').html(response);
-
-
-                console.log("response  = ")
-                console.log(response)
             }
         });
     }

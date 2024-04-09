@@ -291,10 +291,8 @@
             data: data,
             dataType: 'html',
             success: function (response) {
-               
                 $('#archive_searchResult').empty().html(response);
                 $('#archive_search').prop('disabled', false);
-                
             },
             error: function (response) {
                 response = JSON.parse(response.responseText);

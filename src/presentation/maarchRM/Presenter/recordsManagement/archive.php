@@ -21,8 +21,6 @@
 
 namespace presentation\maarchRM\Presenter\recordsManagement;
 
-use LengthException;
-
 /**
  * archive html serializer
  *
@@ -156,8 +154,6 @@ class archive
     }
 
     /**
-     *
-     *
      * @param array   $archives Array of archive object
      * @param integer $count    Count of archive object without limit
      *
@@ -374,9 +370,7 @@ class archive
      */
     public function getArchiveDetails($archive)
     {
-        
         $this->view->addContentFile("recordsManagement/archive/archiveInfo/archiveInfo.html");
-
 
         // Management metadata
         $this->setManagementMetadatas($archive);
@@ -385,19 +379,13 @@ class archive
         $this->setDescriptiveMetadatas($archive);
 
         // Relationships
-        
-    
-        
         $this->setArchiveRelationships($archive);
 
-      
         // Message
         $this->checkMessage($archive);
-     
 
         $this->view->setSource("archive", $archive);
 
-           
         $messageDataTable = $this->view->getElementById('messageTable')->plugin['dataTable'];
         $messageDataTable->setPaginationType("full_numbers");
         $messageDataTable->setSorting(array(array(0, 'desc')));
@@ -409,7 +397,6 @@ class archive
         $this->view->translate();
         $this->view->merge();
 
-       
         return $this->view->saveHtml();
     }
 
@@ -1350,27 +1337,18 @@ class archive
 
     protected function setArchiveRelationships($archive)
     {
-   
         $relationships = [];
 
-        
         if (!empty($archive->relationships["childrenRelationships"])) {
-
             foreach ($archive->relationships["childrenRelationships"] as $childRelationship) {
-
                 $relationship = new \stdClass();
                 $relationship->relatedArchiveId = $childRelationship->relatedArchiveId;
                 $relationship->relatedArchiveName = $childRelationship->relatedArchiveName;
                 $relationship->description = $childRelationship->description;
                 $relationship->typeCode = $childRelationship->typeCode;
                 $relationships[] = $relationship;
-              
-              
-
             }
-
             $archive->relationships = $relationships;
-
         }
        
         if (!empty($archive->relationships["parentRelationships"])) {
@@ -1381,15 +1359,9 @@ class archive
                 $relationship->description = $parentRelationship->description;
                 $relationship->typeCode = $parentRelationship->typeCode;
                 $relationships[] = $relationship;
-              
+            }
             $archive->relationships = $relationships;
-
         }
-       
-        $archive->relationships = $relationships;
-         
-    }
-       
     }
 
     protected function checkMessage($archive)
