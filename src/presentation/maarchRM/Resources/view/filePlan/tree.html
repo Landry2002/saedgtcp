@@ -132,7 +132,6 @@
         },
 
         load: function(e) {
-
             if (this.locked) {
                 return;
             }
@@ -157,7 +156,6 @@
                 locked = e.data('closed');
             }
 
-
             if (e.data('enabled') === undefined) {
                 disabled = true;
             }
@@ -169,7 +167,6 @@
         getPath: function(e) {
             var path = [[$.trim(e.find('b:first').text()), e.attr('id')]];
             var parent = $(e).closest('ul').closest('li');
-
 
             if (parent.length) {
                 path = $.merge(path, this.getPath(parent));
@@ -202,7 +199,6 @@
         },
 
         addFolder: function() {
-            
             var folder = {
                 parentFolderId    : this.selectedNode.not('.organization').attr('id'),
                 ownerOrgRegNumber : this.selectedNode.data('orgregnumber')
