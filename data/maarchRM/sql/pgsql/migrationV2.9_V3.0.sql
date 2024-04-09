@@ -2,6 +2,7 @@
 
 -- add column for certificate in medona.message
 ALTER TABLE "medona"."message" ADD COLUMN "certificateArchiveId" text;
+ALTER TABLE "medona"."message" ADD COLUMN "originatorOrgRegNumbers" text NULL;
 
 ALTER TABLE "recordsManagement"."descriptionField" ADD COLUMN "sensitiveData" boolean default false;
 
@@ -24,5 +25,6 @@ INSERT INTO "lifeCycle"."eventFormat" ("type","format","message","notification")
 	('auth/userRemoveRole', 'userId accountName roleId roleName', 'Retrait d''un rôle à un utilisateur', false),
 	('auth/userUnlock', 'userId accountName', 'Déverrouillage d''un utilisateur', false),
 	('organization/addUserPosition', 'userId accountName orgId orgName', 'Ajout d''un utilisateur dans une organisation',  false),
-	('organization/removeUserPosition', 'userId accountName orgId orgName', 'Retrait d''un utilisateur d''une organisation', false)
+	('organization/removeUserPosition', 'userId accountName orgId orgName', 'Retrait d''un utilisateur d''une organisation', false),
+	('recordsManagement/hashMigration', 'resId hashAlgorithm hash address convertedHashAlgorithm convertedHash', 'Migration cryptographique', false)
 ;

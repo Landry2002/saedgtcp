@@ -52,6 +52,7 @@ class ArchiveTransferReply extends abstractMessage
         $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->replyCode = $replyCode;
+        $message->originatorOrgRegNumbers = $transferMessage->originatorOrgRegNumbers;
 
         $message->reference = $transferMessage->reference . '_Reply_' . date("Y-m-d_H-i-s");
 

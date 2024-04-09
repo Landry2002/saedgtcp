@@ -93,7 +93,26 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             );
         }
 
+        $this->receiveOriginators($message);
+
         return $message;
+    }
+
+    protected function receiveOriginators($message)
+    {
+        $originatorOrgRegNumbers = [];
+        if (!empty($message->object->dataObjectPackage)) {
+            foreach ($message->object->dataObjectPackage->descriptiveMetadata as $archive) {
+                if (
+                    !empty($archive->filing)
+                    && !empty($archive->filing->activity)
+                    && !in_array($archive->filing->activity, $originatorOrgRegNumbers)
+                ) {
+                    $originatorOrgRegNumbers[] = $archive->filing->activity;
+                }
+            }
+        }
+        $message->originatorOrgRegNumbers = \laabs::newTokenList($originatorOrgRegNumbers);
     }
 
     protected function receiveAttachments($message)

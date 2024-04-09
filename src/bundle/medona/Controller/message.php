@@ -383,8 +383,14 @@ class message
         }
 
         $currentServiceOrgRegNumber = $currentService->registrationNumber;
-        $queryParts[] = "(recipientOrgRegNumber= :currentServiceOrgRegNumber 
-        OR senderOrgRegNumber= :currentServiceOrgRegNumber)";
+        $queryParts[] = "("
+            . "recipientOrgRegNumber= :currentServiceOrgRegNumber "
+            . "OR senderOrgRegNumber= :currentServiceOrgRegNumber "
+            . "OR originatorOrgRegNumbers = '" . $currentServiceOrgRegNumber . "' "
+            . "OR originatorOrgRegNumbers = '" . $currentServiceOrgRegNumber . "*' "
+            . "OR originatorOrgRegNumbers = '*" . $currentServiceOrgRegNumber . "*' "
+            . "OR originatorOrgRegNumbers = '*" . $currentServiceOrgRegNumber . "'"
+        . ")";
         $queryParams['currentServiceOrgRegNumber'] = $currentServiceOrgRegNumber;
 
         return '(' . implode(') and (', $queryParts) . ')';

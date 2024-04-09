@@ -90,6 +90,7 @@ CREATE TABLE "medona"."message"
 
   "comment" text,
   "certificateArchiveId" text,
+  "originatorOrgRegNumbers" text,
 
   PRIMARY KEY ("messageId"),
   UNIQUE ("type", "reference", "senderOrgRegNumber")
