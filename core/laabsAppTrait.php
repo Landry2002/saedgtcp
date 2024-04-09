@@ -1491,4 +1491,15 @@ trait laabsAppTrait
         return self::getList('LAABS_AUTH_MODES');
     }
 
+    /**
+     * Get the simple SAML libraries
+     *
+     * @return string
+     */
+    public static function getSAMLlib()
+    {
+        $SAMLlib = isset($_SERVER['SAML_LIBRARIES_DIR']) ? $_SERVER['SAML_LIBRARIES_DIR'] : null;
+        return $SAMLlib;
+    }
+
 }

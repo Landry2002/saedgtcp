@@ -434,6 +434,13 @@ menu = "[
 ; Add stronger verification on user possibilities based on security level
 useSecurityLevel = false
 
+; If the saml authentication is activated in the vhost :
+; Path to simplesamlphp library 
+samlLibrariesDir = /var/www/simplesamlphp
+
+; Path of the claims returned by the adfs (by default http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name)
+samlIdentitiClaims = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+
 ; Encryption algorithm (MD5, SHA256, SHA512...)
 passwordEncryption = SHA256
 
