@@ -191,7 +191,7 @@ abstract class AbstractRequest
                     $attribute = \laabs::configuration('auth')['samlIdentitiClaims'];
                     $login = $attributes[$attribute][0];
                     if (empty($login)) {
-                        throw new \Exception("Authentication failled : The attribute $attribute was not found in the XML returned by the IDP.");
+                        throw new \Exception("Authentication failed : Attribute $attribute was not found in the XML returned by the IDP.");
                     }
                     return new samlAuthentication($login);
                     
