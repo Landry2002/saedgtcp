@@ -48,10 +48,8 @@ class zip
         switch ($this->executable) {
             case 'zip':
                 break;
-            
             case 'php_zip':
                 return $this->addPhpZip($archive, $filename);
-
             default:
                 return $this->add7z($archive, $filename);
         }
@@ -62,10 +60,8 @@ class zip
         switch ($this->executable) {
             case 'zip':
                 break;
-            
             case 'php_zip':
                 return $this->extractPhpZip($archive, $outdir, $filename);
-
             default:
                 return $this->extract7z($archive, $outdir, $filename);
         }
@@ -74,14 +70,12 @@ class zip
     public function contents($archive)
     {
         switch ($this->executable) {
-            case 'zip':
-                return false;
-            
             case 'php_zip':
                 return false;
-
+            case 'zip':
+                return false;
             default:
-                return $this->contents7z($archive, $outdir, $filename);
+                return $this->contents7z($archive);
         }
     }
 
@@ -105,7 +99,6 @@ class zip
             );
             foreach ($fileinfos as $fileinfo) {
                 $filename = $fileinfo->getPathname();
-                $basename = $fileinfo->getBasename();
                 $relname = substr($filename, strlen($dir)+1);               
                 if ($fileinfo->isDir()) {
                     $zip->addEmptyDir($relname.'/');
