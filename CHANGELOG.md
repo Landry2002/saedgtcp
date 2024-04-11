@@ -11,7 +11,7 @@
 ### Architecture technique
  - `Changed` Compatibilité PHP 8.1 - La compatibilité avec la version 8.2 nécessite de désactiver les erreurs de niveau `DEPRECATED`.
 
-### Echanges transactionnels
+### Échanges transactionnels
  - `Added` Nouvelle fonctionnalité de création des demandes par lot sans sélection des unités d'archives dans les listes de résultat afin de traiter des volumes importants
  - `Added` Production d'attestations documentées au format PDF pour le versement, l'élimination et la restutition
  - `Added` Contrôle d'intégrité lors de l'étape de traitement pour détecter les altérations éventuellement survenues depuis l'étape de validation
@@ -66,7 +66,7 @@
  - `Fixed` Identifiant d'archive non affiché dans la liste de résultats du registre car remplacé par cote du SA
  - `Fixed` Glisser-déposer non fonctionnel dans l'import manuel de paquets de transfert d'archives
  - `Fixed` Erreur de détection automatique du formalisme des SIP avec manifeste XML en entrée
- - `Changed` Détail des métadonnes d'archive : Suppression du nom d'archive non affiché deux fois, affichage de la ligne de détail "service versant" conditionné par l'existence d'une valeur, déplacement du dossier de classement vers lea description
+ - `Changed` Détail des métadonnées d'archive : Suppression du nom d'archive non affiché deux fois, affichage de la ligne de détail "service versant" conditionné par l'existence d'une valeur, déplacement du dossier de classement vers lea description
 
 ### Version 2.9.4
  - `Added` Gestion des paramètres dans le connecteur de transformation PDF afin de générer d'autres versions que le PDF-A1
@@ -77,8 +77,8 @@
 ### Version 2.9.3
  - `Added` Connecteur de transformation PDF 1.0 à 1.7 et 2.0 vers PDF-A
  - `Added` Critère de recherche avancé "identifiant métier" sur l'écran principal
- - `Added` Configuration de recherche avancée sur des métadonnées arbitraires de type identifiant dans la description depuis le critère "Identifiant d'archive" de l'écran pricipal
- - `Added` Configuration de recherche avancée sur des métadonnées arbitraires de type date dans la description depuis le critère "Date du document" de l'écran pricipal
+ - `Added` Configuration de recherche avancée sur des métadonnées arbitraires de type identifiant dans la description depuis le critère "Identifiant d'archive" de l'écran principal
+ - `Added` Configuration de recherche avancée sur des métadonnées arbitraires de type date dans la description depuis le critère "Date du document" de l'écran principal
 
 ### Version 2.9.2
  - `Added` Composant et fonctions de transformations des métadonnées des SIP lors du versement à l'aide de règles liées au profil
@@ -137,7 +137,7 @@ _____
 ### Version 2.8.0
 
 - `Added` Connecteur de réception des paquets restitués depuis la plateforme T@ct de API.
-- `Added` Possibilité pour les service producteurs d'indexer le contenu texte des documents archivés afin de pouvoir les rechercher sur l'intégralité des termes.
+- `Added` Possibilité pour les services producteurs d'indexer le contenu texte des documents archivés afin de pouvoir les rechercher sur l'intégralité des termes.
 - `Added` Possibilité d'ajouter des critères supplémentaires lors d'une recherche dans l'écran de gestion.
 - `Added` Possibilité pour les gestionnaires d'archive de regrouper les archives de leur choix dans une collection de favoris afin de simplifier les actions de gestion sur un ensemble d'archives.
 - `Added` Nouveau point de menu pour accéder directement à sa collection de favoris.
@@ -198,7 +198,7 @@ _____
 
 ### Version 2.7.1
 - `Fixed` Activation et désactivation des tâches dans le planificateur de tâches.
-- `Fixed` Calcul de la prochaine exécution mêmeen cas d'erreur dans le planificateur de tâches.
+- `Fixed` Calcul de la prochaine exécution même en cas d'erreur dans le planificateur de tâches.
 - `Fixed` Affichage du compte de service en charge d'exécuter la tâche dans le planificateur de tâches.
 - `Fixed` Restauration du fichier permettant la génération de la doc OPENAPI.
 - `Fixed` Correction du bug de déconnexion intempestive lors du changement d'organisation d'appartenance.
@@ -211,7 +211,7 @@ _____
 
 - `Added` Gestion du comportement des demandes de communications multiples.
 - `Added` Ajout d'un système de cotation automatique des unités d'archive.
-- `Added` Choix de format d'échange lors des transaction de ressortie.
+- `Added` Choix de format d'échange lors des transactions de ressortie.
 - `Added` Contrôle d'empreinte lors des versements.
 - `Added` Statistiques de volume et nombre de Versement, Elimination, Communication, Conservation
 - `Added` Ajout d'un champ 'historique du service' pour chaque service de l'organigramme.
@@ -220,7 +220,7 @@ _____
 - `Added` Bouton d'export des métadonnées et des pièces sur l'écran principal du référent métier.
 - `Added` Possibilité pour l'archiviste de traiter manuellement les communications.
 - `Added` Possibilité pour le service producteur de rechercher les journaux depuis l'écran principal.
-- `Changed` Suppression du choix de format de sortie lors d'une demande de modificaton.
+- `Changed` Suppression du choix de format de sortie lors d'une demande de modification.
 - `Changed` Refonte du formulaire de recherche de l'écran de gestion
 - `Changed` Une erreur de traitement dans le planificateur de tâche n'entraine plus une désactivation automatique de la tâche.
 - `Changed` Nettoyage du stockage local des données du navigateur lors de la déconnexion.
@@ -236,7 +236,7 @@ _____
 - `Fixed` Gestion des erreurs lors des accès à la page Echanges.
 - `Fixed` Formulaire de modification persistant lors d'une modification de service dans l'organigramme.
 - `Fixed` Gestion du caractère spécial * dans le nom de dossier virtuel.
-- `Fixed` Correction decodage du jeton utilisateur lors des requêtes AJAX.
+- `Fixed` Correction décodage du jeton utilisateur lors des requêtes AJAX.
 - `Fixed` Gestion des formats inconnus du système lors d'un versement.
 - `Fixed` Les exceptions liées à la base de données renvoient désormais une erreur 500.
 
@@ -281,7 +281,7 @@ _____
 
 ### Version 2.6.3
 
-- `Fixed` Possiblité de verser en mode transactionnel via bordereau, avec des pièces de plus de 2Mo
+- `Fixed` Possibilité de verser en mode transactionnel via bordereau, avec des pièces de plus de 2Mo
 - `Added` Possibilité de récupérer un contenu binaire d'une pièce d'archive directement via un appel en Web Service (voir nouvelle route pour les comptes de service dans le fichier configuration.ini.default)
 
 ### Version 2.6.2
@@ -308,7 +308,7 @@ _____
 - `Added` Fonctions d'import de référentiels par téléversement de CSV, avec option de remise à blanc ou de modification/fusion
 - `Added` Fonctions d'export de référentiels par téléchargement de CSV
 
-#### Echanges transactionnels, versement, ressortie d'archive
+#### Échanges transactionnels, versement, ressortie d'archive
 - `Fixed` Traitements concurrents sur les mêmes bordereaux (hors versement, déjà corrigé en V2.5)
 - `Fixed` Impossibilité de transmettre des chemins de fichiers ou URI pour les données transmises
 - `Added` Possibilité de verser des archives compressées d'arborescence de dossiers sans nommage particulier (lien avec profil) pour le vrac numérique
@@ -316,7 +316,7 @@ _____
 #### Traitement des binaires
 - `Changed` Réécriture complète des mécanismes de traitement des contenus binaires reçus et transmis, afin de permettre la gestion de documents numériques de grande taille (sup. à 1Go) sans dépassament de la mémoire
 - `Changed` Dans l'adaptateur `FileSystem`, création des répertoires de stockage après résolution des parties variables et non plus récursivement pour améliorer les performances lors du stockage CEPH sur interface POSIX
-- `Changed` Suppression de fichiers temporaires utilisés lors de versements et ressorties, tous modes (à l'exlusion de la consultation)
+- `Changed` Suppression de fichiers temporaires utilisés lors de versements et ressorties, tous modes (à l'exclusion de la consultation)
 
 #### Description
 - `Added` Option pour activer la valeur par défaut à la date du jour pour les métadonnées de type date et date+heure
@@ -348,7 +348,7 @@ _____
 
 
 #### Pérennisation
-- `Fixed` Erreur non interceptée lors de la détection de format lorsqu'un outil tiers appelé en ligne de commande (7z en l'occurence) se termine en erreur
+- `Fixed` Erreur non interceptée lors de la détection de format lorsqu'un outil tiers appelé en ligne de commande (7z en l'occurrence) se termine en erreur
 - `Changed` Mise à jour des fichiers de signature DROID pour la détection de format (V96 - 2020-01-21)
 
 _____
@@ -370,7 +370,7 @@ _____
 
 ### Thesaurus
 
-- `Added` Ajout de la possiblité d'utiliser des fichiers CSV ou SKOS personnalisés comme référentiels de thesaurus (fonctionnalité de l'extension *archives publiques*).
+- `Added` Ajout de la possibilité d'utiliser des fichiers CSV ou SKOS personnalisés comme référentiels de thesaurus (fonctionnalité de l'extension *archives publiques*).
 
 
 ### Version 2.5.1
@@ -383,13 +383,13 @@ _____
 #### Sécurité
 
 - `Fixed` Correction de la fonction permettant d'intégrer un fichier css personnalisé pour forcer à faire référence au fichier CSS et empêcher la remontée de répertoire grâce au chemin de celui-ci.  (Merci à *Vladimir TOUTAIN* et *Sammy FORGIT* pour le signalement et l'analyse).
-- `Fixed` Déplacement de la route permettant la modification des utilisateurs pour éviter l'élévation de privilèges lorsqu'un utlisateur n'a pas les droits adéquats. (Merci à *Vladimir TOUTAIN* et *Sammy FORGIT*  pour le signalement et l'analyse).
+- `Fixed` Déplacement de la route permettant la modification des utilisateurs pour éviter l'élévation de privilèges lorsqu'un utilisateur n'a pas les droits adéquats. (Merci à *Vladimir TOUTAIN* et *Sammy FORGIT*  pour le signalement et l'analyse).
 - `Added` Trois niveaux d'utilisateurs basés sur les exigences de la NF Z 42-020 : Administrateur Général, Administrateur Fonctionnel et Utilisateur Simple.
 - `Fixed` Attribution d'un "service par défaut à l'affichage" lors de la suppression du service par défaut d'un utilisateur.
 
 #### Open API
 
-- `Added` Ajout d'un script de génération de documentation OpenAPI 2.0 exportable dans Swagger ou en documention HTML.
+- `Added` Ajout d'un script de génération de documentation OpenAPI 2.0 exportable dans Swagger ou en documentation HTML.
 
 #### Journalisation
 
@@ -504,7 +504,7 @@ automatique, notamment pour les connexions sans authentification
 - `Changed` Modification du moteur de recherche : à présent insensible aux caractères spéciaux, ajout du symbole * qui permet de rechercher une archive débutant / finissant / contenant un terme spécifique (exemple* cherchera une archive débutant par le terme exemple, *exemple2* cherchera une archive contenant le terme exemple2)
 - `Fixed` Blocage des imports multiples lors de clics répétés sur le bouton Importer
 - `Fixed` Le bouton Annuler est également non cliquable durant l'execution d'un versement
-- `Fixed` Le choix "sans profil" au versement d'une archive ne doit apparaître que si le dossier qui la receptionne l'autorise
+- `Fixed` Le choix "sans profil" au versement d'une archive ne doit apparaître que si le dossier qui la réceptionne l'autorise
 
 #### Métadonnées
 
@@ -535,7 +535,7 @@ _____
 
 #### IHM
 
-- `Changed` Nouvau design de l'écran principal pour la navigation, la recherche et la consultation
+- `Changed` Nouveau design de l'écran principal pour la navigation, la recherche et la consultation
 - `Added` Personnalisation de la page de connexion avec une image de fonds et un style configurables
 - `Fixed` Blocage des double-clics sur les boutons
 
