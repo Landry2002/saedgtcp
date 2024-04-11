@@ -1,5 +1,8 @@
 # Migration 3.0
 
+## OPENSSL
+MaarchRM est maintenant compatible avec openssl 3.
+
 ## PHP
 La version recommandée de php pour maarchRM est désormais php 8.1
 
