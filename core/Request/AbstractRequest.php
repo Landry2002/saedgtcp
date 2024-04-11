@@ -188,7 +188,7 @@ abstract class AbstractRequest
                     $as->requireAuth();
                     
                     $attributes = $as->getAttributes();
-                    $attribute = \laabs::configuration('auth')['samlIdentitiClaims'];
+                    $attribute = \laabs::configuration('auth')['samlIdentityClaims'];
                     $login = $attributes[$attribute][0];
                     if (empty($login)) {
                         throw new \Exception("Authentication failed : Attribute $attribute was not found in the XML returned by the IDP.");
