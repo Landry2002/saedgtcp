@@ -403,8 +403,7 @@ class Droid
      */
     protected function matchContainer($filename, $containerType)
     {
-        $tmpdir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid() . mt_rand();
-
+        $tmpdir = \laabs\tempdir();
         $zip = \laabs::newService('dependency/fileSystem/plugins/zip');
         $zip->extract($filename, $tmpdir);
 
