@@ -1021,16 +1021,30 @@ class laabs
     public static function encrypt($string, $key)
     {
         $cipher = \laabs::getCryptCipher();
-
         if (extension_loaded('openssl')) {
             foreach (openssl_get_cipher_methods() as $method) {
-
                 if (strtolower($cipher) == strtolower($method)) {
                     $message_padded = $string;
-                    if (strlen($message_padded) % 8) {
-                        $message_padded = str_pad($message_padded, strlen($message_padded) + 8 - strlen($message_padded) % 8, "\0");
+                     $paddingLength = openssl_cipher_iv_length($cipher);
+                    if (strlen($message_padded) % $paddingLength) {
+                        $message_padded = str_pad(
+                            $message_padded,
+                            strlen($message_padded) + $paddingLength - strlen($message_padded) % $paddingLength,
+                            "\0"
+                        );
                     }
-                    return openssl_encrypt($message_padded, $method, $key, OPENSSL_RAW_DATA | OPENSSL_NO_PADDING, "12345678");
+                    $iv = "1243567890123456";
+                    if (static::getOpensslVersionNumber(true, true) < 3000) {
+                        $iv = "12345678";
+                    }
+                    $openssl_encrypt = openssl_encrypt(
+                        $message_padded,
+                        $method,
+                        $key,
+                        OPENSSL_RAW_DATA | OPENSSL_NO_PADDING,
+                        $iv
+                    );
+                    return $openssl_encrypt;
                 }
             }
         }
@@ -1051,7 +1065,18 @@ class laabs
         if (extension_loaded('openssl')) {
             foreach (openssl_get_cipher_methods() as $method) {
                 if (strtolower($cipher) == strtolower($method)) {
-                    return openssl_decrypt($string, $method, $key, OPENSSL_RAW_DATA | OPENSSL_NO_PADDING, "12345678");
+                    $iv = "1243567890123456";
+                    if (static::getOpensslVersionNumber(true, true) < 3000) {
+                        $iv = "12345678";
+                    }
+                    $openssslDecrypt =  openssl_decrypt(
+                        $string,
+                        $method,
+                        $key,
+                        OPENSSL_RAW_DATA | OPENSSL_NO_PADDING,
+                        $iv
+                    );
+                    return $openssslDecrypt;
                 }
             }
         }

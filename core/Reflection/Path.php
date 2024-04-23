@@ -150,7 +150,14 @@ class Path
         }
 
         // Check uri VS path pattern
-        if (isset($this->path) && !@preg_match("#^" . str_replace("/", "\\/", $this->pattern) . "$#i", $uri, $args)) {
+        if (
+            isset($this->path)
+            && !@preg_match(
+                "#^" . str_replace("/", "\\/", $this->pattern) . "$#i",
+                $uri,
+                $args
+            )
+        ) {
             return;
         }
 
@@ -161,7 +168,7 @@ class Path
             array_shift($args);
 
             foreach ($args as $name => $value) {
-                if (!empty($name) && ctype_alpha($name)) {
+                if (!empty($name) && is_string($name) && ctype_alpha($name)) {
                     $matched->variables[$name] = $value;
                 }
             }
