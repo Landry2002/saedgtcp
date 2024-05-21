@@ -439,7 +439,7 @@ useSecurityLevel = false
 samlLibrariesDir = /var/www/simplesamlphp
 
 ; Path of the claims returned by the adfs (by default http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name)
-samlIdentitiClaims = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+samlIdentityClaims = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
 
 ; Encryption algorithm (MD5, SHA256, SHA512...)
 passwordEncryption = SHA256
@@ -859,8 +859,8 @@ Password                        = %password%
 
 ; Path to the UK National Archives DROID signature file for file format detection
 ; Droid signature files can be found at http://www.nationalarchives.gov.uk/aboutapps/pronom/droid-signature-files.htm
-signatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/DROID_SignatureFile_V97.xml"
-containerSignatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/container-signature-20201001.xml"
+signatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/DROID_SignatureFile_V116.xml"
+containerSignatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/container-signature-20231127.xml"
 
 ; Path to libreOffice executable
 ;libreOfficeExecutable = "c:\Program Files (x86)\LibreOffice 5\program\soffice"
