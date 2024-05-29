@@ -1138,7 +1138,7 @@ trait laabsAppTrait
     public static function getOpensslVersionNumber(
         bool $patchAsNumber = false,
         bool $returnAsInt = false,
-        ?string $opensslVersionNumber = null,
+        ?string $opensslVersionNumber = null
     ): string | int {
         if (is_null($opensslVersionNumber)) {
             $opensslVersionNumber = OPENSSL_VERSION_NUMBER;
