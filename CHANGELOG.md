@@ -40,6 +40,10 @@
 
 ## Version 2.9
 
+## Version 2.9.8
+ - `Feat` Possibilité d'utiliser le module `php_zip` pour la compression et décompression à la place du logiciel 7zip
+ - `Feat` Compatibilité avec `openssl 3` avec contrôle de version du composant
+
 ### Version 2.9.7
  - `Fixed` Erreur de taille limite de mémoire lors du versement de zip de très grande taille
  - `Fixed` Erreur dans medona lors de la réponse de la validation d'un message quand ce dernier était non valide
