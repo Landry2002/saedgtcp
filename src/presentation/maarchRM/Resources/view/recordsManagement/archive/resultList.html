@@ -60,10 +60,12 @@
                             <div class="btn-group pull-right">
                                 <!--button type="button" class="btn btn-success btn-sm requestDelivery" id="requestCom" data-archiveid='[?merge .archiveId?]' title="Request of communication"><span class="fa fa-cloud-upload">&nbsp;</span></button-->
                                 <button type="button" class="btn btn-success btn-sm viewArchive [?merge .hasRights.bool().not().then('disabled') ?]" title="Info"><span class="fa fa-info-circle">&nbsp;</span></button>
+                                <?merge .statusModif.bool() @disabled ?>
                                 <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="fa fa-edit">&nbsp;</i>&nbsp;
                                     <span class="caret"></span>
                                 </button>
+                                <?merge .statusModif.bool().not() ?>
                                 <?hinclude recordsManagement/archive/resultActionsButton.html ?>
                             </div>
                         </td>

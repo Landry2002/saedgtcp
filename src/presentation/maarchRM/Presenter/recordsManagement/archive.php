@@ -232,21 +232,29 @@ class archive
                 $archive->noRetention = true;
             }
 
+            if (
+                $archive->status == 'disposed'
+                || $archive->status == 'error'
+                || $archive->status == 'restituted'
+                || $archive->status == 'transfered'
+            ) {
+                $archive->statusModif = true;
+            }
+
             if (isset($orgsByRegNumber[$archive->originatorOrgRegNumber])) {
                 $archive->originatorOrgName = $orgsByRegNumber[$archive->originatorOrgRegNumber]->displayName;
 
                 try {
-                    if (
+                    /*if (
                         $archive->status == 'disposed'
                         || $archive->status == 'error'
                         || $archive->status == 'restituted'
                         || $archive->status == 'transfered'
                     ) {
                         $archive->hasRights = false;
-                    } else {
+                    } else {*/
                         $archive->hasRights = $archiveController->checkRights($archive);
-                        // $archive->hasRights = true;
-                    }
+                    //}
                 } catch (\Exception $e) {
                     $archive->hasRights = false;
                 }
