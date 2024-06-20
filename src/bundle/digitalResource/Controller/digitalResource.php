@@ -888,7 +888,7 @@ class digitalResource
         $tempdir = str_replace("/", DIRECTORY_SEPARATOR, \laabs\tempdir());
 
         if (isset($digitalResource->fileName)) {
-            $srcfile = $tempdir . DIRECTORY_SEPARATOR . $digitalResource->fileName;
+            $srcfile = $tempdir . DIRECTORY_SEPARATOR . basename($digitalResource->fileName);
         } else {
             $srcfile = $tempdir . DIRECTORY_SEPARATOR . $digitalResource->resId;
         }

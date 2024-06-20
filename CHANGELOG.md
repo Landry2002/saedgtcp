@@ -40,6 +40,9 @@
 
 ## Version 2.9
 
+## Version 2.9.9
+ - `Fixed` Prise en charge des noms de fichiers contenant un chemin répertoire
+ 
 ## Version 2.9.8
  - `Feat` Possibilité d'utiliser le module `php_zip` pour la compression et décompression à la place du logiciel 7zip
  - `Feat` Compatibilité avec `openssl 3` avec contrôle de version du composant
