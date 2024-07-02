@@ -1,13 +1,13 @@
 <?merge archive.relationships.bool() ?>
 
-<div class="table-responsive">
-    <table id="relationshipsTable" class="table table-condensed table-striped dataTable">
+<div>
+    <table id="relationshipsTable" class="table dataTable">
         <thead>
             <tr>
                 <th>Type</th>
                 <th>Related archive</th>
                 <th>Description</th>
-                <th style="opacity: 0;"/>
+                <th class="sorting_disabled"></th>
             </tr>
         </thead>
             <tbody>
@@ -20,11 +20,15 @@
                         <?merge .relatedArchiveName ?>
                     </td>
                     <td>
-                        <?merge .description ?>
+                        <?merge .description.json() ?>
                     </td>
-                    <td style="padding-right:1em;" class='pull-right'>
-                        <button type="button" class="btn btn-success btn-sm viewRelatedArchive" title="Show the archive info"
-                            data-archiveid='[?merge .relatedArchiveId ?]'>
+                    <td>
+                        <button
+                                type="button"
+                                class="btn btn-success btn-sm viewRelatedArchive pull-right"
+                                title="Show the archive info"
+                                data-archiveid='[?merge .relatedArchiveId ?]'
+                        >
                             <i class="fa fa-eye"></i>
                         </button>
                     </td>
