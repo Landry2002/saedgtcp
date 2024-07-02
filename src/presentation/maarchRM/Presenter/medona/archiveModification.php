@@ -95,6 +95,52 @@ class archiveModification
     }
 
     /**
+     * Serializer JSON for delete method
+     * @param array $result
+     *
+     * @return object JSON object with a status and message parameters
+     */
+    public function restitutionBatch($result)
+    {
+        $echec = 0;
+        $success = 0;
+        $success = count($result['success']);
+        if (array_key_exists('error', $result)) {
+            $echec = count($result['error']);
+        }
+        $archivesNumber = $echec + $success;
+        $this->translator->setCatalog('recordsManagement/messages');
+
+        $this->json->message = $message = "";
+
+        if ($archivesNumber > 1) {
+            if ($success > 0) {
+                $message = '%1$s / %3$s archive(s) flagged for restitution.';
+                $message = $this->translator->getText($message);
+                $this->json->message .= $message;
+                $this->json->message .= "</br>";
+            } elseif ($echec > 0) {
+                (!empty($this->json->message)) ? $this->json->message .= "</br>" : "";
+                $message = '%2$s / %3$s archive(s) not eliminable.';
+                $message = $this->translator->getText($message);
+                $this->json->message .= $message;
+            }
+        } else {
+            if ($success) {
+                $this->json->message = 'The archive is flagged for restitution.';
+                $this->json->message = $this->translator->getText($this->json->message);
+            } else {
+                $this->json->message = 'The archive cannot be restitued.';
+                $this->json->message = $this->translator->getText($this->json->message);
+            }
+        }
+
+        $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);
+
+        return $this->json->save();
+    }
+
+    /**
      * Serializer JSON for conversion method
      * @param array $result
      *

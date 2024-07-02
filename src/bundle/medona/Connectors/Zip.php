@@ -132,7 +132,7 @@ class Zip
     {
         foreach (scandir($directory) as $file) {
             if ($file != "." && $file != "..") {
-                if (is_link($directory.DIRECTORY_SEPARATOR.$file)) {
+                if (is_link($directory . DIRECTORY_SEPARATOR . $file)) {
                     $this->sendError("202", "The container file contains symbolic links");
                     $exception = \laabs::newException('medona/invalidMessageException', "Invalid message", 400);
                     $exception->errors = $this->errors;
@@ -140,7 +140,7 @@ class Zip
                     throw $exception;
                 }
 
-                rename($directory.DIRECTORY_SEPARATOR.$file, $this->messageDirectory.DIRECTORY_SEPARATOR.$file);
+                rename($directory . DIRECTORY_SEPARATOR . $file, $this->messageDirectory . DIRECTORY_SEPARATOR . $file);
             }
         }
     }

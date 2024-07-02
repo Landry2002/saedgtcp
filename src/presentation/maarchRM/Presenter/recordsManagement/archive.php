@@ -71,28 +71,12 @@ class archive
     {
         $currentService = \laabs::getToken("ORGANIZATION");
 
-        $ownerOriginatorOrgs = [];
-
         if (!$currentService) {
             $emptyRole = true;
         } else {
             $emptyRole = false;
-            // $ownerOriginatorOrgs = $this->getOwnerOriginatorsOrgs($currentService);
-
-            /* $orgController = \laabs::newController('organization/organization');
-            $originators = $orgController->getOriginator();
-            foreach ($originators as $originator) {
-                if (!isset($ownerOriginatorOrgs[(string) $originator->ownerOrgId])) {
-                    $ownerOriginatorOrgs[(string) $originator->ownerOrgId] = new \stdClass();
-                    $ownerOriginatorOrgs[(string) $originator->ownerOrgId]->displayName = $originator->ownerOrgName;
-                    $ownerOriginatorOrgs[(string) $originator->ownerOrgId]->originators = [];
-                }
-                if (!in_array($originator, $ownerOriginatorOrgs[(string) $originator->ownerOrgId]->originators)) {
-                    $ownerOriginatorOrgs[(string)$originator->ownerOrgId]->originators[] = $originator;
-                }
-            } */
-
         }
+
         $descriptionSchemeNames = \laabs::callService('recordsManagement/descriptionScheme/read_name_Descriptionfields');
         $retentionRuleController = \laabs::newController('recordsManagement/retentionRule');
         $retentionRules = $retentionRuleController->index();
@@ -125,7 +109,6 @@ class archive
         $this->view->setSource("retentionRules", $retentionRules);
         $this->view->setSource("emptyRole", $emptyRole);
         $this->view->setSource("profiles", $profiles);
-        // $this->view->setSource("organizationsOriginator", $ownerOriginatorOrgs);
         $this->view->setSource("deleteDescription", $deleteDescription);
         $this->view->setSource("descriptionScheme", $descriptionSchemeNames);
 
@@ -209,6 +192,9 @@ class archive
         $currentDate = \laabs::newDate();
         $collection = \laabs::callService('Collection/Collection/readByUser');
 
+        $positionController = \laabs::newController("organization/userPosition");
+        $descendantServices = $positionController->listMyCurrentDescendantServices(\laabs::getToken("ORGANIZATION")->orgId);
+
         foreach ($archives as $archive) {
             $archive->finalDispositionDesc = $this->view->translator->getText(
                 $archive->finalDisposition,
@@ -221,6 +207,10 @@ class archive
                 "recordsManagement/messages"
             );
 
+            $archive->restituable = false;
+            if ($archive->status == 'preserved' && in_array($archive->originatorOrgRegNumber, $descendantServices)) {
+                $archive->restituable = true;
+            }
 
             $archive->archivalProfileName = null;
             if (!is_null($archive->archivalProfileReference)) {
@@ -242,21 +232,29 @@ class archive
                 $archive->noRetention = true;
             }
 
+            if (
+                $archive->status == 'disposed'
+                || $archive->status == 'error'
+                || $archive->status == 'restituted'
+                || $archive->status == 'transfered'
+            ) {
+                $archive->statusModif = true;
+            }
+
             if (isset($orgsByRegNumber[$archive->originatorOrgRegNumber])) {
                 $archive->originatorOrgName = $orgsByRegNumber[$archive->originatorOrgRegNumber]->displayName;
 
                 try {
-                    if (
+                    /*if (
                         $archive->status == 'disposed'
                         || $archive->status == 'error'
                         || $archive->status == 'restituted'
                         || $archive->status == 'transfered'
                     ) {
                         $archive->hasRights = false;
-                    } else {
+                    } else {*/
                         $archive->hasRights = $archiveController->checkRights($archive);
-                        // $archive->hasRights = true;
-                    }
+                    //}
                 } catch (\Exception $e) {
                     $archive->hasRights = false;
                 }
@@ -579,7 +577,6 @@ class archive
 
         $this->view->translate();
 
-
         return $this->view->saveHtml();
     }
 
@@ -848,7 +845,53 @@ class archive
             $echec = count($result['error']);
         }
 
-        $archivesNumber = $echec+$success;
+        $archivesNumber = $echec + $success;
+        $this->translator->setCatalog('recordsManagement/messages');
+
+        $this->json->message = $message = "";
+
+        if ($archivesNumber > 1) {
+            if ($success) {
+                $message = '%1$s / %3$s archive(s) flagged for destruction.';
+                $message = $this->translator->getText($message);
+                $this->json->message .= $message;
+                $this->json->message .= "</br>";
+            }
+            if ($echec) {
+                (!empty($this->json->message)) ? $this->json->message .= "</br>" : "";
+                $message = '%2$s / %3$s archive(s) not eliminable.';
+                $message = $this->translator->getText($message);
+                $this->json->message .= $message;
+            }
+        } else {
+            if ($success) {
+                $this->json->message = 'The archive is flagged for destruction.';
+                $this->json->message = $this->translator->getText($this->json->message);
+            } else {
+                $this->json->message = 'The archive cannot be eliminated.';
+            }
+        }
+
+        $this->json->message = sprintf($this->json->message, $success, $echec, $archivesNumber);
+
+        return $this->json->save();
+    }
+
+    /**
+     * Serializer JSON for delete method
+     * @param array $result
+     *
+     * @return object JSON object with a status and message parameters
+     */
+    public function disposeBatch($result)
+    {
+        $echec = 0;
+        $success = 0;
+        $success = count($result['success']);
+        if (array_key_exists('error', $result)) {
+            $echec = count($result['error']);
+        }
+        $archivesNumber = $echec + $success;
         $this->translator->setCatalog('recordsManagement/messages');
 
         $this->json->message = $message = "";
@@ -1167,7 +1210,16 @@ class archive
         if (!empty($archive->descriptionObject)) {
             $this->getDescriptionHtml($archive);
             // Edit Metadata button is display only the archive status is 'preserved'
-            if ($archive->status == "preserved" && (isset($archive->messages) && $archive->messages[0]->schema != "mades")) {
+            if (
+                $archive->status == "preserved"
+                && (
+                    isset($archive->messages)
+                    && (
+                        $archive->messages[0]->schema != "seda"
+                        || $archive->messages[0]->schema != "seda2"
+                    )
+                )
+            ) {
                 $editMetadata = true;
             }
         }
@@ -1407,55 +1459,6 @@ class archive
         $this->view->setSource('hasDeliveryPrivilege', $hasDeliveryPrivilege);
         $this->view->setSource('hasTransferPrivilege', $hasTransferPrivilege);
         $this->view->setSource('hasModificationRequestPrivilege', $hasModificationRequestPrivilege);
-    }
-
-    /**
-     * Get the list of owner originators oranizations
-     * @param object $currentService The user's current service
-     *
-     * @return array The list of owner originators orgs
-     */
-    protected function getOwnerOriginatorsOrgs($currentService)
-    {
-        $originators = \laabs::callService('organization/organization/readIndex', null, 'isOrgUnit=true');
-
-        $userPositionController = \laabs::newController('organization/userPosition');
-        $orgController = \laabs::newController('organization/organization');
-
-        $owner = false;
-        $userServices = [];
-        $ownerOriginatorOrgs = [];
-
-        // Get all user services,  and check OWNER role on one of them
-        $userServiceOrgRegNumbers = array_merge(array($currentService->registrationNumber), $userPositionController->readDescandantService((string) $currentService->orgId));
-        foreach ($userServiceOrgRegNumbers as $userServiceOrgRegNumber) {
-            $userService = $orgController->getOrgByRegNumber($userServiceOrgRegNumber);
-            $userServices[] = $userService;
-            if (isset($userService->orgRoleCodes)) {
-                foreach ($userService->orgRoleCodes as $orgRoleCode) {
-                    if ($orgRoleCode == 'owner') {
-                        $owner = true;
-                        break;
-                    }
-                }
-            }
-        }
-        foreach ($userServices as $userService) {
-            foreach ($originators as $originator) {
-                if ($owner || $originator->registrationNumber == $userService->registrationNumber) {
-                    if (!empty((string) $originator->ownerOrgId) && !isset($ownerOriginatorOrgs[(string) $originator->ownerOrgId])) {
-                        $orgObject = \laabs::callService('organization/organization/read_orgId_', (string) $originator->ownerOrgId);
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId] = new \stdClass();
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId]->displayName = $orgObject->displayName;
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId]->orgId = $orgObject->orgId;
-                        $ownerOriginatorOrgs[(string) $orgObject->orgId]->originators = [];
-                    }
-                    $ownerOriginatorOrgs[$originator->ownerOrgId]->originators[] = $originator;
-                }
-            }
-        }
-
-        return $ownerOriginatorOrgs;
     }
 
     /**

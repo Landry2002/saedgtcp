@@ -31,7 +31,7 @@
     SetEnv LAABS_INSTANCE_NAME maarchRM
     SetEnv LAABS_APP maarchRM
     SetEnv LAABS_BUNDLES audit;auth;batchProcessing;contact;digitalResource;lifeCycle;organization;recordsManagement;filePlan;medona;mades;digitalSafe;Statistics;Collection
-    SetEnv LAABS_DEPENDENCIES repository;xml;html;localisation;datasource;sdo;json;fileSystem;notification;PDF;csrf;timestamp;csv
+    SetEnv LAABS_DEPENDENCIES repository;xml;html;localisation;datasource;sdo;json;fileSystem;notification;PDF;csrf;timestamp;csv;diff
     SetEnv LAABS_PRESENTATION maarchRM
     SetEnv SERVICE_CLIENT_TOKEN service
     SetEnv LAABS_SESSION_START Off
@@ -72,4 +72,12 @@
     #         Require valid-user
     #     </If>
     # </Directory>
+
+    ### AUTHENTICATION WITH SAML (AZURE AD) ### 
+    # SetEnv SIMPLESAMLPHP_CONFIG_DIR /var/www/laabs/data/maarchRM/conf/saml/config
+
+    # <Directory /var/www/simplesamlphp/www>
+    #     Require all granted
+    # </Directory>
+
 </VirtualHost>

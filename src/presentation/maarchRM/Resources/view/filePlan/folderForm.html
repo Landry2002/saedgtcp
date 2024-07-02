@@ -38,7 +38,6 @@
         load: function(folder) {
             $('#filePlanTree').addClass('hide');
             $('#filePlanMenu').css('visibility', 'hidden');
-
             $.each(folder, function(key, value) {
                 FolderForm.form.find('[name="'+key+'"]').not('[type="radio"]').val(value);
             })

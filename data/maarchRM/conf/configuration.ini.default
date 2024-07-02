@@ -167,6 +167,9 @@ descriptionSchemes = "{
 ; The path of resource export folder
 exportPath = "%laabsDirectory%/web/tmp"
 
+;number of archive to manage when sending batch
+batchSize = 500
+
 [audit]
 ; Send notifications on audit event
 ;notifications = "{
@@ -431,6 +434,13 @@ menu = "[
 ; Add stronger verification on user possibilities based on security level
 useSecurityLevel = false
 
+; If the saml authentication is activated in the vhost :
+; Path to simplesamlphp library 
+samlLibrariesDir = /var/www/simplesamlphp
+
+; Path of the claims returned by the adfs (by default http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name)
+samlIdentityClaims = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+
 ; Encryption algorithm (MD5, SHA256, SHA512...)
 passwordEncryption = SHA256
 
@@ -440,15 +450,16 @@ adminUsers = "['superadmin']"
 ; Allow the user to modify his or her information
 allowUserModification = true
 
-; Number of login attempts before the user account is locked. ignored if 0
-; Duration of validity for password. ignored if 0
-; Duration in hour of the generated password. ignored if 0
-; Minimum length for password. ignored if 0
-; Password must content non alphanumeric characters (On|Off, 0|1, true|false)
-; Password must content character digits from 0 to 9 (On|Off, 0|1, true|false)
-; Password must content mixed case alphabetic characters (On|Off, 0|1, true|false)
-; Time in second of the session
-; Lock time in seconds
+; Security parameters for password
+; loginAttempts :                Number of login attempts before the user account is locked. ignored if 0
+; passwordValidity :             Duration of validity for password. ignored if 0
+; newPasswordValidity :          Duration in hour of the generated password. ignored if 0
+; passwordMinLength :            Minimum length for password. ignored if 0
+; passwordRequiresSpecialChars : Password must content non alphanumeric characters (On|Off, 0|1, true|false)
+; passwordRequiresDigits :       Password must content character digits from 0 to 9 (On|Off, 0|1, true|false)
+; passwordRequiresMixedCase :    Password must content mixed case alphabetic characters (On|Off, 0|1, true|false)
+; sessionTimeout :               Time in second of the session
+; lockDelay :                    Lock time in seconds
 securityPolicy = "{
     'loginAttempts' : 3,
     'passwordValidity' : 0,
@@ -460,6 +471,8 @@ securityPolicy = "{
     'sessionTimeout' : 3600,
     'lockDelay' : 30
 }"
+
+passwordEmailContent = "Une demande de renouvellement du mot de passe associé à votre compte a été reçue. Utilisez le lien suivant %1$s qui est valable pendant %2$d heure(s)."
 
 ; User story available without privilege
 publicUserStory = "['app/*']"
@@ -827,6 +840,11 @@ tasks = "[
 ;        'taskId': '13',
 ;        'route' : 'recordsManagement/archives/readExtractfulltext',
 ;        'description' : 'Extraction plein texte'
+;    },
+;    {
+;       'taskId': '14',
+;       'route' : 'digitalResource/digitalResource/readCompleteness',
+;       'description' : 'Contrôle d\'exhaustivité de ressources'
 ;    }
 ;]"
 
@@ -841,8 +859,8 @@ Password                        = %password%
 
 ; Path to the UK National Archives DROID signature file for file format detection
 ; Droid signature files can be found at http://www.nationalarchives.gov.uk/aboutapps/pronom/droid-signature-files.htm
-signatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/DROID_SignatureFile_V97.xml"
-containerSignatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/container-signature-20201001.xml"
+signatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/DROID_SignatureFile_V116.xml"
+containerSignatureFile = "%laabsDirectory%/data/maarchRM/droidSignatureFiles/container-signature-20231127.xml"
 
 ; Path to libreOffice executable
 ;libreOfficeExecutable = "c:\Program Files (x86)\LibreOffice 5\program\soffice"

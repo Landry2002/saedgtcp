@@ -572,26 +572,37 @@ trait laabsAppTrait
 
     /**
      * Checks if a type name is a valid service name
-     * @param string $type The name of the type
      *
      * @return bool
      */
     public static function isServiceType($type)
     {
-        if (self::isScalarType($type)
+        // var_dump($type);
+        if (
+            self::isScalarType($type)
             || $type == 'resource'
             || $type == 'NULL'
             || substr($type, -2) == "[]"
         ) {
             return false;
         }
+        // var_dump($type->getName());
 
-        if ($type[0] == LAABS_NS_SEPARATOR) {
+        if (
+            is_string($type)
+            && $type[0] == LAABS_NS_SEPARATOR
+        ) {
+            $type = substr($type, 1);
+        } elseif (
+            !is_string($type)
+            && $type->getName() == LAABS_NS_SEPARATOR
+        ) {
             $type = substr($type, 1);
         }
 
+
         $root = strtok($type, LAABS_NS_SEPARATOR);
-        switch($root) {
+        switch ($root) {
             case LAABS_CORE:
             case LAABS_DEPENDENCY:
             case LAABS_BUNDLE:
@@ -606,10 +617,10 @@ trait laabsAppTrait
     /**
      * Get configuration section
      * @param string $section
-     * 
+     *
      * @return mixed
      */
-    public static function configuration($section=false)
+    public static function configuration($section = false)
     {
         $conf = \core\Configuration\Configuration::getInstance();
 
@@ -1095,7 +1106,7 @@ trait laabsAppTrait
     {
         if (isset($_SERVER['LAABS_CRYPT_KEY'])) {
             return (string) $_SERVER['LAABS_CRYPT_KEY'];
-        } 
+        }
 
         return "LAABS";
     }
@@ -1138,8 +1149,8 @@ trait laabsAppTrait
     public static function getOpensslVersionNumber(
         bool $patchAsNumber = false,
         bool $returnAsInt = false,
-        ?string $opensslVersionNumber = null
-    ) {
+        ?string $opensslVersionNumber = null,
+    ): string | int {
         if (is_null($opensslVersionNumber)) {
             $opensslVersionNumber = OPENSSL_VERSION_NUMBER;
         }
@@ -1478,6 +1489,17 @@ trait laabsAppTrait
     public static function getAuthModes()
     {
         return self::getList('LAABS_AUTH_MODES');
+    }
+
+    /**
+     * Get the simple SAML libraries
+     *
+     * @return string
+     */
+    public static function getSAMLlib()
+    {
+        $SAMLlib = isset($_SERVER['SAML_LIBRARIES_DIR']) ? $_SERVER['SAML_LIBRARIES_DIR'] : null;
+        return $SAMLlib;
     }
 
 }

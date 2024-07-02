@@ -380,7 +380,7 @@ class Openapi
 
             $reflectionAction = $actionRouter->action;
 
-            if ($returnType = $reflectionAction->getReturnType()) {
+            if ($returnType = (string) $reflectionAction->getReturnType()) {
                 $response = new \StdClass();
                 $this->getDescription($reflectionAction, $response);
                 

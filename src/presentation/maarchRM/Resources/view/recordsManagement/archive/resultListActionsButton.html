@@ -1,33 +1,43 @@
 <ul data-translate-catalog="recordsManagement/messages" class="dropdown-menu multipleActionMenu" role="menu" aria-labelledby="actions">
     <span id="resultListHtmlAuthorizedMenu">
-        <?merge hasModificationPrivilege.bool() ?>
-        <li class="editRetentionRule toto" data-type="retentionRule"><a href="#"><i class="fa fa-edit">&nbsp;</i>&nbsp;Modify retention rule</a></li>
-        <?merge hasModificationPrivilege.bool() ?>
-        <li class="editAccessRule" data-type="accessRule"><a href="#"><i class="fa fa-edit">&nbsp;</i>&nbsp;Modify access rule</a></li>
-        <?merge hasModificationOriginatorPrivilege.bool() ?>
-        <li class="editOriginator" data-type="editOriginator"><a href="#"><i class="fa fa-edit">&nbsp;</i>&nbsp;Modify originator service</a></li>
-        <?merge hasModificationPrivilege.bool() ?>
-        <li class="freeze" data-type="freeze"><a href="#"><i class="fa fa-lock">&nbsp;</i>&nbsp;Freeze</a></li>
-        <?merge hasModificationPrivilege.bool() ?>
-        <li class="unfreeze" data-type="unfreeze"><a href="#"><i class="fa fa-unlock">&nbsp;</i>&nbsp;Unfreeze</a></li>
-        <?merge hasModificationPrivilege.bool() ?>
-        <li class="divider"></li>
-        <?merge hasModificationRequestPrivilege.bool() ?>
-        <li class="requestModification" data-type="requestModification"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request a modification</a></li>
-        <?merge hasDestructionPrivilege.bool() ?>
-        <li class="flagForDestruction" data-type="flagForDestruction"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;Flag for destruction</a></li>
-        <?merge hasDestructionCancelPrivilege.bool() ?>
-        <li class="cancelDestruction" data-type="cancelDestruction"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
-        <?merge hasRestitutionPrivilege.bool() ?>
-        <li class="flagForRestitution" data-type="flagForRestitution"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Flag for restitution</a></li>
-        <?merge hasTransferPrivilege.bool() ?>
-        <li class="flagForTransfer" data-type="flagForTransfer"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Flag for transfer</a></li>
-        <?merge hasDestructionPrivilege.bool() ?>
-        <li class="divider"></li>
-        <?merge hasIntegrityCheckPrivilege.bool() ?>
-        <li class="checkHash" data-type="checkHash"><a href="#"><i class="fa fa-database">&nbsp;</i>&nbsp;Verify integrity</a></li>
-        <?merge hasDeliveryPrivilege.bool() ?>
-        <li class="divider"></li>
+        <span>
+            <?merge hasModificationPrivilege.bool() ?>
+            <li class="editRetentionRule toto" data-type="retentionRule"><a href="#"><i class="fa fa-edit">&nbsp;</i>&nbsp;Modify retention rule</a></li>
+            <?merge hasModificationPrivilege.bool() ?>
+            <li class="editAccessRule" data-type="accessRule"><a href="#"><i class="fa fa-edit">&nbsp;</i>&nbsp;Modify access rule</a></li>
+            <?merge hasModificationOriginatorPrivilege.bool() ?>
+            <li class="editOriginator" data-type="editOriginator"><a href="#"><i class="fa fa-edit">&nbsp;</i>&nbsp;Modify originator service</a></li>
+            <?merge hasModificationPrivilege.bool() ?>
+            <li class="freeze" data-type="freeze"><a href="#"><i class="fa fa-lock">&nbsp;</i>&nbsp;Freeze</a></li>
+            <?merge hasModificationPrivilege.bool() ?>
+            <li class="unfreeze" data-type="unfreeze"><a href="#"><i class="fa fa-unlock">&nbsp;</i>&nbsp;Unfreeze</a></li>
+            <?merge hasModificationPrivilege.bool() ?>
+            <li class="divider"></li>
+            <?merge hasModificationRequestPrivilege.bool() ?>
+            <li class="requestModification" data-type="requestModification"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request a modification</a></li>
+            <?merge hasDestructionPrivilege.bool() ?>
+            <li class="flagForDestruction" data-type="flagForDestruction"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;Flag for destruction</a></li>
+            <?merge hasDestructionCancelPrivilege.bool() ?>
+            <li class="cancelDestruction" data-type="cancelDestruction"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
+            <?merge hasRestitutionPrivilege.bool() ?>
+            <li class="flagForRestitution" data-type="flagForRestitution"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Flag for restitution</a></li>
+            <?merge hasTransferPrivilege.bool() ?>
+            <li class="flagForTransfer" data-type="flagForTransfer"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Flag for transfer</a></li>
+            <?merge hasDestructionPrivilege.bool() ?>
+            <li class="divider"></li>
+            <?merge hasIntegrityCheckPrivilege.bool() ?>
+            <li class="checkHash" data-type="checkHash"><a href="#"><i class="fa fa-database">&nbsp;</i>&nbsp;Verify integrity</a></li>
+            <?merge hasDeliveryPrivilege.bool() ?>
+            <li class="divider"></li>
+            <?merge hasDestructionCancelPrivilege.bool() ?>
+            <li class="cancelDestructionBatch" data-type="cancelDestructionBatch"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
+        </span>
+        <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
     </span>
-    <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
+    <span id="resultListHtmlAuthorizedMenuBatch">
+            <?merge hasDestructionPrivilege.bool() ?>
+            <li class="flagForDestructionBatch" data-type="flagForDestructionBatch"><a href="#"><i class="fa fa-trash">&nbsp;</i>&nbsp;Destruction of all archives</a></li>
+            <?merge hasRestitutionPrivilege.bool() ?>
+            <li class="flagForRestitutionBatch" data-type="flagForRestitutionBatch"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Restitution of all archives</a></li>
+    </span>
 </ul>

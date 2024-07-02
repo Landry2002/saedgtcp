@@ -1,8 +1,53 @@
-# Migration 2.9.7
-### Ajout
-Dans le vhost, ajout du paramètre
+# Migration 3.0
+
+## OPENSSL
+MaarchRM est maintenant compatible avec openssl 3.
+
+## PHP
+La version recommandée de php pour maarchRM est désormais php 8.1
+
+## Schéma SQL
+
+Voir le fichier spécifique
+
+    laabs/data/maarchRM/sql/pgsql/migrationV2.9_V3.0.sql
+
+## Vhost
+### Nouvelle dépendance diff
+
+Les fichiers de configuration de l'hôte virtuel et des scripts en ligne de commande doivent être modifiés afin d'ajouter
+la dépendance de comparaison de données `diff`: 
+
+```
+SetEnv LAABS_DEPENDENCIES repository;xml;html;localisation;datasource;sdo;json;fileSystem;notification;PDF;csrf;timestamp;csv;diff
+```
+### Taille limite de body
+Ajout de la directive LimitRequestBody à une valeur de 0. Cette directive permet à l'utilisateur de passer n'importe quelle valeur dans le corps d'une requête.  
+Cette valeur était à 0 avant apache 2.4.53, et ne devait donc pas être configuré.  
+Une fois cette diretive ajouté, le serveur apache doit être redémarré.  
 ```LimitRequestBody 0```
-afin de pouvoir verser des fichiers de plus d'1 Go (pour les versions d'Apache supérieur ou égale à 2.4.54)
+## Supprimer le cache de l'utilitaire de détection de format
+
+Un correctif appliqué dans le module nécessite de supprimer les fichiers générés lors de la première exécution.
+Ils sont localisés dans le répertoire `dependency/fileSystem/plugins/fid/cache`.
+
+Supprimez tous les fichiers présents dans ce répertoire.
+
+## Configuration
+### Fichiers droid et signature
+Les fichiers droid et signature on été mis à jour dans le fichier de configuration 
+
+### Ajout d'une nouvelle directive batchSize
+Sous la partie [recordsManagement], ajout d'une nouvelle directive **batchSize**, qui permet de limiter le nombre d'objets à traiter lorsque le système réalise des opérations de type batch.
+Cette directive accepte une valeur de type entier et est fixée apr défaut à 500
+
+### SAML
+ Ajout de deux nouveaux paramètres dans la partie [auth] en cas de connexion à l'apllication via SAML.  
+**samlLibrariesDir** pour le chemin vers le répertoire où se trouve simplesamlphp  
+**samlIdentityClaims** pour le chemin vers la déclaration retourné par l'adfs
+
+### Email
+Ajout d'une nouvelle directive **passwordEmailContent** pour spécifier le contenu du message lors pour un renouvellement de mot de passe  
 
 # Migration 2.9
 

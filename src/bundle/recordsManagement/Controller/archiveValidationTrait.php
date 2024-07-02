@@ -254,8 +254,10 @@ trait archiveValidationTrait
         }
 
         $currentUserService = \laabs::getToken("ORGANIZATION");
-        if (is_null($currentUserService->orgRoleCodes)
-        || !in_array('owner', $currentUserService->orgRoleCodes)) {
+        if (
+            is_null($currentUserService->orgRoleCodes)
+            || !in_array('owner', $currentUserService->orgRoleCodes)
+        ) {
             $checkRights = $this->checkRights($archive);
         }
 
@@ -419,7 +421,13 @@ trait archiveValidationTrait
         $finfo = new \finfo();
         $digitalResource->mimetype = $finfo->file($filename, FILEINFO_MIME_TYPE);
 
-        $formatDetection = strrpos($this->currentServiceLevel->control, "formatDetection") === false ? false : true;
+        $formatDetection = false;
+        $formatValidation = false;
+        if (!is_null($this->currentServiceLevel->control)) {
+            $formatDetection = strrpos($this->currentServiceLevel->control, "formatDetection") === false ? false : true;
+            $formatValidation = strrpos($this->currentServiceLevel->control, "formatValidation") === false ? false : true;
+        }
+
         if ($formatDetection) {
             $format = $this->pronomFormatController->identifyFormat($filename);
 
@@ -428,12 +436,16 @@ trait archiveValidationTrait
             }
         }
 
-        $formatValidation = strrpos($this->currentServiceLevel->control, "formatValidation") === false ? false : true;
         if ($formatValidation) {
             $validation = $this->pronomFormatController->validateFormat($filename);
             if (!$validation !== true && is_array($validation)) {
                 unlink($filename);
-                throw new \core\Exception\BadRequestException("Invalid format attachments for %s", 404, null, [$digitalResource->fileName]);
+                throw new \core\Exception\BadRequestException(
+                    "Invalid format attachments for %s",
+                    404,
+                    null,
+                    [$digitalResource->fileName]
+                );
             }
         }
         unlink($filename);

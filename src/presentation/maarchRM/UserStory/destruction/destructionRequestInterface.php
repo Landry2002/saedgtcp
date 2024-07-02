@@ -33,6 +33,50 @@ interface destructionRequestInterface
     public function readDestructionRequest();
 
     /**
+     * Delete archive according to search term
+     *
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     *
+     * @uses recordsManagement/archives/updateDisposearchivesBatch
+     * @return recordsManagement/archive/disposeBatch
+     */
+    public function updateRecordsmanagementDisposebatch(
+        $archiveId = null,
+        $profileReference = null,
+        $status = null,
+        $archiveName = null,
+        $agreementReference = null,
+        $archiveExpired = null,
+        $finalDisposition = null,
+        $originatorOrgRegNumber = null,
+        $description = null,
+        $text = null,
+        $archiverArchiveId = null,
+        $maxResults = null,
+        $retentionRuleCode = null,
+        $originatorOwnerOrgId = null,
+        $depositStartDate = null,
+        $depositEndDate = null,
+        $partialRetentionRule = null,
+        $depositorOrgRegNumber = null,
+        $originatorOwnerOrgName = null,
+        $identifier = null,
+        $comment = null,
+        $format = null
+    );
+
+    /**
      * Flag archives for disposal
      * @param array  $archiveIds The archives ids
      * @param string $comment    The comment of destruction request

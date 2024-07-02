@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -41,6 +42,8 @@ class userAuthentication
      **/
     protected $securityPolicy;
 
+    protected $sdoFactory;
+
     /**
      * Constructor
      * @param object $sdoFactory         The user model
@@ -81,14 +84,6 @@ class userAuthentication
 
         // Set token
         $this->setToken($userLogin, $tokenDuration);
-
-        // Require password change
-        if ($this->securityPolicy['passwordValidity'] && $this->securityPolicy["passwordValidity"] != 0) {
-            $diff = ($userLogin->lastLogin->getTimestamp() - $userAccount->passwordLastChange->getTimestamp()) / $tokenDuration;
-            if ($diff > $this->securityPolicy['passwordValidity']) {
-                throw \laabs::newException('auth/userPasswordChangeRequestException');
-            }
-        }
 
         if ($userAccount->passwordChangeRequired == true) {
             \laabs::setToken('TEMP-AUTH', $userLogin, $tokenDuration);
@@ -204,6 +199,24 @@ class userAuthentication
         }
 
         // Check locked
+        $this->verifyLocked($userAccount);
+
+        // Login success, update user account values
+        $userLogin->badPasswordCount = 0;
+        $userLogin->locked = false;
+        $userLogin->lockDate = null;
+        $userLogin->tokenDate = null;
+        $userLogin->lastLogin = $currentDate;
+        $this->verifyValidity($userAccount, $userLogin);
+
+        $this->sdoFactory->update($userLogin, 'auth/account');
+
+        return $userLogin;
+    }
+
+    private function verifyLocked($userAccount)
+    {
+        $currentDate = \laabs::newTimestamp();
         if ($userAccount->locked == true) {
             if (
                 !isset($this->securityPolicy['lockDelay']) // No delay while locked
@@ -218,17 +231,19 @@ class userAuthentication
                 );
             }
         }
+    }
 
-        // Login success, update user account values
-        $userLogin->badPasswordCount = 0;
-        $userLogin->locked = false;
-        $userLogin->lockDate = null;
-        $userLogin->tokenDate = null;
-        $userLogin->lastLogin = $currentDate;
-
-        $this->sdoFactory->update($userLogin, 'auth/account');
-
-        return $userLogin;
+    private function verifyValidity($userAccount, $userLogin)
+    {
+        if ($this->securityPolicy['passwordValidity'] && $this->securityPolicy["passwordValidity"] != 0) {
+            $userLastPasswordChange = $userAccount->passwordLastChange->getTimestamp();
+            $now = new \DateTime('now');
+            $dayInSeconds = 24 * 3600;
+            $NbDaysSinceLastPasswordModification = ($now->getTimestamp() - $userLastPasswordChange) / $dayInSeconds;
+            if ($NbDaysSinceLastPasswordModification > $this->securityPolicy['passwordValidity']) {
+                throw \laabs::newException('auth/userPasswordValidityExpiredRequestException');
+            }
+        }
     }
 
     /**
@@ -344,5 +359,18 @@ class userAuthentication
 
         \laabs::unsetToken("AUTH");
         \laabs::unsetToken("ORGANIZATION");
+
+        // Redirect to SSO disconnect is saml is enabled
+        $authModes = \laabs::getAuthModes();
+        if (in_array(LAABS_SAML_AUTH, $authModes)) {
+            $samlLib = \laabs::configuration('auth')['samlLibrariesDir'];
+            if (!is_file($samlLib . '/lib/_autoload.php')) {
+                throw new \Exception("Could not find saml autoload file '$samlLib/lib/_autoload.php'");
+            }
+            require_once($samlLib . '/lib/_autoload.php');
+            $as = new \SimpleSAML\Auth\Simple('default-sp');
+            header('Location: ' . $as->getLogoutURL());
+            exit;
+        }
     }
 }

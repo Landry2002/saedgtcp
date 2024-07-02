@@ -527,9 +527,19 @@ class laabs
      */
     public static function parseClass($name)
     {
-        if ($name[0] == LAABS_NS_SEPARATOR) {
-            $name = substr($name, 1);
+        if (!is_string($name)) {
+            if (
+                class_exists($name)
+                && get_class($name) === 'ReflectionMethod'
+            ) {
+                $name = $name->getName();
+            }
         }
+        // var_dump(LAABS_NS_SEPARATOR);
+        // exit;
+        // if ($name[0] == LAABS_NS_SEPARATOR) {
+        //     $name = substr($name, 1);
+        // }
         $steps = explode(LAABS_NS_SEPARATOR, $name);
         $parser = array();
         /*
@@ -975,7 +985,7 @@ class laabs
 
         $secure = (isset($_SERVER['LAABS_SECURE_COOKIE']) && $_SERVER['LAABS_SECURE_COOKIE'] == "On");
 
-        setcookie($cookieName, $cookieToken, $expirationTime, '/', null, $secure, $httpOnly);
+        setcookie($cookieName, $cookieToken, $expirationTime, '/', "", $secure, $httpOnly);
 
         $GLOBALS["TOKEN"][$name] = json_decode($jsonToken);
 
@@ -1025,7 +1035,7 @@ class laabs
             foreach (openssl_get_cipher_methods() as $method) {
                 if (strtolower($cipher) == strtolower($method)) {
                     $message_padded = $string;
-                     $paddingLength = openssl_cipher_iv_length($cipher);
+                    $paddingLength = openssl_cipher_iv_length($cipher);
                     if (strlen($message_padded) % $paddingLength) {
                         $message_padded = str_pad(
                             $message_padded,

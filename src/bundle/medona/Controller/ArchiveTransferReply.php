@@ -29,7 +29,6 @@ namespace bundle\medona\Controller;
  */
 class ArchiveTransferReply extends abstractMessage
 {
-
     /**
      * Send a new transfer reply
      * @param string $transferMessage The request message identifier
@@ -53,10 +52,14 @@ class ArchiveTransferReply extends abstractMessage
         $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
         $message->replyCode = $replyCode;
+        $message->originatorOrgRegNumbers = $transferMessage->originatorOrgRegNumbers;
 
-        $message->reference = $transferMessage->reference.'_Reply_'.date("Y-m-d_H-i-s");
+        $message->reference = $transferMessage->reference . '_Reply_' . date("Y-m-d_H-i-s");
 
-        $lifeCycleEvents = $this->lifeCycleJournalController->getObjectEvents($transferMessage->messageId, 'medona/message');
+        $lifeCycleEvents = $this->lifeCycleJournalController->getObjectEvents(
+            $transferMessage->messageId,
+            'medona/message'
+        );
         foreach ($lifeCycleEvents as $lifeCycleEvent) {
             $message->comment[] = $lifeCycleEvent->description;
         }
@@ -118,7 +121,10 @@ class ArchiveTransferReply extends abstractMessage
                 $archiveTransferReply->replyCode = $this->sendReplyCode($message->replyCode);
 
                 if (isset($message->requestReference)) {
-                    $archiveTransferReply->messageRequestIdentifier = \laabs::newInstance('medona/Identifier', $message->requestReference);
+                    $archiveTransferReply->messageRequestIdentifier = \laabs::newInstance(
+                        'medona/Identifier',
+                        $message->requestReference
+                    );
                 }
 
                 if (isset($message->operationDate)) {
@@ -149,6 +155,9 @@ class ArchiveTransferReply extends abstractMessage
             $message,
             $operationResult
         );
+
+        $certificateController = \laabs::newController("lifeCycle/Certificate");
+        $message->certificateArchiveId = $certificateController->createCertificate($message);
 
         $this->create($message);
 

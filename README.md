@@ -35,4 +35,4 @@ Ainsi, ce SAE s'appuie sur :
 * ISO 15489-1 : Information et documentation « Records Management »
 * ISO 14721 : Systèmes de transfert des informations et données spatiales - Système ouvert d'archivage d'information (SOAI, OAIS)
 * Archivage sécurisé – Cahier des charges SAE – 16 mai 2006 (SGDN / DCSSI / SDO / BCS)
-Norme NF Z42-020 : Spécifications fonctionnelles d’un composant Coffre-Fort Numérique destiné à la conservation d’informations numériques dans des conditions de nature à en garantir leur intégrité dans le temps.
+* Norme NF Z42-020 : Spécifications fonctionnelles d’un composant Coffre-Fort Numérique destiné à la conservation d’informations numériques dans des conditions de nature à en garantir leur intégrité dans le temps.

@@ -46,12 +46,12 @@ class journal
      * @param \dependency\localisation\TranslatorInterface $translator
      */
     public function __construct(
-            \dependency\html\Document $view,
-            \dependency\sdo\Factory $sdoFactory,
-            $eventsFormat,
-            \dependency\json\JsonObject $json,
-            \dependency\localisation\TranslatorInterface $translator)
-    {
+        \dependency\html\Document $view,
+        \dependency\sdo\Factory $sdoFactory,
+        $eventsFormat,
+        \dependency\json\JsonObject $json,
+        \dependency\localisation\TranslatorInterface $translator
+    ) {
         $this->view = $view;
         $this->sdoFactory = $sdoFactory;
         $this->eventsFormat = $eventsFormat;
@@ -80,7 +80,6 @@ class journal
         foreach ($eventTypes as $eventType) {
             $bundle = strtok($eventType, '/');
             $name = strtok('');
-
             switch ($bundle) {
                 case 'recordsManagement':
                     $domainLabel = 'Archive';
@@ -111,6 +110,10 @@ class journal
                 case 'digitalResource':
                     $objectType = 'digitalResource/repository';
                     $domainLabel = 'Repository';
+                    break;
+                case 'auth':
+                    $objectType = 'auth/account';
+                    $domainLabel = 'Security';
                     break;
             }
 
@@ -222,8 +225,10 @@ class journal
         }
 
         $hasReachMaxResults = false;
-        if (isset(\laabs::configuration('presentation.maarchRM')['maxResults'])
-            && $totalResults >= \laabs::configuration('presentation.maarchRM')['maxResults']) {
+        if (
+            isset(\laabs::configuration('presentation.maarchRM')['maxResults'])
+            && $totalResults >= \laabs::configuration('presentation.maarchRM')['maxResults']
+        ) {
             $hasReachMaxResults = true;
         }
 
@@ -276,14 +281,9 @@ class journal
     {
         $eventObject = new \stdClass();
 
-        foreach ($event as $key => $value) {
-            $newKey = $this->translator->getText($key, 'eventInfo');
-            $eventObject->$newKey = $value;
-        }
-
         $user = \laabs::callService('auth/userAccount/read_userAccountId_', $event->accountId);
 
-        $eventObject->accountDisplayName = $user->displayName.' ('.$user->accountName.')';
+        $eventObject->accountDisplayName = $user->displayName . ' (' . $user->accountName . ')';
 
         $this->translator->setCatalog('lifeCycle/messages');
 
@@ -293,10 +293,66 @@ class journal
 
         // check event type to add button "download certificate"
         $hasCertificatePrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "journal/certificate");
-        $eventsToCertificate = ['recordsManagement/deposit', 'recordsManagement/integrityCheck', 'recordsManagement/destruction'];
+        $eventsToCertificate = [
+            'recordsManagement/deposit',
+            'recordsManagement/integrityCheck',
+            'recordsManagement/destruction'
+        ];
 
         if ($hasCertificatePrivilege && in_array($event->eventType, $eventsToCertificate)) {
             $eventObject->hasCertificate = true;
+        }
+
+        foreach ($event as $key => $value) {
+            if ($key == 'dataChanges') {
+                $nonScalarValueLabel = $this->translator->getText('nonScalarValue', 'eventInfo');
+                $dataChanges = json_decode($value);
+                $value = [];
+                foreach ($dataChanges as $i => $dataChange) {
+                    if (is_object($dataChange[2])) {
+                    }
+                    switch ($dataChange[0]) {
+                        case 'add':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'add',
+                                'after' => is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        case 'remove':
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'remove',
+                                'before' =>  is_scalar($dataChange[2]) ? $dataChange[2] : $nonScalarValueLabel
+                            ];
+                            break;
+                        case 'modification':
+                            $before = $nonScalarValueLabel;
+                            $after = $nonScalarValueLabel;
+                            if (is_scalar($dataChange[2]->values[0][2])) {
+                                $before = null;
+                                $after = null;
+                                if (isset($dataChange[2]->values[0][2])) {
+                                    $before = $dataChange[2]->values[0][2];
+                                }
+                                if (isset($dataChange[2]->values[1][2])) {
+                                    $after = $dataChange[2]->values[1][2];
+                                }
+                            }
+                            $value[] = (object) [
+                                'name' => $this->translator->getText($dataChange[1], 'eventInfo'),
+                                'type' => 'modification',
+                                'before' => $before,
+                                'after' => $after
+                            ];
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            $newKey = $this->translator->getText($key, 'eventInfo');
+            $eventObject->$newKey = $value;
         }
 
         $this->json->load($eventObject);

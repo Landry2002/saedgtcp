@@ -36,6 +36,13 @@ interface journalInterface
     public function readList();
 
     /**
+     * Run an integrity check on every journal
+     *
+     * @action  lifeCycle/journal/checkCompleteIntegrity
+     */
+    public function readCompleteintegritycheck();
+
+    /**
      * Get the current journal
      * @param id      $journalId The journal identifier
      * @param integer $offset    The reading offset
@@ -56,8 +63,17 @@ interface journalInterface
     /**
      * Check integrity 
      * @param string $archiveId
-     * 
+     *
      * @action lifeCycle/journal/checkIntegrity
      */
     public function checkIntegrity($archiveId);
+
+    /**
+     * Read a cetificate
+     *
+     * @param  string $archiveId [description]
+     *
+     * @action lifeCycle/Certificate/read
+     */
+    public function readCertificate($archiveId);
 }

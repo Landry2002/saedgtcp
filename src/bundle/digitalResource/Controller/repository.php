@@ -128,8 +128,10 @@ class repository
      */
     public function getById($repositoryId)
     {
-        $repository = $this->sdoFactory->read("digitalResource/repository", $repositoryId);
-        $repository->parameters = json_decode($repository->parameters);
+        $repository = $this->sdoFactory->read("digitalResource/repository", (string) $repositoryId);
+        if (!empty($repository->parameters)) {
+            $repository->parameters = json_decode($repository->parameters);
+        }
 
         return $repository;
     }
@@ -143,6 +145,9 @@ class repository
     public function openRepository($repositoryId)
     {
         $repository = $this->sdoFactory->read("digitalResource/repository", $repositoryId);
+        if (is_null($repository->parameters)) {
+            $repository->parameters = '';
+        }
         $repository->parameters = json_decode($repository->parameters);
 
         $repositoryService = $this->getService($repository);

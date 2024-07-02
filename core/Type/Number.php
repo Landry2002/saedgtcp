@@ -1,12 +1,12 @@
 <?php
+
 namespace core\Type;
+
 /**
  * Class for Numbers
  */
-class Number
-    implements \JsonSerializable
+class Number implements \JsonSerializable
 {
-    
     protected $value;
 
     protected $decimals = 0;
@@ -22,7 +22,7 @@ class Number
      * @param string $decimalSep
      * @param string $thousandsSep
      */
-    public function __construct($value, $decimals=false, $decimalSep=false, $thousandsSep=false)
+    public function __construct($value, $decimals = false, $decimalSep = false, $thousandsSep = false)
     {
         if (!is_numeric($value)) {
             throw new \core\Exception("Invalid number '$value'");
@@ -59,7 +59,7 @@ class Number
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->__toString();
     }
@@ -90,7 +90,7 @@ class Number
      * 
      * @return string
      */
-    public function format($decimals=false, $decimalSep=false, $thousandsSep=false)
+    public function format($decimals = false, $decimalSep = false, $thousandsSep = false)
     {
         if ($decimals === false) {
             $decimals = (integer) $this->decimals;

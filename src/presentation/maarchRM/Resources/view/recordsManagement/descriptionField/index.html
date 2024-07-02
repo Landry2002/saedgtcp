@@ -5,7 +5,7 @@ This file is part of the digitalResource package.
 For the full copyright and license information, please view the LICENSE
 file that was distributed with this source code.
 #-->
-<div id="contain" >
+<div id="contain">
     <div class="container-fluid" data-translate-catalog="recordsManagement/descriptionField">
         <div class="page-header">
             <h1>
@@ -104,7 +104,13 @@ file that was distributed with this source code.
                                 <input type="text" class="form-control" name="label" placeholder="Label"/>
                             </div>
                         </div>
-
+                        <div class="form-group" id="gdprLabel">
+                            <label id="gdprToggle" class="col-md-2 control-label">Sensitive data</label>
+                            <div class="col-md-8">
+                                <input type="checkbox" name="sensitiveData" id="sensitiveDataCheked" data-toggle="toggle">
+                            </div>
+                        </div>
+                    
                         <!-- Keyword -->
                         <div class="form-group hide" id="keywordDefaultValue">
                             <label class="col-md-2 control-label">Default value</label>
@@ -146,7 +152,6 @@ file that was distributed with this source code.
                                     </label>
                                 </div>
                                 <br>
-                                
                             </div>
                         </div>
                         <div class="form-group hide" id="keywordEnumForm" data-translate-catalog="recordsManagement/descriptionField">
@@ -206,15 +211,15 @@ file that was distributed with this source code.
 
                         <!-- Date -->
                         <div class="form-group hide" id="defaultTodayDateGroup">
-                            <label id="toggleText" class="col-md-2 control-label">Today's date by default</label>
+                            <label id="todayDateDefaultToggle" class="col-md-2 control-label">Today's date by default</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="defaultTodayDate" id="defaultTodayDate" data-toggle="toggle" >
+                                <input type="checkbox" class="disableToggle" name="defaultTodayDate" id="defaultTodayDate" data-toggle="toggle">
                             </div>
                         </div>
                         <div class="form-group hide" id="dateWithTimeGroup">
-                            <label id="toggleText" class="col-md-2 control-label">With time</label>
+                            <label id="dateWithTimeToggle" class="col-md-2 control-label">With time</label>
                             <div class="col-md-8">
-                                <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime" data-toggle="toggle" >
+                                <input type="checkbox" class="disableToggle" name="dateWithTime" id="dateWithTime" data-toggle="toggle">
                             </div>
                         </div>
                     </form>
@@ -248,6 +253,11 @@ file that was distributed with this source code.
 
 <script type="text/javascript">
 
+    $('#sensitiveDataCheked').bootstrapToggle({
+        on: 'Oui',
+        off: 'Non',
+    });
+
     $("#descriptionField_formBtn").on('click', "#descriptionField_formCancelBtn", function () {
         clearForm();
     });
@@ -255,10 +265,9 @@ file that was distributed with this source code.
     $("#descriptionField_tableList").on('click', '.extendedDescriptionField', function () {
         clearForm();
     });
-
     $("#descriptionField_tableList").on('click', '.editDescriptionField', function () {
         var descriptionFieldName = $(this).attr("data-descriptionFieldName");
-
+        
         $("#descriptionField_tableList > button").prop("disabled", true);
 
         $.ajax({
@@ -270,10 +279,16 @@ file that was distributed with this source code.
                     clearForm();
                     $("#descriptionField_formModifyBtn").removeClass("hide");
                     $("#descriptionField_formSaveBtn").addClass("hide")
+                    if(response.descriptionField.sensitiveData == true ) {
+                        $('#sensitiveDataCheked').bootstrapToggle('on');
+                    } else {
+                        $('#sensitiveDataCheked').bootstrapToggle('off');
+                    }
+
                     mergeForm(response.descriptionField);
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -282,12 +297,7 @@ file that was distributed with this source code.
     });
 
     $("#descriptionField_tableList").on('click', '.deleteDescriptionField', function () {
-        /*if (!confirm($("#message_confirmDelete").text())) {
-            return;
-        }*/
-
         var descriptionFieldName = $(this).attr("data-descriptionFieldName");
-
         $("#descriptionField_tableList > button").prop("disabled", true);
 
         $.ajax({
@@ -300,7 +310,7 @@ file that was distributed with this source code.
                     load('/descriptionFields');
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -315,11 +325,11 @@ file that was distributed with this source code.
 
         var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
 
-        if(!data.descriptionField.name) {
+        if (!data.descriptionField.name) {
             gritter.show($("#message_requiredFields").text(), false);
         }
 
-        if(!pattern.test(data.descriptionField.name)) {
+        if (!pattern.test(data.descriptionField.name)) {
             return;
         }
 
@@ -340,7 +350,7 @@ file that was distributed with this source code.
                     load('/descriptionFields');
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -352,17 +362,16 @@ file that was distributed with this source code.
 
         var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
 
-        if(!pattern.test(data.descriptionField.name)) {
+        if (!pattern.test(data.descriptionField.name)) {
             return;
         }
-
+            
         if (!checkRequiredFields(data.descriptionField)) {
             gritter.show($("#message_requiredFields").text(), false);
             return;
         }
-
         $.ajax({
-            url: '/descriptionField/'+data.descriptionField.name,
+            url: '/descriptionField/' + data.descriptionField.name,
             type: 'PUT',
             data: JSON.stringify(data),
             dataType: 'json',
@@ -373,7 +382,7 @@ file that was distributed with this source code.
                     load('/descriptionFields');
                 }
             },
-            error    : function(response) {
+            error: function (response) {
                 gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
             }
         });
@@ -383,7 +392,7 @@ file that was distributed with this source code.
         var label = $(this).closest(".list-group-item").find('.keywordEnumeration').text();
 
         $(this).closest(".list-group-item").remove();
-        $('#keywordSelectDefault').find('[value="'+label+'"]').remove();
+        $('#keywordSelectDefault').find('[value="' + label + '"]').remove();
 
         var nbResult = $("#keywordEnumList").find(".list-group-item").length;
         if (nbResult == 0) {
@@ -410,11 +419,11 @@ file that was distributed with this source code.
             option = $("<option></option>").val(inputAddEnumeration).text(inputAddEnumeration);
         }
         template.find(".keywordEnumeration")
-                .text(inputAddEnumeration)
-                .attr('data-Enumeration', inputAddEnumeration)
-                .attr('data-EnumNames', inputAddEnumName);
+            .text(inputAddEnumeration)
+            .attr('data-Enumeration', inputAddEnumeration)
+            .attr('data-EnumNames', inputAddEnumName);
         template.find(".keywordEnumName")
-                .text(inputAddEnumName);
+            .text(inputAddEnumName);
 
         $("#keywordEnumList").append(template);
         $('#keywordDefaultValue').addClass('hide');
@@ -427,33 +436,33 @@ file that was distributed with this source code.
     });
 
     // Properties form
-    $('input[type=radio][name=type]').on('change', function() {
+    $('input[type=radio][name=type]').on('change', function () {
         var type = $(this).val();
         $('#keywordDefaultValue, #textPropertyDefaultValue, #numberPropertyDefaultValue, #booleanPropertyDefaultValue, #keywordInputModeForm, #keywordRefForm, #keywordSelectDefault, #dateWithTimeGroup, #defaultTodayDateGroup, #keywordEnumForm').addClass('hide');
         $('#keywordEnumList').empty();
         $('#keywordSelectDefault').find("[name='defaultValue'] option:not(:first)").remove();
 
         switch (type) {
-            case "name" :
+            case "name":
                 $('#keywordInputModeForm').removeClass('hide');
                 $('#keywordDefaultValue').removeClass('hide');
                 $('#keywordDefault').prop('checked', true);
                 break;
 
-            case "text" :
+            case "text":
                 $('#textPropertyDefaultValue').removeClass('hide');
                 break;
 
-            case "date" :
+            case "date":
                 $('#dateWithTimeGroup').removeClass('hide');
                 $('#defaultTodayDateGroup').removeClass('hide');
                 break;
 
-            case "number" :
+            case "number":
                 $('#numberPropertyDefaultValue').removeClass('hide');
                 break;
 
-            case "boolean" :
+            case "boolean":
                 $('#booleanPropertyDefaultValue').removeClass('hide');
                 break;
         }
@@ -481,7 +490,6 @@ file that was distributed with this source code.
         $('#keywordDefaultValue, #keywordSelectDefault, #textPropertyDefaultValue, #numberPropertyDefaultValue, #booleanPropertyDefaultValue, #descriptionField_formModifyBtn, #dateWithTimeGroup, #defaultTodayDateGroup, #keywordEnumForm').addClass('hide');
 
         $('#descriptionField_formSaveBtn').removeClass('hide');
-        
         $("#keywordSelectDefault").find("select").empty();
         $("#keywordSelectDefault").find("select").append('<option></option>');
 
@@ -492,21 +500,22 @@ file that was distributed with this source code.
     }
 
     function mergeForm(descriptionField) {
-        $('#documentDescriptionPropertiesType').find('input[type=radio][name=type][value='+descriptionField.type+']').parent().addClass("active");
+        $('#documentDescriptionPropertiesType').find('input[type=radio][name=type][value=' + descriptionField.type + ']').parent().addClass("active");
         $('#propertyLabel').find('input').val(descriptionField.label);
-        $('#fieldName').find('input').val(descriptionField.name).attr("disabled",true);
+        $('#fieldName').find('input').val(descriptionField.name).attr("disabled", true);
         let formGroup = $('#fieldName').closest('.form-group');
         formGroup.removeClass('has-error');
         formGroup.removeClass('has-success');
+     
         switch (descriptionField.type) {
-            case "text" :
+            case "text":
                 $('#textPropertyDefaultValue').removeClass('hide');
                 $('#textPropertyDefaultValue').find("input").val(descriptionField.default);
                 break;
 
-            case "name" :
+            case "name":
                 $("#keywordInputModeForm").removeClass("hide");
-                
+
                 var hasEnum = false;
                 if (descriptionField.enumeration !== "" && descriptionField.enumeration !== null && descriptionField.enumeration !== undefined) {
                     hasEnum = true;
@@ -517,7 +526,7 @@ file that was distributed with this source code.
                     $('#inputAddEnumName').hide();
 
                     $('#keywordValueList').prop('checked', true);
-                    
+
                     if (descriptionField.enumNames !== "" && descriptionField.enumNames !== null && descriptionField.enumNames !== undefined) {
                         hasEnumNames = true;
                         $('#keywordKeyValueList').prop('checked', true);
@@ -546,10 +555,9 @@ file that was distributed with this source code.
                     $("#keywordEnumForm").addClass("hide");
                     $('#keywordDefault').prop('checked', true);
                 }
-
                 break;
 
-            case "date" :
+            case "date":
                 $('#dateWithTimeGroup').removeClass('hide');
                 $('#defaultTodayDateGroup').removeClass('hide');
                 if (descriptionField.format == 'datetime') {
@@ -560,17 +568,17 @@ file that was distributed with this source code.
                 }
                 break;
 
-            case "number" :
+            case "number":
                 $('#numberPropertyDefaultValue').removeClass('hide');
                 $('#numberPropertyDefaultValue').find("input").val(descriptionField.default);
                 break;
 
-            case "boolean" :
+            case "boolean":
                 $('#booleanPropertyDefaultValue').removeClass('hide');
                 $('#booleanPropertyDefaultValue').find('.active').removeClass("active");
 
                 if (descriptionField.default == 1 || descriptionField.default == 0) {
-                    $('#booleanPropertyDefaultValue').find('[value="'+descriptionField.default+'"]').parent().addClass("active");
+                    $('#booleanPropertyDefaultValue').find('[value="' + descriptionField.default + '"]').parent().addClass("active");
                 } else {
                     $('#booleanPropertyDefaultValue').find('[value=""]').parent().addClass("active");
                 }
@@ -582,7 +590,7 @@ file that was distributed with this source code.
         var requiredFields = ["name", "label", "type"];
 
         var error = 0;
-        $.each(requiredFields, function( i, val ) {
+        $.each(requiredFields, function (i, val) {
             if (descriptionField[val] == null || descriptionField[val] == "undefined" || descriptionField[val] == "") {
                 error++;
                 return;
@@ -596,18 +604,18 @@ file that was distributed with this source code.
         return true;
     }
 
-    function serialize () {
+    function serialize() {
         var type = $('.active > input[type=radio][name=type]').val();
 
         var field = {
-            name         : $('#fieldName').find('input').val(),
-            label        : $('#propertyLabel').find('input').val(),
-            type         : type,
+            name: $('#fieldName').find('input').val(),
+            label: $('#propertyLabel').find('input').val(),
+            type: type,
+            sensitiveData: $("#sensitiveDataCheked").prop('checked'),
         };
 
-
         // Default value
-        switch(field['type']) {
+        switch (field['type']) {
             case "name":
                 field = serializeName(field);
                 break;
@@ -633,7 +641,7 @@ file that was distributed with this source code.
 
             case "date":
                 if ($('#dateWithTime').prop('checked') === true) {
-                    field['format'] ='datetime';
+                    field['format'] = 'datetime';
                 }
                 if ($('#defaultTodayDate').prop('checked') === true) {
                     field['default'] = "now";
@@ -672,12 +680,12 @@ file that was distributed with this source code.
         return field;
     }
 
-    $("#descriptionField_formContent").on("keyup","[name='fieldName']", function(){
+    $("#descriptionField_formContent").on("keyup", "[name='fieldName']", function () {
         var input = $(this);
         var pattern = new RegExp("^[A-Za-z0-9_]*[A-Za-z0-9]$");
         var formGroup = input.closest('.form-group');
 
-        if(!input.val()) {
+        if (!input.val()) {
             formGroup.removeClass('has-error');
             formGroup.removeClass('has-success');
         } else if (pattern.test(input.val())) {
@@ -687,7 +695,7 @@ file that was distributed with this source code.
         }
     });
 
-    $('#keywordInputModeForm .radio').on('change', function(e) {
+    $('#keywordInputModeForm .radio').on('change', function (e) {
         var value = $(this).find('input').val();
         switch (value) {
             case 'keywordValueList':
@@ -730,6 +738,4 @@ file that was distributed with this source code.
         }
 
     });
-
-
 </script>

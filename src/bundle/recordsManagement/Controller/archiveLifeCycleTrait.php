@@ -85,7 +85,6 @@ trait archiveLifeCycleTrait
             }
         } else {
             $eventItems['address'] = $archive->storagePath;
-
             $res = $this->lifeCycleJournalController->logEvent(
                 $type,
                 'recordsManagement/archive',
@@ -139,7 +138,11 @@ trait archiveLifeCycleTrait
 
         $serviceLevel = $this->serviceLevelController->getByReference($archive->serviceLevelReference);
 
-        if (strrpos($serviceLevel->control, "logConsultation") === false) {
+        if (
+            isset($serviceLevel->control)
+            && (!is_null($serviceLevel->control))
+            && strrpos($serviceLevel->control, "logConsultation") === false
+        ) {
             return;
         }
 
@@ -259,14 +262,14 @@ trait archiveLifeCycleTrait
      *
      * @return mixed The created event or the list of created event
      */
-    public function logDestruction($archive, $operationResult = true)
+    public function logDestruction($archive, $operationResult = true, $eventInfo = false)
     {
         return $this->logLifeCycleEvent(
             $type = 'recordsManagement/destruction',
             $archive,
             $operationResult,
             false,
-            false,
+            $eventInfo,
             true,
             true
         );
@@ -453,10 +456,14 @@ trait archiveLifeCycleTrait
      */
     public function logMetadataModification($archive, $operationResult = true)
     {
-        $eventInfo = array(
+        $diffService = \laabs::newService('dependency/diff/Diff');
+        $eventInfo = [
             'originatorOrgRegNumber' => $archive->originatorOrgRegNumber,
             'archiverOrgRegNumber' => $archive->archiverOrgRegNumber,
-        );
+        ];
+        if (!empty($archive->dataChanges)) {
+            $eventInfo['dataChanges'] = (string) json_encode($archive->dataChanges);
+        }
 
         return $this->logLifeCycleEvent(
             $type = 'recordsManagement/metadataModification',
@@ -579,5 +586,30 @@ trait archiveLifeCycleTrait
     public function logMetadataConsultation($archive, $operationResult = true)
     {
         return $this->logLifeCycleEvent('recordsManagement/metadataConsultation', $archive, $operationResult);
+    }
+
+    /**
+     * Log an archive resource hash migration
+     * @param digitalResource/digitalResource $resource          The resouce
+     * @param object                          $prevhash          The previous hash and algo
+     * @param recordsManagement/archive       $archive           The archive
+     * @param bool                            $operationResult   The operation result
+     *
+     * @return mixed The created event or the list of created event
+     */
+    public function logHashMigration($resource, $prevHash, $archive, $operationResult = true)
+    {
+        $eventInfo = [];
+        $eventInfo['migratedHashAlgorithm'] = $prevHash->hashAlgorithm;
+        $eventInfo['migratedHash'] = $prevHash->hash;
+    
+        return $this->logLifeCycleEvent(
+            $type = 'recordsManagement/hashMigration',
+            $archive,
+            $operationResult,
+            $resource,
+            $eventInfo,
+            $logDigitalResources = true
+        );
     }
 }

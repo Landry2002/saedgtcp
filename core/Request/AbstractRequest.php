@@ -178,6 +178,24 @@ abstract class AbstractRequest
                         return new remoteAuthentication($_SERVER['REMOTE_USER'], $_SERVER['AUTH_TYPE']);
                     }
                     break;
+                case LAABS_SAML_AUTH:
+                    $samlLib = \laabs::configuration('auth')['samlLibrariesDir'];
+                    if (!is_file($samlLib . '/lib/_autoload.php')) {
+                        throw new \Exception("File '$samlLib/lib/_autoload.php' was not found on the server.");
+                    }
+                    require_once($samlLib . '/lib/_autoload.php');
+                    $as = new \SimpleSAML\Auth\Simple('default-sp');
+                    $as->requireAuth();
+                    
+                    $attributes = $as->getAttributes();
+                    $attribute = \laabs::configuration('auth')['samlIdentityClaims'];
+                    $login = $attributes[$attribute][0];
+                    if (empty($login)) {
+                        throw new \Exception("Authentication failed : Attribute $attribute was not found in the XML returned by the IDP.");
+                    }
+                    return new samlAuthentication($login);
+                    
+                    break;
             }
         }
     }

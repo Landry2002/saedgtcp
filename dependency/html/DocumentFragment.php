@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -17,21 +18,22 @@
  * You should have received a copy of the GNU Lesser General Public License
  * along with dependency html.  If not, see <http://www.gnu.org/licenses/>.
  */
+
 namespace dependency\html;
+
 /**
  * undocumented class
  *
  * @package Dependency_Html
- * 
+ *
  * @author  Cyril Vazquez <cyril.vazquez@maarch.org>
  */
-class DocumentFragment
-    extends \dependency\xml\DocumentFragment
+class DocumentFragment extends \dependency\xml\DocumentFragment
 {
     /**
      * Appendh Html content to the fragment
      * @param string $source The html source content
-     * 
+     *
      * @return bool
      */
     public function appendHtml($source)
@@ -40,13 +42,15 @@ class DocumentFragment
 
         // Add html contents to a wrapper
         $htmlWrapperId = \laabs\uniqid();
-        $htmlWrapper = "<div id='$htmlWrapperId'>" . utf8_decode($source) . '</div>';
+        // utf8_decode is deprecated in php8.2 cf. https://php.watch/versions/8.2/utf8_encode-utf8_decode-deprecated
+        $htmlWrapper = "<div id='$htmlWrapperId'>" . mb_convert_encoding($source, 'ISO-8859-1', 'UTF-8') . '</div>';
 
         // Load html contents with DOM (Html parser required)
         $hdoc = new \DOMDocument("1.0", "UTF-8");
         $hdoc->loadHTML($htmlWrapper);
 
-        // Save all nodes append to wrapper into XML to re-append it (XML parser this time... because it is the only parser available on fragment)
+        // Save all nodes append to wrapper into XML to re-append it
+        // (XML parser this time... because it is the only parser available on fragment)
         $children = $hdoc->getElementById($htmlWrapperId)->childNodes;
         $result = false;
         foreach ($children as $child) {
@@ -61,11 +65,11 @@ class DocumentFragment
 
         return $result;
     }
-    
+
     /**
      * Appendh Html resource file contents to the fragment
      * @param string $resource The html source uri
-     * 
+     *
      * @return bool
      */
     public function appendHtmlFile($resource)
@@ -80,7 +84,7 @@ class DocumentFragment
 
         return $this->appendHtml($source);
     }
-    
+
     /**
      * Clone the Html node with its plugins
      * @param bool $deep clone with chil nodes
@@ -91,7 +95,7 @@ class DocumentFragment
     {
         $clonedNode = parent::cloneNode($deep);
         $this->ownerDocument->addPlugins($this);
-        
+
         return $clonedNode;
     }
 }

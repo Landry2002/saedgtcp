@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Trait for model management
  */
@@ -507,12 +508,15 @@ trait laabsModelTrait
      */
     public static function cast($sourceValue, $typeName, $messageType = false)
     {
+        if (is_null($typeName)) {
+            $typeName = '';
+        }
         // Cast php types
         switch (strtolower($typeName)) {
             // PHP types
             case 'integer':
             case 'int':
-                return (integer) $sourceValue;
+                return (int) $sourceValue;
 
             case 'boolean':
             case 'bool':
@@ -536,7 +540,7 @@ trait laabsModelTrait
 
                     case is_scalar($sourceValue):
                         return self::createTempStream((string) $sourceValue);
-                    
+
                     default:
                         return self::createTempStream('');
                 }
@@ -721,7 +725,6 @@ trait laabsModelTrait
 
         // Unknown type
         return $sourceValue;
-
     }
 
     /**
@@ -777,7 +780,7 @@ trait laabsModelTrait
                     $vars = $e->getVariables();
                     $vars = array_merge($vars, $context);
                     $e->setVariables($vars);
-                    
+
                     throw $e;
                 }
             }
@@ -904,19 +907,25 @@ trait laabsModelTrait
             // Built-in php type
             default:
                 return self::isScalarType($typename);
-
         }
     }
 
     /**
      * Checks if a type name is scalar
-     * @param string $type The name of the type
      *
      * @return bool
      */
     public static function isScalarType($type)
     {
-        return in_array(strtolower($type), self::$scalarTypes);
+        // var_dump($type);
+        // var_dump($type->getName());
+        // var_dump($type->getParameters());
+        // exit;
+        if (is_string($type)) {
+            return in_array(strtolower($type), self::$scalarTypes);
+        }
+        $typeName = $type->getName() ?? null;
+        return in_array(strtolower($typeName), self::$scalarTypes);
     }
 
     /**
@@ -930,8 +939,6 @@ trait laabsModelTrait
         if (self::isScalar($value)) {
             return true;
         }
-
-
     }
 
     /**
@@ -951,7 +958,7 @@ trait laabsModelTrait
             return null;
         }
 
-        return $classParser[LAABS_BUNDLE].LAABS_URI_SEPARATOR.$classParser[LAABS_MODEL];
+        return $classParser[LAABS_BUNDLE] . LAABS_URI_SEPARATOR . $classParser[LAABS_MODEL];
     }
 
     /**
@@ -1096,6 +1103,9 @@ trait laabsModelTrait
         }
 
         // Validate array type
+        if (is_null($parameterType)) {
+            $parameterType = '';
+        }
         if ($parameterType == "array" || substr($parameterType, -2) == "[]") {
             if (!is_array($parameterValue)) {
                 self::triggerValidationError('Invalid array data type', $context);
@@ -1228,6 +1238,9 @@ trait laabsModelTrait
         }
 
         // Validate array type
+        if (is_null($propertyType)) {
+            $propertyType = '';
+        }
         if (substr($propertyType, -2) == "[]") {
             if (!is_array($propertyValue)) {
                 self::triggerValidationError('Invalid data type', $context);

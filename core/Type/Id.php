@@ -38,6 +38,11 @@ class Id
         $this->id = \laabs\uniqid($prefix);
     }
 
+    public function getId()
+    {
+        return (string) $this->id;
+    }
+
     /**
      * Get string
      * @return string
@@ -51,7 +56,7 @@ class Id
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->__toString();
     }

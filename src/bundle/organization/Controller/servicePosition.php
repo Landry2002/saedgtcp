@@ -42,7 +42,7 @@ class servicePosition extends abstractPosition
             return array();
         }
 
-        $positions =  $this->sdoFactory->find('organization/servicePosition', "serviceAccountId = '".$accountToken->accountId."'");
+        $positions =  $this->sdoFactory->find('organization/servicePosition', "serviceAccountId = '" . $accountToken->accountId . "'");
 
         \laabs::setToken("ORGANIZATION", $positions[0], \laabs::configuration("auth")['securityPolicy']['sessionTimeout']);
 
@@ -68,7 +68,7 @@ class servicePosition extends abstractPosition
         $serviceAccountController = \laabs::newController("auth/serviceAccount");
         $serviceAccount = $serviceAccountController->read($serviceAccountId);
         $servicePosition->accountName = $serviceAccount->accountName;
-        
+
         $organization = $this->sdoFactory->read("organization/organization", $servicePosition->orgId);
         $servicePosition->organization = $organization;
 

@@ -1,12 +1,12 @@
 <?php
+
 namespace core\Type;
+
 /**
  * Class for names
  */
-class Name
-    implements \JsonSerializable
+class Name implements \JsonSerializable
 {
-    
     protected $name;
 
     /**
@@ -35,10 +35,8 @@ class Name
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->__toString();
     }
-
-
 }

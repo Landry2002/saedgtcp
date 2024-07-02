@@ -59,12 +59,14 @@ class XPath
      * @param string $prefix
      * @param string $xmlns
      */
-    public function registerNamespace($prefix, $xmlns)
+    public function registerNamespace($prefix, $xmlns): bool
     {
         if (!in_array($xmlns, (array) $this->namespaces)) {
             $this->namespaces[$prefix] = $xmlns;
-            parent::registerNamespace($prefix, $xmlns);
+            return parent::registerNamespace($prefix, $xmlns);
         }
+
+        return false;
     }
 
     /**
@@ -75,7 +77,7 @@ class XPath
      * 
      * @return \DOMNodeList
      */
-    public function query($expr, \DOMNode $context=null, $registerNodeNS=true) 
+    public function query($expr, \DOMNode $context = null, $registerNodeNS = true): mixed
     {
         $hash = md5($expr);
         if (!isset($GLOBALS[$hash])) {
@@ -90,23 +92,23 @@ class XPath
      * @param string   $expr           The query
      * @param \DOMNode $context        The context node
      * @param boolean  $registerNodeNS Register the node namespace
-     * 
+     *
      * @return \DOMNodeList
      */
-    public function evaluate($expr, \DOMNode $context=null, $registerNodeNS=true) 
+    public function evaluate($expr, \DOMNode $context = null, $registerNodeNS = true): mixed
     {
         $hash = md5($expr);
         if (!isset($GLOBALS[$hash])) {
             $GLOBALS[$hash] = $this->emulateFunctions($expr);
         }
-        
+
         return parent::evaluate($GLOBALS[$hash], $context, $registerNodeNS);
     }
 
     /**
      * Escape/protect/quote a xpath expression
      * @param string $expr The expression
-     * 
+     *
      * @return string
      */
     public function quote($expr)

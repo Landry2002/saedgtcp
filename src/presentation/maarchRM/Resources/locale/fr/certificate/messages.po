@@ -1,0 +1,30 @@
+# certificate/messages
+# Language: fr
+# Content-Type: text/plain; charset=UTF-8
+
+msgid "ArchiveTransferReply"
+msgstr "Attestation de versement"
+
+msgid "ArchiveDestructionNotification"
+msgstr "Attestation de destruction"
+
+msgid "ArchiveRestitution"
+msgstr "Attestation de restitution"
+
+msgid "ArchiveConversionRequest"
+msgstr "Attestation de conversion"
+
+msgid "Archiver : "
+msgstr "Service d'archive : "
+
+msgid "Operation Type : "
+msgstr "Type d'opération : "
+
+msgid "Related archive(s) : "
+msgstr "Archive(s) liée(s) : "
+
+msgid "Identifier : "
+msgstr "Identifiant : "
+
+msgid "Operation date : "
+msgstr "Date de l'opération : "

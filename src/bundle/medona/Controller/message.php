@@ -280,9 +280,9 @@ class message
             if ($size == 1) {
                 $queryParts[] = $query[0];
             } elseif ($size == 2) {
-                $queryParts[] = '('.$query[0].' AND '.$query[1].')';
+                $queryParts[] = '(' . $query[0] . ' AND ' . $query[1] . ')';
             } else {
-                $queryParts[] = '('.$query[0].' AND '.$query[1].' AND '.$query[2].')';
+                $queryParts[] = '(' . $query[0] . ' AND ' . $query[1] . ' AND ' . $query[2] . ')';
             }
         }
         if ($archivalAgreement) {
@@ -377,17 +377,23 @@ class message
             if (!empty($clause)) {
                 $queryParts[] =
                     '('
-                    .\laabs\implode(') OR (', $clause)
-                    .')';
+                    . \laabs\implode(') OR (', $clause)
+                    . ')';
             }
         }
 
         $currentServiceOrgRegNumber = $currentService->registrationNumber;
-        $queryParts[] = "(recipientOrgRegNumber= :currentServiceOrgRegNumber 
-        OR senderOrgRegNumber= :currentServiceOrgRegNumber)";
+        $queryParts[] = "("
+            . "recipientOrgRegNumber= :currentServiceOrgRegNumber "
+            . "OR senderOrgRegNumber= :currentServiceOrgRegNumber "
+            . "OR originatorOrgRegNumbers = '" . $currentServiceOrgRegNumber . "' "
+            . "OR originatorOrgRegNumbers = '" . $currentServiceOrgRegNumber . "*' "
+            . "OR originatorOrgRegNumbers = '*" . $currentServiceOrgRegNumber . "*' "
+            . "OR originatorOrgRegNumbers = '*" . $currentServiceOrgRegNumber . "'"
+        . ")";
         $queryParams['currentServiceOrgRegNumber'] = $currentServiceOrgRegNumber;
 
-        return '('.implode(') and (', $queryParts).')';
+        return '(' . implode(') and (', $queryParts) . ')';
     }
 
     /**

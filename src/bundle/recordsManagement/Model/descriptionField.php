@@ -87,4 +87,10 @@ class descriptionField
      * @var string
      */
     public $pattern;
+
+    /**
+     * @var boolean
+     * @notempty
+     */
+    public $sensitiveData;
 }

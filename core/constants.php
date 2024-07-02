@@ -138,6 +138,7 @@ const LAABS_BASIC_AUTH = "basic";
 const LAABS_DIGEST_AUTH = "digest";
 const LAABS_APP_AUTH = "app";
 const LAABS_REMOTE_AUTH = "remote";
+const LAABS_SAML_AUTH = "saml";
 
 // TOKENS
 // Operations

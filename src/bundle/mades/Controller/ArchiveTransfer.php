@@ -93,7 +93,26 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             );
         }
 
+        $this->receiveOriginators($message);
+
         return $message;
+    }
+
+    protected function receiveOriginators($message)
+    {
+        $originatorOrgRegNumbers = [];
+        if (!empty($message->object->dataObjectPackage)) {
+            foreach ($message->object->dataObjectPackage->descriptiveMetadata as $archive) {
+                if (
+                    !empty($archive->filing)
+                    && !empty($archive->filing->activity)
+                    && !in_array($archive->filing->activity, $originatorOrgRegNumbers)
+                ) {
+                    $originatorOrgRegNumbers[] = $archive->filing->activity;
+                }
+            }
+        }
+        $message->originatorOrgRegNumbers = \laabs::newTokenList($originatorOrgRegNumbers);
     }
 
     protected function receiveAttachments($message)
@@ -340,7 +359,11 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             // Get file format information
             $fileInfo = new \stdClass();
 
-            if (strpos($serviceLevel->control, 'formatDetection') !== false) {
+            if (
+                isset($serviceLevel->control)
+                && (!is_null($serviceLevel->control))
+                && strpos($serviceLevel->control, 'formatDetection') !== false
+            ) {
                 $format = $pronomFormatController->identifyFormat($filepath);
                 if (!$format) {
                     $this->sendError(
@@ -362,7 +385,11 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             }
 
             // Validate format
-            if (strpos($serviceLevel->control, 'formatValidation') !== false) {
+            if (
+                isset($serviceLevel->control)
+                && (!is_null($serviceLevel->control))
+                && strpos($serviceLevel->control, 'formatValidation') !== false
+            ) {
                 $validation = $pronomFormatController->validateFormat($filepath);
                 if (!$validation !== true && is_array($validation)) {
                     $this->sendError(
@@ -746,11 +773,6 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                 $digitalResource->mimetype = $binaryDataObject->format->mimetype;
             }
 
-            if (isset($binaryDataObject->messageDigest)) {
-                $digitalResource->hash = $binaryDataObject->messageDigest->content;
-                $digitalResource->hashAlgorithm = $binaryDataObject->messageDigest->algorithm;
-            }
-
             if (isset($binaryDataObject->fileInformation->filename)) {
                 $digitalResource->fileName = $binaryDataObject->fileInformation->filename;
             } elseif (isset($binaryDataObject->attachment->filename)) {
@@ -765,6 +787,27 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             } elseif (isset($binaryDataObject->attachment->uri)) {
                 $handler = fopen($binaryDataObject->attachment->uri, 'r');
                 $digitalResource->setHandler($handler);
+            }
+
+            if (isset($binaryDataObject->messageDigest)) {
+                if (
+                    strtolower($binaryDataObject->messageDigest->content)
+                    != strtolower(
+                        \laabs\hash_stream(
+                            $binaryDataObject->messageDigest->algorithm,
+                            $digitalResource->gethandler()
+                        )
+                    )
+                ) {
+                    throw new \core\Exception\BadRequestException(
+                        "Calculated hash does for %s does not match with file provided",
+                        207,
+                        null,
+                        $digitalResource->fileName ?? ""
+                    );
+                }
+                $digitalResource->hash = $binaryDataObject->messageDigest->content;
+                $digitalResource->hashAlgorithm = $binaryDataObject->messageDigest->algorithm;
             }
 
             $messageDir = dirname($message->path);

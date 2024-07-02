@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Laabs Error class
  * @package core
@@ -9,10 +10,8 @@ namespace core;
  * Class Error
  * Represents a PHP or business error triggered by the script
  */
-class Error
-    implements \JsonSerializable
+class Error implements \JsonSerializable
 {
-
     /* Constants */
 
     /* Properties */
@@ -153,51 +152,52 @@ class Error
 
         $this->message = vsprintf($this->format, $this->variables);
     }
-    
+
     /**
-     * Get the error code.
-     * 
+     * Get the error code
+     *
      * @return string The code
      */
     public function getCode()
     {
         return $this->code;
     }
-    
+
     /**
      * Get the filename where the error occured.
-     * 
+     *
      * @return string The file name
      */
     public function getFile()
     {
         return $this->file;
     }
-    
+
     /**
      * Get the line number where the error occured.
-     * 
+     *
      * @return int The line number
      */
     public function getLine()
     {
         return $this->line;
     }
-    
+
     /**
      * Get the context of data when the error occured
-     * 
+     *
      * @return array The array of variables available in the scope
      */
     public function &getContext()
     {
         return $this->context;
     }
-   
+
     /**
      * Magic method for string conversion
      * @return string
      */
+    #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         return get_object_vars($this);

@@ -226,7 +226,7 @@ class Type
      * Get the parent type name
      * @return string
      */
-    public function getExtensionName()
+    public function getExtensionName(): string
     {
         return $this->extension;
     }
@@ -265,7 +265,7 @@ class Type
      * Get the fully qualified name
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->uri;
     }
@@ -282,14 +282,15 @@ class Type
     /**
      * Get a property definition
      * @param string $name The name of the property to get
-     * 
+     *
      * @return \core\Reflection\Property The property definition object
      */
+    #[\ReturnTypeWillChange]
     public function getProperty($name)
     {
         if (empty($this->properties)) {
             $rProperty = parent::getProperty($name);
-        
+
             $property = new Property($rProperty->name, $this->name, $this);
         } else {
             $property = $this->properties[$name];
@@ -301,10 +302,10 @@ class Type
     /**
      * Get all property definitions
      * @param int $filter A bitmask of property modifiers
-     * 
+     *
      * @return array of \core\Reflection\Property The property definition objects
      */
-    public function getProperties($filter=null)
+    public function getProperties($filter = null): array
     {
         
         if (empty($this->properties)) {

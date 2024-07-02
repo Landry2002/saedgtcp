@@ -85,10 +85,10 @@ trait archiveAccessTrait
         $checkAccess = true,
         $maxResults = null
     ) {
-        if(is_null($originatorArchiveId)) {
+        if (is_null($originatorArchiveId)) {
             $originatorArchiveId = $archiverArchiveId;
         }
-        
+
         $accountController = \laabs::newController('auth/userAccount');
         $accountController->isAuthorized('user');
 
@@ -633,7 +633,7 @@ trait archiveAccessTrait
 
         $archive->contents = $this->sdoFactory->find(
             "recordsManagement/archive",
-            "parentArchiveId='".(string) $archive->archiveId."'"
+            "parentArchiveId='" . (string) $archive->archiveId . "'"
         );
 
         if ($archive->contents) {
@@ -651,7 +651,7 @@ trait archiveAccessTrait
 
         $archives = $this->sdoFactory->find(
             "recordsManagement/archive",
-            "parentArchiveId='".(string) $archiveId."'"
+            "parentArchiveId='" . (string) $archiveId . "'"
         );
 
         foreach ($archives as $archive) {
@@ -934,14 +934,32 @@ trait archiveAccessTrait
             $userService = $this->organizationController->getOrgByRegNumber($userServiceOrgRegNumber);
 
             // User orgUnit is owner
-            if (isset($userService->orgRoleCodes) && (strpos((string) $userService->orgRoleCodes, 'owner') !== false) && $ownerIsSuperUser) {
+            if (
+                isset($userService->orgRoleCodes)
+                && (
+                    !is_null($userService->orgRoleCodes)
+                    && strpos((string) $userService->orgRoleCodes, 'owner') !== false
+                )
+                && $ownerIsSuperUser
+            ) {
                 return true;
             }
 
             // Archiver or Originator
-            if ($userServiceOrgRegNumber == (string) $archive->archiverOrgRegNumber
-                || $userServiceOrgRegNumber == (string) $archive->originatorOrgRegNumber) {
+            if (
+                $userServiceOrgRegNumber == (string) $archive->archiverOrgRegNumber
+                || $userServiceOrgRegNumber == (string) $archive->originatorOrgRegNumber
+            ) {
                 return true;
+            }
+
+            // USER ACCESS
+            if (!empty($archive->userOrgRegNumbers)) {
+                foreach ($archive->userOrgRegNumbers as $userOrgRegNumber) {
+                    if (\laabs\in_array($userOrgRegNumber, $userServiceOrgRegNumbers)) {
+                        return true;
+                    }
+                }
             }
 
             // If date is in the past, public communication is allowed

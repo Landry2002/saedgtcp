@@ -34,6 +34,7 @@ class authentication
     protected $accountId;
     protected $account;
     protected $accountAuth;
+    protected $requestToken;
 
     /**
      * Construct the observer
@@ -110,6 +111,21 @@ class authentication
                         try {
                             $userAuthenticationController = \laabs::newController('auth/userAuthentication');
                             $this->requestToken = $this->account = $userAuthenticationController->logRemoteUser($requestAuth->remoteUser);
+                            $this->accountId = $this->account->accountId;
+
+                            \laabs::kernel()->response->code = 307;
+                            \laabs::kernel()->response->setHeader('Location', '/');
+                            \laabs::kernel()->sendResponse();
+                            \laabs::kernel()->end();
+                        } catch (\Exception $e) {
+                            throw $e;
+                        }
+                        break;
+
+                    case LAABS_SAML_AUTH:
+                        try {
+                            $userAuthenticationController = \laabs::newController('auth/userAuthentication');
+                            $this->requestToken = $this->account = $userAuthenticationController->logRemoteUser($requestAuth->samlUser);
                             $this->accountId = $this->account->accountId;
 
                             \laabs::kernel()->response->code = 307;
@@ -288,8 +304,11 @@ class authentication
      */
     private function getAccountAuth()
     {
-        // Decode authentication object from JSON
-        $this->accountAuth = json_decode($this->account->authentication);
+        $this->accountAuth = null;
+        if (!is_null($this->account->authentication)) {
+            // Decode authentication object from JSON
+            $this->accountAuth = json_decode($this->account->authentication);
+        }
 
         // Create authentication object if not set
         if (empty($this->accountAuth)) {

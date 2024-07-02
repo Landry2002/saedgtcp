@@ -1380,8 +1380,20 @@ msgstr "Valider l'intégrité d'une adresse"
 msgid "digitalResource/repository/updateCheckintegrity"
 msgstr "Valider l'intégrité de toutes les ressources d'un dépôt"
 
-#msgid "organization/orgContact/createOrgcontact"
-#msgstr "Création d'un contact dans une organisation"
+msgid "digitalResource/digitalResource/updateHashBatch"
+msgstr "Migration de hash"
+
+msgid "digitalResource/format/readList"
+msgstr "Lecture de la liste des formats"
+
+msgid "lifeCycle/event/readCount"
+msgstr "Lecture du nombre d'un evenement"
+
+msgid "recordsManagement/archives/readCountList"
+msgstr "Lecture du nombre d'archives"
+
+msgid "organization/orgContact/createOrgcontact"
+msgstr "Création d'un contact dans une organisation"
 
 msgid "organization/orgContact/readOrgcontact_orgId_Org"
 msgstr "Lecture d'un contact en fonction de son organisation"
@@ -2333,3 +2345,192 @@ msgstr "%s archive(s) précedemment passée(s) selectionnée(s)"
 
 msgid "%s archive(s) extracted"
 msgstr "%s archive(s) extraite(s)"
+
+msgid "archivesPubliques/content/createCount"
+msgstr "Compte le nombre de résultats dans le registre AP"
+
+msgid "archivesPubliques/content/createSearch"
+msgstr "Recherche dans le registre AP"
+
+msgid "archivesPubliques/contentDescription/read_contentId_"
+msgstr "Lire une contenu de description"
+
+msgid "audit/event/readCount"
+msgstr "Comptage du nombre de recherhe d'un evenement d'audit"
+
+msgid "audit/event/readSearch"
+msgstr "Recherche d'un evenement d'audit"
+
+msgid "audit/event/read_eventId_"
+msgstr "Lecture d'un evenement d'audit"
+
+msgid "auth/publicUserStory/read"
+msgstr "Lecture des routes publics de l'application"
+
+msgid "auth/role/read_roleId_"
+msgstr "Lecture d'un role"
+
+msgid "auth/serviceAccount/readByRoute"
+msgstr "Lecture d'un compte de service par sa route"
+
+msgid "auth/serviceAccount/readSearch"
+msgstr "Recherche d'un compte de service"
+
+msgid "auth/serviceAccount/readSearchCount"
+msgstr "Comptage du nombre de services d'une recherche"
+
+msgid "batchProcessing/logScheduling/read_logId_"
+msgstr "Lecture d'un log de batch"
+
+msgid "batchProcessing/logScheduling/read_schedulingId__logDate_"
+msgstr "Lecture d'un retour de batch par sa date"
+
+msgid "Collection/Collection/readByUser"
+msgstr "Lecture des collection d'un utilisateur"
+
+msgid "Collection/Collection/update"
+msgstr "Mise à jour d'une collection"
+
+msgid "digitalResource/format/create"
+msgstr "Création d'un format de ressource numérique"
+
+msgid "digitalResource/format/delete"
+msgstr "Suppression d'un format de ressource numérique"
+
+msgid "digitalResource/format/readGetbypuid"
+msgstr "Lecture d'un format de ressource numérique par son puid"
+
+msgid "digitalResource/format/update"
+msgstr "Mise à jour d'un format de ressource numérique"
+
+msgid "digitalResource/pronomFormat/readFind"
+msgstr "Recherche de format pronom dans le registre pronom"
+
+msgid "digitalResource/repository/readFlawedAddresses"
+msgstr "Liste les adresses de stockage en défauts"
+
+msgid "lifeCycle/event/readCount"
+msgstr "Comptage des evenements du cycle de vie"
+
+msgid "lifeCycle/event/readSearch"
+msgstr "Recherche des évenements du cycle de vie"
+
+msgid "medona/archiveDelivery/readDeliveryProcessList"
+msgstr "Lecture des demandes de communication"
+
+msgid "medona/archiveDelivery/updateDelivery_message_process"
+msgstr "Traitement des demandes de communication"
+
+msgid "medona/ArchiveRestitution/read_messageId_exportArchive"
+msgstr "Export de la demande de resitution"
+
+msgid "medona/ArchiveRestitution/readValidationList"
+msgstr "Lecture des messages de validation de restitution"
+
+msgid "medona/ArchiveRestitution/update_messageId_acknowledge"
+msgstr "Acquittement des messages de restitution"
+
+msgid "medona/ArchiveRestitution/update_messageId_process"
+msgstr "Traitement des messages de restitution"
+
+msgid "medona/ArchiveTransfer/create"
+msgstr "Réception d'un message"
+
+msgid "medona/ArchiveTransfer/createSource"
+msgstr "Reception d'un message via connecteur"
+
+msgid "medona/ArchiveTransfer/readOutgoingtransfer_messageId_exportArchive"
+msgstr "Export d'une archive en transfert sortant"
+
+msgid "medona/ArchiveTransfer/updateOutgoingtransfer_messageId_acknowledge"
+msgstr "Acquittement d'une demande de transfert sortant"
+
+msgid "medona/archiveTransfer/updateOutgoingTransfer_messageId_process"
+msgstr "Traitement d'une demande de transfert sortant"
+
+msgid "medona/ArchiveTransfer/updateOutgoingtransfer_messageId_reject"
+msgstr "Rejet d'une demande de transfert sortant"
+
+msgid "medona/archiveTransfer/updateValidatedraft_messageId_"
+msgstr "Validation d'un bordereau de message en brouillon"
+
+msgid "medona/ArchiveTransferRequest/create"
+msgstr "Creation d'une demande de versement"
+
+msgid "medona/archiveTransferRequest/readHistory"
+msgstr "Lecture de l'historique des demande de versement"
+
+msgid "medona/archiveTransferRequest/readIncominglist"
+msgstr "Liste des bordereaux de demande de versement envoyés"
+
+msgid "medona/archiveTransferRequest/readOutgoinglist"
+msgstr "Liste des bordereaux de demande de transfert sortant"
+
+msgid "medona/archiveTransferRequest/updateRequestacceptance_messageId_"
+msgstr "Acceptation du bordereau de demande de transfert"
+
+msgid "medona/archiveTransferRequest/updateRequestrejection"
+msgstr "Rejet d'une demande de transfert sortant"
+
+msgid "medona/archiveTransferRequest/updateRequestvalidate_messageId_"
+msgstr "Validation d'un bordereau de validation de demande de transfert"
+
+msgid "medona/message/readDataObjectAttachmentsContent"
+msgstr "Lecture des données attachés au contenu d'un bordereau"
+
+msgid "organization/organization/readTodisplayOrgUnit"
+msgstr "Lecture des organisations à afficher"
+
+msgid "organization/organization/readTree"
+msgstr "Lecture de la liste des organisations"
+
+msgid "organization/organization/read_orgId_Changestatus_status_"
+msgstr "Modification du statut d'une organisation"
+
+msgid "organization/orgType/readList"
+msgstr "Lecture des types d'organisations"
+
+msgid "recordsManagement/archive/readAvailableoriginators"
+msgstr "Lecture des producteurs d'une archive"
+
+msgid "recordsManagement/archives/read"
+msgstr "Recherche d'archives"
+
+msgid "recordsManagement/archives/readCount"
+msgstr "Dénombrement des archives suite à une recherche"
+
+msgid "recordsManagement/archives/readCountList"
+msgstr "Dénombre le nombre d'archives listé"
+
+msgid "recordsManagement/archives/readList"
+msgstr "Liste les archives"
+
+msgid "recordsManagement/archives/updateArchivalProfile"
+msgstr "Mise à jour du profil d'archive"
+
+msgid "recordsManagement/archives/updateOriginator"
+msgstr "Mise à jour du producteur d'une archive"
+
+msgid "recordsManagement/code/createGenerate"
+msgstr "Génération d'un code barres"
+
+msgid "recordsManagement/descriptionField/read_name_Ref"
+msgstr "Lecture d'un champ de description"
+
+msgid "recordsManagement/descriptionField/update_name_Ref"
+msgstr "Mise à jour d'un champ de descripion"
+
+msgid "recordsManagement/log/countFind"
+msgstr "Dénombrement du nombre de log suite à une recherche"
+
+msgid "recordsManagement/log/readFind"
+msgstr "Recherche de logs"
+
+msgid "seda/ArchiveTransferComposition/updateGeneratedraft_messageId_"
+msgstr "Mise à jour du brouillon d'un bordereau de demande de versement SEDA"
+
+msgid "Statistics/Statistics/index"
+msgstr "Lecture de la liste des statistiques"
+
+msgid "Statistics/Statistics/retrieve"
+msgstr "Recupération des statistiques"

@@ -57,7 +57,7 @@ class filePlan
 
         $folders = $this->sdoFactory->find(
             'filePlan/folder',
-            "ownerOrgRegNumber=['".\laabs\implode("', '", $orgRegNumbers)."']",
+            "ownerOrgRegNumber=['" . \laabs\implode("', '", $orgRegNumbers) . "']",
             [],
             "name"
         );
@@ -81,13 +81,13 @@ class filePlan
     /**
      * Create a folder
      * @param filePlan/folder $folder The new folder
-     * 
+     *
      * @return string the new folder identifier
      */
     public function create($folder)
     {
         if ($this->exists($folder)) {
-            throw new \core\Exception\ConflictException("The folder already exists");
+            return $folder->folderId;
         }
 
         $folder->folderId = \laabs::newId();

@@ -1,13 +1,12 @@
 <?php
+
 namespace core\Type;
+
 /**
  * Class for integer type
  */
-class DateTime
-    extends \DateTime
-    implements \JsonSerializable
+class DateTime extends \DateTime implements \JsonSerializable
 {
-    
     protected $format;
 
     public $parts;
@@ -47,7 +46,7 @@ class DateTime
             // Timezone expressed in minutes in PHP <= 7.1 with shift TO UTC from tz (Europe/Paris = -60)
             // and seconds in PHP >= 7.2 whit shift FROM UTC to tz (Europe/Paris = 7200)
             if (version_compare(PHP_VERSION, '52', '<')) {
-                $this->parts['zone'] = -($this->parts['zone']*60);
+                $this->parts['zone'] = -($this->parts['zone'] * 60);
             }
         } elseif (!is_null($timezone)) {
             // Default value for timezone is local server timezone
@@ -58,13 +57,13 @@ class DateTime
 
             $this->parts['is_localtime'] = true;
             $offset = $timezone->getOffset();
-            if ($offset[0] == '-') {
+            if (mb_substr($offset, 0, 1) == '-') {
                 $hh = (int) substr($offset, 0, 3);
             } else {
                 $hh = (int) substr($offset, 0, 2);
             }
             $mm = substr($offset, -2, 2);
-            $this->parts['zone'] = ($hh*3600)+($mm*60);
+            $this->parts['zone'] = ($hh * 3600) + ($mm * 60);
         }
 
         if (!$format) {
@@ -80,7 +79,7 @@ class DateTime
      * Magic method to retrieve value
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return (string) $this->format();
     }
@@ -89,7 +88,7 @@ class DateTime
      * Serialize into json representation
      * @return string
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return (string) $this->format('c');
     }
@@ -97,10 +96,10 @@ class DateTime
     /**
      * Format date
      * @param string $format
-     * 
+     *
      * @return string
      */
-    public function format($format=null)
+    public function format($format = null): string
     {
         if (is_null($format)) {
             $format = $this->format;
@@ -113,10 +112,10 @@ class DateTime
      * Calculate the difference between the date and another
      * @param \DateTimeInterface $dateTime The date to compare
      * @param boolean            $absolute Calc in absolute or relative mode
-     * 
+     *
      * @return \core\Type\duration
      */
-    public function diff($dateTime, $absolute=null)
+    public function diff($dateTime, $absolute = false): \DateInterval
     {
         $interval = parent::diff($dateTime, $absolute);
 
@@ -129,20 +128,21 @@ class DateTime
     }
 
     /**
-     * Get the timezone object 
+     * Get the timezone object
+     *
      * @return TimeZone
      */
-    public function getTimeZone()
+    public function getTimeZone(): \DateTimeZone|false
     {
         $timezone = parent::getTimeZone();
 
-        return new TimeZone($timezone->getName());
+        return new \DateTimeZone($timezone->getName());
     }
 
     /**
      * Add a duration to the date annd return a new datetime object as the result
      * @param \duration $duration The duration to add
-     * 
+     *
      * @return mixed The new datetime object of same class
      */
     public function shift($duration)
@@ -155,7 +155,7 @@ class DateTime
     /**
      * Add a duration to the date annd return a new datetime object as the result
      * @param \duration $duration The duration to add
-     * 
+     *
      * @return mixed The new datetime object of same class
      */
     public function unshift($duration)

@@ -217,6 +217,19 @@ class message
     public $unitIdentifier;
 
     /**
+     * Message certificate identifier in recordsManagement/archive
+     * @var string
+     */
+    public $certificateArchiveId;
+
+    /**
+     * List originatorOrgRegNumbers
+     *
+     * @var tokenlist
+     */
+    public $originatorOrgRegNumbers;
+
+    /**
      * To string method
      * @return string The message reference
      */

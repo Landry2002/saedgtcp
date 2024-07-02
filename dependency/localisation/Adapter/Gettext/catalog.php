@@ -44,7 +44,9 @@ class catalog
      **/
     public function __construct($catalogUri, $lang)
     {
-        ini_set('auto_detect_line_endings', true);
+        if (version_compare(phpversion(), '8.1.0', '<')) {
+            ini_set('auto_detect_line_endings', true);
+        }
 
         // Load default catalog
         $defaultCatalogFile = LAABS_PRESENTATION.DIRECTORY_SEPARATOR.\laabs::getPresentation().DIRECTORY_SEPARATOR;

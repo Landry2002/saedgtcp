@@ -78,9 +78,7 @@
                             <div class="form-group">
                                 <label class="col-sm-3 control-label">Exclude reads</label>
                                 <div class="col-sm-9" data-toggle="buttons">
-                                    <label class="btn btn-primary active" id="exclude-reads-button">
-                                        <input type="checkbox" id="exclude-reads" checked="checked" value="1">Yes
-                                    </label>
+                                    <input type="checkbox" id="exclude-reads" name="exclude-reads" data-toggle="toggle" data-width="15">
                                 </div>
                             </div>
                             <!--div class="form-group">
@@ -107,9 +105,12 @@
     <span id="noAccountFound">No account found</span>
     <span id="selectAnEvent_text">Select an event</span>
 </div>
-    
+<script src="/public/js/bootstrap-toggle/bootstrap-toggle.js"></script>
 <script type="text/javascript">
-
+    $('#exclude-reads').bootstrapToggle({
+        on: 'Oui',
+        off: 'Non',
+    });
         /*$('#contain').ready(function() {
             $("#event").append($("#event option").remove().sort(function(a, b) {
                 var at = $(a).text(), bt = $(b).text();

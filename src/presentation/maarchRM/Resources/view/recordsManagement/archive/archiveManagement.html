@@ -55,20 +55,43 @@ $('#archiveList').on('click', '.viewArchive', function () {
 $('.multipleActionMenu').on('click', 'li', function() {
     var button = $(this);
     var type = button.data('type');
-    var selection = ArchivesAction.getSelectedArchives(type);
+    var isArchivesBatch = false;
+    if ($('#all_archives_actions').data('isactive')) {
+        isArchivesBatch = true;
+    }
 
-    if (selection === false) {
+    var selection = false;
+    if (!isArchivesBatch) {
+        selection = ArchivesAction.getSelectedArchives(type);
+    }
+    if (
+        selection === false
+        && isArchivesBatch === false
+    ) {
         return;
     }
+
     switch (type) {
         case "checkHash":
             ArchivesAction.checkHash(selection['ids'].join("&archiveIds[]="));
             break;
+        case "flagForDestructionBatch":
+        case "flagForRestitutionBatch":
+            var transaction = false;
+            $("#transaction").val() ? transaction = true : transaction = false;
+            ModificationModal.loadMultiple(selection.selected, selection.relevant, selection.ids, selection.names, type, transaction);
+            break;
         default:
             var transaction = false;
             $("#transaction").val() ? transaction = true : transaction = false;
-
-            ModificationModal.loadMultiple(selection.selected, selection.relevant, selection.ids, selection.names,type, transaction);
+            ModificationModal.loadMultiple(
+                selection.selected,
+                selection.relevant,
+                selection.ids,
+                selection.names,
+                type,
+                transaction
+            );
             break;
     }
 });
@@ -95,18 +118,20 @@ $('#archiveList').on('click', '.actionMenu li', function() {
 
 var ArchivesAction = {
     actionsPossibility : {
-        retentionRule        : ['preserved'],
-        accessRule           : ['preserved'],
-        freeze               : ['preserved', 'restituable', 'disposable', 'transferable'],
-        unfreeze             : ['frozen'],
-        flagForDestruction   : ['preserved'],
-        cancelDestruction    : ['disposable'],
-        checkHash            : ['preserved', 'frozen', 'restituable', 'disposable'],
-        requestCommunication : ['preserved', 'frozen'],
-        flagForRestitution   : ['preserved'],
-        flagForTransfer      : ['preserved'],
-        addToCollection      : ['preserved', 'frozen', 'restituable', 'disposable', 'transferable'],
-        editOriginator       : ['preserved']
+        accessRule                : ['preserved'],
+        addToCollection           : ['preserved', 'frozen', 'restituable', 'disposable', 'transferable'],
+        cancelDestruction         : ['disposable'],
+        checkHash                 : ['preserved', 'frozen', 'restituable', 'disposable'],
+        editOriginator            : ['preserved'],
+        flagForDestruction        : ['preserved'],
+        flagForDestructionBatch   : ['preserved'],
+        flagForRestitution        : ['preserved'],
+        flagForRestitutionBatch   : ['preserved'],
+        flagForTransfer           : ['preserved'],
+        freeze                    : ['preserved', 'restituable', 'disposable', 'transferable'],
+        requestCommunication      : ['preserved', 'frozen'],
+        retentionRule             : ['preserved'],
+        unfreeze                  : ['frozen']
     },
 
     getSelectedArchives : function(type) {
@@ -122,12 +147,18 @@ var ArchivesAction = {
             dataSelector.push('[data-archive-status]');
         } else {
             $.each(status, function (index, value) {
-                if (type == "flagForDestruction") {
+                if (
+                    type == "flagForDestruction"
+                    || type == "flagForDestructionBatch"
+                ) {
                     let additionalSelector = "[data-final-disposition='destruction']";
                     let additionalSelector2 = "[data-noretention='1']";
                     dataSelector.push('[data-archive-status="' + value + '"]'+additionalSelector);
                     dataSelector.push('[data-archive-status="' + value + '"]'+additionalSelector2);
-                } else if (type == "flagForRestitution") {
+                } else if (
+                    type == "flagForRestitution"
+                    || type == "flagForRestitutionBatch"
+                ) {
                     let additionalSelector = "[data-restituable='1']";
                     dataSelector.push('[data-archive-status="' + value + '"]'+additionalSelector);
                 } else {

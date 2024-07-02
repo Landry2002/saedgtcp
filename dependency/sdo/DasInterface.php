@@ -19,9 +19,6 @@
  */
 namespace dependency\sdo;
 
-interface DasInterface
-    extends \dependency\datasource\DatasourceInterface
+interface DasInterface extends \dependency\datasource\DatasourceInterface
 {
-
-
 }

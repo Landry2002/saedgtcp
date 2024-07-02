@@ -334,9 +334,18 @@ class cluster
                 $handler = $this->repositoryController->retrieveContents($clusterRepository->repository, $address);
 
                 if (isset($resource->hash) && !$this->checkHash($address, $resource, $handler)) {
-                    throw \laabs::newException("digitalResource/clusterException", 'Invalid hash for resource %1$s at address %2$S', 404, null, [$resource->resId, $address->repository->repositoryUri.DIRECTORY_SEPARATOR.$address->path]);
+                    throw \laabs::newException(
+                        "digitalResource/clusterException",
+                        'Invalid hash for resource %1$s at address %2$s',
+                        404,
+                        null,
+                        [
+                            $resource->resId,
+                            $address->repository->repositoryUri . DIRECTORY_SEPARATOR . $address->path
+                        ]
+                    );
                 }
-                
+
                 $resource->setHandler($handler);
 
                 return $handler;
@@ -345,11 +354,24 @@ class cluster
                 $this->sdoFactory->update($address);
                 // No content retrieved : send error as audit event
                 \laabs::notify(LAABS_BUSINESS_EXCEPTION, $e);
+                
+                throw $e;                
             }
         }
-        
-        throw \laabs::newException("digitalResource/clusterException", "No address found for ressource %s", 404, null, [$resource->resId]);
-        \laabs::notify(LAABS_BUSINESS_EXCEPTION, \laabs::newException("digitalResource/clusterException", "No address found for ressource %s", 404, null, [$resource->resId]));
+
+        $noAdressException = \laabs::newException(
+            "digitalResource/clusterException",
+            "No address found for ressource %s",
+            404,
+            null,
+            [$resource->resId]
+        );
+        \laabs::notify(
+            LAABS_BUSINESS_EXCEPTION,
+            $noAdressException
+        );
+
+        throw $noAdressException;
     }
 
     /**

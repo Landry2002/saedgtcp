@@ -155,6 +155,10 @@
         background-color: #23aae5;
         border-color: #199cd5;
     }
+    #orgTypeahead {
+        max-height: 400px;
+        overflow-y: auto;
+    }
 </style>
 <script src="/public/js/bootstrap-toggle/bootstrap-toggle.js"></script>
 <script>
@@ -274,7 +278,7 @@
     });
 
     $('#archive_search').on('click', function () {
-        var data = searchFormSerialize();
+        var data = ArchiveSearchForm.searchFormSerialize();
         if (data == -1) {
             return;
         }
@@ -649,79 +653,110 @@
         });
     }
 
-    function searchFormSerialize() {
-        var parameters = new Object();
+    var ArchiveSearchForm = {
+        searchFormSerialize: function() {
+            var parameters = new Object();
 
-        $('#searchFormHolder').find('input[type="text"], input[type="hidden"], input[type="number"], select').each(
-            function () {
-                if (!$(this).hasClass('orgHide')) {
-                    parameters[$(this).attr('name')] = $(this).val();
+            $('#searchFormHolder').find('input[type="text"], input[type="hidden"], input[type="number"], select').each(
+                function () {
+                    if (!$(this).hasClass('orgHide')) {
+                        parameters[$(this).attr('name')] = $(this).val();
+                    }
+                });
+
+            var hasParent = [];
+
+            $('#searchFormHolder').find('input[type="checkbox"]').each(function () {
+                if ($(this).attr('name') != "hasParent") {
+                    parameters[$(this).attr('name')] = $(this).prop("checked");
+                    return;
+                }
+                if ($(this).parent().hasClass("btn-info"))
+                    hasParent.push($(this).val());
+            });
+
+            if (hasParent.length == 0) {
+                gritter.show($("#required_fields").text(), false);
+                return -1;
+            }
+
+            if (hasParent.length == 1) {
+                parameters.hasParent = hasParent[0];
+            }
+
+            parameters.finalDisposition = $("#archive_searchForm [name=finalDisposition]:checked").val();
+            parameters.archiveExpired = $("#archive_searchForm [name=archiveExpired]:checked").val();
+            parameters.depositStartDate = $("#archive_searchForm [name=depositStartDate]").data('datepicker')
+                .getFormattedDate('yyyy-mm-dd');
+            parameters.depositEndDate = $("#archive_searchForm [name=depositEndDate]").data('datepicker').getFormattedDate(
+                'yyyy-mm-dd');
+            //parameters.originatingStartDate = $("#archive_searchForm [name=originatingStartDate]").data('datepicker').getFormattedDate('yyyy-mm-dd');
+            //parameters.originatingEndDate = $("#archive_searchForm [name=originatingEndDate]").data('datepicker').getFormattedDate('yyyy-mm-dd');
+
+            var advancedSearchField = $('#helperForm').find('.advancedSearchField:visible');
+            parameters.description = [];
+            var hasTwoCount = false;
+
+            $('#helperForm').find('input[type="checkbox"]').each(function () {
+                var name = $(this).attr('name');
+                var value = null;
+                if (parameters.description[name] == "" || parameters.description[name] == undefined || parameters
+                    .description[name] == null) {
+                    if ($(this).prop("checked")) {
+                        value = 1;
+                    } else value = 0;
+                    parameters.description[name] = name + '="' + value + '"';
+                } else {
+                    if ($(this).prop("checked")) {
+                        value = 1;
+                    } else value = 0;
+                    parameters.description[name] = parameters.description[name] + '||' + name + '="' + value + '"';
                 }
             });
 
-        var hasParent = [];
+            advancedSearchField.each(function () {
+                var value = $(this).val();
+                var name = $(this).attr('name');
+                var type = $(this).attr('type');
 
-        $('#searchFormHolder').find('input[type="checkbox"]').each(function () {
-            if ($(this).attr('name') != "hasParent") {
-                parameters[$(this).attr('name')] = $(this).prop("checked");
-                return;
-            }
-            if ($(this).parent().hasClass("btn-info"))
-                hasParent.push($(this).val());
-        });
+                if (type == "" || type == null || type == undefined) {
+                    type = $(this).data('type');
+                }
 
-        if (hasParent.length == 0) {
-            gritter.show($("#required_fields").text(), false);
-            return -1;
-        }
+                switch (type) {
+                    case 'select':
+                        // keyword enum
+                        if (value !== '') {
+                            if (parameters.description[name] == "" ||
+                                parameters.description[name] == undefined ||
+                                parameters.description[name] == null
+                            ) {
+                                parameters.description[name] = name + '="' + value + '"';
+                            } else {
+                                parameters.description[name] = parameters.description[name] + '||' + name + '="' +
+                                    value + '"';
+                            }
+                        }
+                        break;
 
-        if (hasParent.length == 1) {
-            parameters.hasParent = hasParent[0];
-        }
+                    case 'radio':
+                        // format boolean
 
-        parameters.finalDisposition = $("#archive_searchForm [name=finalDisposition]:checked").val();
-        parameters.archiveExpired = $("#archive_searchForm [name=archiveExpired]:checked").val();
-        parameters.depositStartDate = $("#archive_searchForm [name=depositStartDate]").data('datepicker')
-            .getFormattedDate('yyyy-mm-dd');
-        parameters.depositEndDate = $("#archive_searchForm [name=depositEndDate]").data('datepicker').getFormattedDate(
-            'yyyy-mm-dd');
-        //parameters.originatingStartDate = $("#archive_searchForm [name=originatingStartDate]").data('datepicker').getFormattedDate('yyyy-mm-dd');
-        //parameters.originatingEndDate = $("#archive_searchForm [name=originatingEndDate]").data('datepicker').getFormattedDate('yyyy-mm-dd');
+                        if (!$(this).prop("checked")) {
+                            break;
+                        }
 
-        var advancedSearchField = $('#helperForm').find('.advancedSearchField:visible');
-        parameters.description = [];
-        var hasTwoCount = false;
+                        switch ($(this).val()) {
+                            case "1":
+                                value = "1";
+                                break;
+                            case "0":
+                                value = "0";
+                                break;
+                            default:
+                                return;
+                        }
 
-        $('#helperForm').find('input[type="checkbox"]').each(function () {
-            var name = $(this).attr('name');
-            var value = null;
-            if (parameters.description[name] == "" || parameters.description[name] == undefined || parameters
-                .description[name] == null) {
-                if ($(this).prop("checked")) {
-                    value = 1;
-                } else value = 0;
-                parameters.description[name] = name + '="' + value + '"';
-            } else {
-                if ($(this).prop("checked")) {
-                    value = 1;
-                } else value = 0;
-                parameters.description[name] = parameters.description[name] + '||' + name + '="' + value + '"';
-            }
-        });
-
-        advancedSearchField.each(function () {
-            var value = $(this).val();
-            var name = $(this).attr('name');
-            var type = $(this).attr('type');
-
-            if (type == "" || type == null || type == undefined) {
-                type = $(this).data('type');
-            }
-
-            switch (type) {
-                case 'select':
-                    // keyword enum
-                    if (value !== '') {
                         if (parameters.description[name] == "" ||
                             parameters.description[name] == undefined ||
                             parameters.description[name] == null
@@ -731,158 +766,128 @@
                             parameters.description[name] = parameters.description[name] + '||' + name + '="' +
                                 value + '"';
                         }
-                    }
-                    break;
-
-                case 'radio':
-                    // format boolean
-
-                    if (!$(this).prop("checked")) {
                         break;
-                    }
 
-                    switch ($(this).val()) {
-                        case "1":
-                            value = "1";
-                            break;
-                        case "0":
-                            value = "0";
-                            break;
-                        default:
-                            return;
-                    }
+                    case 'text':
+                        if (value !== '') {
+                            if ($(this).hasClass('datePicker')) {
+                                if (($(this).data('range') == 'start')) {
+                                    var operation = ">=";
+                                    value = "(" + name + operation + "'" + $(this).data('datepicker')
+                                        .getFormattedDate('yyyy-mm-dd') + "'";
+                                } else {
+                                    var operation = "<=";
+                                    value = name + operation + "'" + $(this).data('datepicker').getFormattedDate(
+                                        'yyyy-mm-dd') + "')";
+                                }
 
-                    if (parameters.description[name] == "" ||
-                        parameters.description[name] == undefined ||
-                        parameters.description[name] == null
-                    ) {
-                        parameters.description[name] = name + '="' + value + '"';
-                    } else {
-                        parameters.description[name] = parameters.description[name] + '||' + name + '="' +
-                            value + '"';
-                    }
-                    break;
+                                // Fill start and end values
+                                if (parameters.description[name] == undefined) {
+                                    if (hasTwoCount) {
+                                        hasTwoCount = false;
+                                    }
+                                    parameters.description[name] = value;
+                                } else {
+                                    if (hasTwoCount) {
+                                        parameters.description[name] = parameters.description[name] + '||' + value;
+                                    } else {
+                                        parameters.description[name] = parameters.description[name] + '&&' + value;
+                                    }
+                                    hasTwoCount = !hasTwoCount;
+                                }
+                                break;
+                            } else if ($(this).hasClass('dateTimePicker')) {
+                                // cannot use dateTimePicker formatting because he add a random number of seconds in formatting
+                                var splitDateTime = $(this).val().split(' ');
+                                dateConverted = convertDate(splitDateTime[0]) + ' ' + splitDateTime[1];
 
-                case 'text':
-                    if (value !== '') {
-                        if ($(this).hasClass('datePicker')) {
+                                if (($(this).data('range') == 'start')) {
+                                    var operation = ">=";
+                                    value = "(" + name + operation + "'" + dateConverted + "'";
+                                } else {
+                                    var operation = "<=";
+                                    value = name + operation + "'" + dateConverted + "')";
+                                }
+
+                                if (parameters.description[name] == undefined) {
+                                    if (hasTwoCount) {
+                                        hasTwoCount = false;
+                                    }
+                                    parameters.description[name] = value;
+                                } else {
+                                    if (hasTwoCount) {
+                                        parameters.description[name] = parameters.description[name] + ' || ' +
+                                        value;
+                                    } else {
+                                        parameters.description[name] = parameters.description[name] + '&&' + value;
+                                    }
+                                    hasTwoCount = !hasTwoCount;
+                                }
+                            } else {
+                                if (parameters.description[name] == "" ||
+                                    parameters.description[name] == undefined ||
+                                    parameters.description[name] == null
+                                ) {
+                                    parameters.description[name] = name + '="*' + value.trim() + '*"';
+                                } else {
+                                    parameters.description[name] = parameters.description[name] + '||' + name +
+                                        '="*' + value.trim() + '*"';
+                                }
+
+                            }
+                        }
+
+                        break;
+
+                    case 'number':
+                        if (value !== '') {
                             if (($(this).data('range') == 'start')) {
                                 var operation = ">=";
-                                value = "(" + name + operation + "'" + $(this).data('datepicker')
-                                    .getFormattedDate('yyyy-mm-dd') + "'";
+                                value = "(" + name + operation + "'" + value + "'";
                             } else {
                                 var operation = "<=";
-                                value = name + operation + "'" + $(this).data('datepicker').getFormattedDate(
-                                    'yyyy-mm-dd') + "')";
+                                value = name + operation + "'" + value + "')";
                             }
+                            value = name + operation + $(this).val();
 
-                            // Fill start and end values
-                            if (parameters.description[name] == undefined) {
-                                if (hasTwoCount) {
-                                    hasTwoCount = false;
-                                }
-                                parameters.description[name] = value;
-                            } else {
-                                if (hasTwoCount) {
-                                    parameters.description[name] = parameters.description[name] + '||' + value;
-                                } else {
-                                    parameters.description[name] = parameters.description[name] + '&&' + value;
-                                }
-                                hasTwoCount = !hasTwoCount;
-                            }
-                            break;
-                        } else if ($(this).hasClass('dateTimePicker')) {
-                            // cannot use dateTimePicker formatting because he add a random number of seconds in formatting
-                            var splitDateTime = $(this).val().split(' ');
-                            dateConverted = convertDate(splitDateTime[0]) + ' ' + splitDateTime[1];
-
-                            if (($(this).data('range') == 'start')) {
-                                var operation = ">=";
-                                value = "(" + name + operation + "'" + dateConverted + "'";
-                            } else {
-                                var operation = "<=";
-                                value = name + operation + "'" + dateConverted + "')";
-                            }
-
-                            if (parameters.description[name] == undefined) {
-                                if (hasTwoCount) {
-                                    hasTwoCount = false;
-                                }
-                                parameters.description[name] = value;
-                            } else {
-                                if (hasTwoCount) {
-                                    parameters.description[name] = parameters.description[name] + ' || ' +
-                                    value;
-                                } else {
-                                    parameters.description[name] = parameters.description[name] + '&&' + value;
-                                }
-                                hasTwoCount = !hasTwoCount;
-                            }
-                        } else {
                             if (parameters.description[name] == "" ||
                                 parameters.description[name] == undefined ||
                                 parameters.description[name] == null
                             ) {
-                                parameters.description[name] = name + '="*' + value.trim() + '*"';
+                                if (hasTwoCount) {
+                                    hasTwoCount = false;
+                                }
+                                parameters.description[name] = value;
                             } else {
-                                parameters.description[name] = parameters.description[name] + '||' + name +
-                                    '="*' + value.trim() + '*"';
+                                if (hasTwoCount) {
+                                    parameters.description[name] = parameters.description[name] + ') || (' + value;
+                                    shouldCount = false;
+
+                                } else {
+                                    parameters.description[name] = parameters.description[name] + '&&' + value;
+                                }
+
+                                hasTwoCount = !hasTwoCount;
                             }
-
                         }
-                    }
 
-                    break;
+                        break;
+                };
+            });
 
-                case 'number':
-                    if (value !== '') {
-                        if (($(this).data('range') == 'start')) {
-                            var operation = ">=";
-                            value = "(" + name + operation + "'" + value + "'";
-                        } else {
-                            var operation = "<=";
-                            value = name + operation + "'" + value + "')";
-                        }
-                        value = name + operation + $(this).val();
+            var arr = [];
+            for (name in parameters.description) {
+                arr.push(parameters.description[name]);
+            }
+            arr.forEach(function (part, index) {
+                this[index] = "(" + part + ")";
+            }, arr);
+            parameters.description = arr.join(' && ');
 
-                        if (parameters.description[name] == "" ||
-                            parameters.description[name] == undefined ||
-                            parameters.description[name] == null
-                        ) {
-                            if (hasTwoCount) {
-                                hasTwoCount = false;
-                            }
-                            parameters.description[name] = value;
-                        } else {
-                            if (hasTwoCount) {
-                                parameters.description[name] = parameters.description[name] + ') || (' + value;
-                                shouldCount = false;
+            parameters.maxResults = $('#maxResults').val();
 
-                            } else {
-                                parameters.description[name] = parameters.description[name] + '&&' + value;
-                            }
-
-                            hasTwoCount = !hasTwoCount;
-                        }
-                    }
-
-                    break;
-            };
-        });
-
-
-        var arr = [];
-        for (name in parameters.description) {
-            arr.push(parameters.description[name]);
+            return parameters;
         }
-        arr.forEach(function (part, index) {
-            this[index] = "(" + part + ")";
-        }, arr);
-        parameters.description = arr.join(' && ');
-
-        parameters.maxResults = $('#maxResults').val();
-
-        return parameters;
     };
 
     function convertDate(data) {
@@ -969,7 +974,6 @@
     });
 
     $('#orgTypeahead').keyup(function () {
-
         if (!$(this).val()) {
             $("#originatorOrgInfo").hide();
         }

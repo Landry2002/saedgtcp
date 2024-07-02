@@ -44,4 +44,48 @@ interface restitutionRequestInterface
      * @return medona/archiveModification/setForRestitution
      */
     public function updateRestitutionRequest($archiveIds, $comment = null, $identifier = null, $format = null);
+
+    /**
+     * restiture archive according to search term
+     *
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     *
+     * @uses medona/archiveRestitution/updateSetforRestitutionBatch
+     * @return medona/archiveModification/restitutionBatch
+     */
+    public function updateRestitutionbatch(
+        $archiveId = null,
+        $profileReference = null,
+        $status = null,
+        $archiveName = null,
+        $agreementReference = null,
+        $archiveExpired = null,
+        $finalDisposition = null,
+        $originatorOrgRegNumber = null,
+        $description = null,
+        $text = null,
+        $archiverArchiveId = null,
+        $maxResults = null,
+        $retentionRuleCode = null,
+        $originatorOwnerOrgId = null,
+        $depositStartDate = null,
+        $depositEndDate = null,
+        $partialRetentionRule = null,
+        $depositorOrgRegNumber = null,
+        $originatorOwnerOrgName = null,
+        $identifier = null,
+        $comment = null,
+        $format = null
+    );
 }

@@ -331,6 +331,61 @@ interface archivesInterface
     public function updateDisposearchives($archiveIds, $comment = null, $identifier = null, $format = null);
 
     /**
+     * Flag archives for disposal according to search terms
+     *
+     * @param string  $archiveId
+     * @param string  $profileReference
+     * @param string  $status
+     * @param string  $archiveName
+     * @param string  $agreementReference
+     * @param string  $archiveExpired
+     * @param string  $finalDisposition
+     * @param string  $originatorOrgRegNumber
+     * @param string  $description
+     * @param string  $text
+     * @param string  $archiverArchiveId
+     * @param integer $maxResults
+     * @param string  $retentionRuleCode
+     * @param string  $originatorOwnerOrgId
+     * @param string  $depositStartDate
+     * @param string  $depositEndDate
+     * @param string  $partialRetentionRule
+     * @param string  $depositorOrgRegNumber
+     * @param string  $originatorOwnerOrgName
+     * @param string  $identifier
+     * @param string  $comment
+     * @param string  $format
+     *
+     * @request UPDATE recordsManagement/disposeBatch
+     * @action recordsManagement/archive/disposeBatch
+     */
+    public function updateDisposearchivesBatch(
+        $archiveId = null,
+        $profileReference = null,
+        $status = null,
+        $archiveName = null,
+        $agreementReference = null,
+        $archiveExpired = null,
+        $finalDisposition = null,
+        $originatorOrgRegNumber = null,
+        $description = null,
+        $text = null,
+        $archiverArchiveId = null,
+        $maxResults = null,
+        $retentionRuleCode = null,
+        $originatorOwnerOrgId = null,
+        $depositStartDate = null,
+        $depositEndDate = null,
+        $partialRetentionRule = null,
+        $depositorOrgRegNumber = null,
+        $originatorOwnerOrgName = null,
+        $identifier = null,
+        $comment = null,
+        $format = null
+    );
+
+
+    /**
      * Delete disposable archives
      *
      * @return boolean

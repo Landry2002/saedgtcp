@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Copyright (C) 2015 Maarch
  *
@@ -21,8 +22,8 @@ namespace dependency\xml;
 
 trait TemplateTrait
 {
-    use TemplateDataTrait,
-        TemplateParserTrait;
+    use TemplateDataTrait;
+    use TemplateParserTrait;
 
     /* Properties */
     protected $parsedPis = array();
@@ -32,6 +33,8 @@ trait TemplateTrait
     protected $mergedNodes;
 
     protected $mergedForms;
+
+    protected $mergedObjects;
 
     /* Methods */
     /**
@@ -68,7 +71,7 @@ trait TemplateTrait
         if (!isset($this->mergedForms)) {
             $this->mergedForms = new \SplObjectStorage();
         }
-        
+
         if ($node && $this->mergedNodes->contains($node)) {
             return;
         }
@@ -79,7 +82,7 @@ trait TemplateTrait
 
         foreach ($mergeNodes as $i => $mergeNode) {
             switch ($mergeNode->nodeType) {
-                case XML_PI_NODE :
+                case XML_PI_NODE:
                     if (!isset($this->parsedPis[$mergeNode->data])) {
                         $this->parsedPis[$mergeNode->data] = $this->parse($mergeNode->data);
                     }
@@ -128,7 +131,7 @@ trait TemplateTrait
         }
     }*/
 
-    protected function mergePi($pi, $instr, $source=null)
+    protected function mergePi($pi, $instr, $source = null)
     {
         // Get value by reference
         $value = &$this->getData($instr, $source);
@@ -136,7 +139,7 @@ trait TemplateTrait
         // Use value with selected target
         if (isset($instr->params['var'])) {
             $this->addVar($instr->params['var'], $value);
-            
+
             $pi->parentNode->removeChild($pi);
 
             return false;
@@ -148,7 +151,7 @@ trait TemplateTrait
         //if (isset($instr->params['source']))
         //    var_dump($instr->params['source']);
 
-        switch(true) {
+        switch (true) {
             // If value is scalar, merge text before Pi
             case $type == 'string':
             case $type == 'integer':
@@ -167,19 +170,19 @@ trait TemplateTrait
             case $type == 'array':
                 return $this->mergeArray($pi, $instr, $value);
 
-            case $type == 'object' :
+            case $type == 'object':
                 switch (true) {
                     // Object merged with a form
-                    case ($targetForm = $this->XPath->query("following-sibling::form", $pi)->item(0)) :
+                    case ($targetForm = $this->XPath->query("following-sibling::form", $pi)->item(0)):
                         $this->mergedForms->attach($targetForm, array($pi, $instr, $value));
                         break;
 
                     // ArrayObject -> merge array
-                    case ($value instanceof \ArrayAccess && $value instanceof \Iterator) :
+                    case ($value instanceof \ArrayAccess && $value instanceof \Iterator):
                         return $this->mergeArray($pi, $instr, $value);
 
                     // DOMNode -> merge as xml
-                    case $value instanceof \DOMNode :
+                    case $value instanceof \DOMNode:
                         return $this->mergeNode($pi, $instr, $value);
 
                     case $value instanceof \core\Type\Date:
@@ -229,17 +232,20 @@ trait TemplateTrait
         }
     }
 
-    protected function mergeTextNodes($node=null, $source=null)
+    protected function mergeTextNodes($node = null, $source = null)
     {
-        $textNodes = $this->XPath->query("descendant-or-self::text()[contains(., '[?merge')] | descendant-or-self::*/@*[contains(., '[?merge')]", $node);
+        $textNodes = $this->XPath->query(
+            "descendant-or-self::text()[contains(., '[?merge')] | descendant-or-self::*/@*[contains(., '[?merge')]",
+            $node
+        );
 
-        for ($i=0, $l=$textNodes->length; $i<$l; $i++) {
+        for ($i = 0, $l = $textNodes->length; $i < $l; $i++) {
             $textNode = $textNodes->item($i);
             $this->mergeTextNode($textNode, $source);
         }
     }
 
-    protected function mergeTextNode($textNode, $source=null)
+    protected function mergeTextNode($textNode, $source = null)
     {
         //$nodeXml = $this->saveXml($textNode);
         $nodeValue = $textNode->nodeValue;
@@ -258,13 +264,16 @@ trait TemplateTrait
         foreach ($instructions as $pi => $instr) {
             $value = $this->getData($instr, $source);
             if (is_scalar($value) || is_null($value) || (is_object($value) && method_exists($value, '__toString'))) {
+                if (is_null($value)) {
+                    $value = '';
+                }
                 $tmpTextNode = $this->createTextNode($value);
                 $mergedValue = (string) $tmpTextNode->wholeText;
 
                 if (empty($this->xmlVersion)) {
                     $mergedValue = htmlentities($mergedValue);
                 }
-                
+
                 $values[] = $mergedValue;
             }
         }
@@ -280,31 +289,31 @@ trait TemplateTrait
     protected function mergeText($pi, $instr, $value)
     {
         $params = $instr->params;
-        switch(true) {
-        case isset($params['attr']):
-            if (!$targetNode = $this->XPath->query("following-sibling::*", $pi)->item(0)) {
-                return true;
-            }
-            $targetNode->setAttribute($params['attr'], $value);
-            break;
+        switch (true) {
+            case isset($params['attr']):
+                if (!$targetNode = $this->XPath->query("following-sibling::*", $pi)->item(0)) {
+                    return true;
+                }
+                $targetNode->setAttribute($params['attr'], $value);
+                break;
 
-        case isset($params['render']):
-            if (!$params['render']) {
-                $fragment = $value;
-            } else { 
-                $fragment = $params['render'];
-            }
-            if (!isset($this->fragments[$fragment])) {
-                return true;
-            }
-            $targetNode = $this->fragments[$fragment]->cloneNode(true);
-            $this->merge($targetNode);
-            $pi->parentNode->insertBefore($targetNode, $pi);
-            break;
+            case isset($params['render']):
+                if (!$params['render']) {
+                    $fragment = $value;
+                } else {
+                    $fragment = $params['render'];
+                }
+                if (!isset($this->fragments[$fragment])) {
+                    return true;
+                }
+                $targetNode = $this->fragments[$fragment]->cloneNode(true);
+                $this->merge($targetNode);
+                $pi->parentNode->insertBefore($targetNode, $pi);
+                break;
 
-        default:
-            $targetNode = $this->createTextNode($value);
-            $pi->parentNode->insertBefore($targetNode, $pi);
+            default:
+                $targetNode = $this->createTextNode($value);
+                $pi->parentNode->insertBefore($targetNode, $pi);
         }
 
         return true;
@@ -333,8 +342,8 @@ trait TemplateTrait
 
         reset($array);
         if ($count = count($array)) {
-            $i=0;
-            while ($i<$count) {
+            $i = 0;
+            while ($i < $count) {
             //do {
                 $itemNode = $targetNode->cloneNode(true);
                 $itemData = current($array);
@@ -400,12 +409,12 @@ trait TemplateTrait
     protected function mergeObjectProperty($targetNode, $value, $params, $name)
     {
         $elements = $this->XPath->query("descendant-or-self::*[@name='$name']", $targetNode);
-        for ($i=0, $l=$elements->length; $i<$l; $i++) {
+        for ($i = 0, $l = $elements->length; $i < $l; $i++) {
             $element = $elements->item($i);
             switch (strtolower($element->nodeName)) {
                 // Form Input
                 case 'input':
-                    switch($element->getAttribute('type')) {
+                    switch ($element->getAttribute('type')) {
                         case 'checkbox':
                             if (is_bool($value)) {
                                 if ($value) {
@@ -420,7 +429,6 @@ trait TemplateTrait
                                     $element->removeAttribute('checked');
                                 }
                             }
-                            
                             break;
 
                         case 'radio':
@@ -464,7 +472,7 @@ trait TemplateTrait
      *
      */
     public function mergeBool($pi, $instr, $bool)
-    { 
+    {
         $params = $instr->params;
         if (isset($params['include'])) {
             $res = $params['include'];
@@ -515,8 +523,7 @@ trait TemplateTrait
         }
 
         $pi->parentNode->replaceChild($DOMNode, $pi);
-        
+
         return true;
     }
-
 }

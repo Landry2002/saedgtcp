@@ -26,17 +26,16 @@ namespace bundle\recordsManagement\Controller;
  */
 class archive
 {
-
-    use archiveEntryTrait,
-        archiveValidationTrait,
-        archiveAccessTrait,
-        archiveModificationTrait,
-        archiveRestitutionTrait,
-        archiveComplianceTrait,
-        archiveConversionTrait,
-        archiveDestructionTrait,
-        archiveOutgoingTransferTrait,
-        archiveLifeCycleTrait;
+    use archiveEntryTrait;
+    use archiveValidationTrait;
+    use archiveAccessTrait;
+    use archiveModificationTrait;
+    use archiveRestitutionTrait;
+    use archiveComplianceTrait;
+    use archiveConversionTrait;
+    use archiveDestructionTrait;
+    use archiveOutgoingTransferTrait;
+    use archiveLifeCycleTrait;
 
     /**
      * Sdo Factory for management of archive persistance
@@ -182,6 +181,7 @@ class archive
      */
     protected $zip;
 
+    protected $retentionRuleController;
 
     /**
      * Constructor
@@ -191,9 +191,13 @@ class archive
      * @param string                  $conversionError   The conversion error
      * @param string                  $storePath         The storage path
      */
-    public function __construct(\dependency\sdo\Factory $sdoFactory, $hashAlgorithm = 'SHA256', $deleteDescription = true, $conversionError = false, $storePath = null)
-    {
-
+    public function __construct(
+        \dependency\sdo\Factory $sdoFactory,
+        $hashAlgorithm = 'SHA256',
+        $deleteDescription = true,
+        $conversionError = false,
+        $storePath = null
+    ) {
         $this->hashAlgorithm = $hashAlgorithm;
 
         $this->deleteDescription = $deleteDescription;
@@ -315,14 +319,22 @@ class archive
 
         $digitalResourceCluster = $this->digitalResourceController->useCluster($this->currentServiceLevel->digitalResourceClusterId, $mode, $limit);
 
-        $control = explode(" ", $this->currentServiceLevel->control);
+        if (!is_null($this->currentServiceLevel->control)) {
+            $control = explode(" ", $this->currentServiceLevel->control);
 
-        if (in_array("storeMetadata", $control) && !$digitalResourceCluster->storeMetadata) {
-            throw \laabs::newException('recordsManagement/serviceLevelException', "The Service level requires the digital resource cluster to store metadata, but the selected cluster does not.");
-        }
+            if (in_array("storeMetadata", $control) && !$digitalResourceCluster->storeMetadata) {
+                throw \laabs::newException(
+                    'recordsManagement/serviceLevelException',
+                    "The Service level requires the digital resource cluster to store metadata, but the selected cluster does not."
+                );
+            }
 
-        if (in_array("storeMetadata", $control) && count($digitalResourceCluster->clusterRepository) < 2) {
-            throw \laabs::newException('recordsManagement/serviceLevelException', "The Service level requires a redundant storage, but the selected cluster does not have sufficiant repositories.");
+            if (in_array("storeMetadata", $control) && count($digitalResourceCluster->clusterRepository) < 2) {
+                throw \laabs::newException(
+                    'recordsManagement/serviceLevelException',
+                    "The Service level requires a redundant storage, but the selected cluster does not have sufficiant repositories."
+                );
+            }
         }
 
         return $this->currentServiceLevel;
@@ -354,7 +366,7 @@ class archive
         // Default description class
         if (empty($descriptionScheme)) {
             return 'recordsManagement/description';
-        } 
+        }
 
         $descriptionSchemeConfig = $this->descriptionSchemeController->read($descriptionScheme);
         if (!empty($descriptionSchemeConfig) && isset($descriptionSchemeConfig->controller)) {
@@ -369,7 +381,7 @@ class archive
         } catch (\exception $exception) {
             return 'recordsManagement/description';
         }
-        
+
         return $controllerClass;
     }
 
