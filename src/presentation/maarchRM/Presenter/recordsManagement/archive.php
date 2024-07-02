@@ -137,8 +137,6 @@ class archive
     }
 
     /**
-     *
-     *
      * @param array   $archives Array of archive object
      * @param integer $count    Count of archive object without limit
      *
@@ -393,6 +391,12 @@ class archive
         $lifeCycleDataTable = $this->view->getElementById('lifeCycleTable')->plugin['dataTable'];
         $lifeCycleDataTable->setPaginationType("full_numbers");
         $lifeCycleDataTable->setSorting(array(array(0, 'desc')));
+
+        $relationshipDataTable = $this->view->getElementById('relationshipsTable')->plugin['dataTable'];
+        $relationshipDataTable->setPaginationType("full_numbers");
+        $relationshipDataTable->setUnsearchableColumns(3);
+        $relationshipDataTable->setUnsortableColumns(3);
+        $relationshipDataTable->setSorting(array(array(0, 'desc')));
 
         $this->view->translate();
         $this->view->merge();
@@ -1400,10 +1404,11 @@ class archive
                 $relationship->relatedArchiveName = $childRelationship->relatedArchiveName;
                 $relationship->description = $childRelationship->description;
                 $relationship->typeCode = $childRelationship->typeCode;
+                $relationships[] = $relationship;
             }
-            $relationships[] = $relationship;
+            $archive->relationships = $relationships;
         }
-
+       
         if (!empty($archive->relationships["parentRelationships"])) {
             foreach ($archive->relationships["parentRelationships"] as $parentRelationship) {
                 $relationship = new \stdClass();
@@ -1411,10 +1416,10 @@ class archive
                 $relationship->relatedArchiveName = $parentRelationship->relatedArchiveName;
                 $relationship->description = $parentRelationship->description;
                 $relationship->typeCode = $parentRelationship->typeCode;
+                $relationships[] = $relationship;
             }
-            $relationships[] = $relationship;
+            $archive->relationships = $relationships;
         }
-        $archive->relationships = $relationships;
     }
 
     protected function checkMessage($archive)
