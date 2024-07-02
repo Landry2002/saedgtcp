@@ -1087,8 +1087,10 @@ fullTextServices = "[
 ;path to tesseract executable (only for windows)
 ;tesseractExecutable="C:\...."
 
-; Path of zip executable (only for Windows)
+; Path of zip executable (only for Windows for 7z on Windows)
 ;zipExecutable = "C:\Program Files\7-Zip\7z.exe"
+; Zip executable if no 7zip dependency
+;zipExecutable=php_zip
 
 [dependency.html]
 headers                         = "['dashboard/head.html']"

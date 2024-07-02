@@ -109,9 +109,9 @@ class Zip
                     rewind($zipHandler);
                     break;
                 case is_string($data)
-                    && (
-                    filter_var(substr($data, 0, 10), FILTER_VALIDATE_URL) ||
-                    is_file($data)
+                && (
+                    filter_var(substr($data, 0, 10), FILTER_VALIDATE_URL)
+                    || is_file($data)
                 ):
                     $fromHandler = fopen($data, 'r');
                     $zipHandler = fopen($zipTmpFile, 'w+');
