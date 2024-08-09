@@ -574,8 +574,41 @@ trait archiveEntryTrait
     protected function completeArchiver($archive)
     {
         if (empty($archive->archiverOrgRegNumber)) {
+            // 1. attribuer au service producteur s'il est SA
+            $originatorOrg = $this->organizationController->getOrgByRegNumber($archive->originatorOrgRegNumber);
+            if ($originatorOrg->orgRoleCodes?->contains('archiver')) {
+                $archive->archiverOrgRegNumber = $archive->originatorOrgRegNumber;
+                return;
+            }
+            // 2. attribuer au premier ancêtre du service producteur qui est SA
+            $parentOriginatinOrgOrgs = $this->organizationController->readParentOrg($originatorOrg);
+            foreach ($parentOriginatinOrgOrgs as $parentOrg) {
+                if ($parentOrg->orgRoleCodes?->contains('archiver')) {
+                    $archive->archiverOrgRegNumber = $parentOrg->originatorOrgRegNumber;
+                    return;
+                }
+            }
+            // 3. attribuer au service versant (utilisateur déposant) s'il est SA
+            $depositorOrgRegNumber = $archive->depositorOrgRegNumber;
+            if (empty($depositorOrgRegNumber)) {
+                $depositorOrgRegNumber = \laabs::getToken("ORGANIZATION")->registrationNumber;
+            }
+            $depositOrg = $this->organizationController->getOrgByRegNumber($depositorOrgRegNumber);
+            if ($depositOrg->orgRoleCodes?->contains('archiver')) {
+                $archive->archiverOrgRegNumber = $depositorOrgRegNumber;
+                return;
+            }
+            // 4. attribuer au premier ancêtre du service versant qui est SA
+            $parentDepositOrgOrgs = $this->organizationController->readParentOrg($depositOrg);
+            foreach ($parentDepositOrgOrgs as $parentOrg) {
+                if ($parentOrg->orgRoleCodes?->contains('archiver')) {
+                    $archive->archiverOrgRegNumber = $parentOrg->originatorOrgRegNumber;
+                    return;
+                }
+            }
+            // 5. attribuer au owner
             $ownerOrgs = $this->organizationController->getOrgsByRole('owner');
-            if (count($ownerOrgs) > 0) {
+            if (!empty($ownerOrgs)) {
                 $archive->archiverOrgRegNumber = $ownerOrgs[0]->registrationNumber;
             }
         }
