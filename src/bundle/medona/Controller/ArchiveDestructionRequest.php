@@ -213,9 +213,18 @@ class ArchiveDestructionRequest extends abstractMessage
         $this->create($message);
         $senderOrg = \laabs::getToken('ORGANIZATION');
 
+        $bypassOriginatingAgencyAuthorization =
+            \laabs::configuration("medona")["bypassOriginatingAgencyAuthorization"]
+            ?? false;
+
         // Requested by archiver: send auth request to originator
-        if ($senderOrg->registrationNumber == $message->recipientOrgRegNumber) {
-            $authorizationOriginatingAgencyRequestController = \laabs::newController('medona/AuthorizationOriginatingAgencyRequest');
+        if (
+            $senderOrg->registrationNumber == $message->recipientOrgRegNumber
+            && $bypassOriginatingAgencyAuthorization === false
+        ) {
+            $authorizationOriginatingAgencyRequestController = \laabs::newController(
+                'medona/AuthorizationOriginatingAgencyRequest'
+            );
             $authorizationOriginatingAgencyRequestController->send($message, $originatorOrgRegNumber);
             $message->status = "originator_authorization_wait";
         } else {
@@ -223,9 +232,11 @@ class ArchiveDestructionRequest extends abstractMessage
             $controlAuthorities = $this->orgController->getOrgsByRole('controlAuthority');
 
             // Check if control authority is set on system
-            if (count($controlAuthorities)) {
+            if (!empty($controlAuthorities)) {
                 $message->status = "control_authorization_wait";
-                $authorizationControlAuthorityRequestController = \laabs::newController('medona/AuthorizationControlAuthorityRequest');
+                $authorizationControlAuthorityRequestController = \laabs::newController(
+                    'medona/AuthorizationControlAuthorityRequest'
+                );
                 $authorizationControlAuthorityRequestController->send($message, $originatorOrgRegNumber);
             } else {
                 $message->status = "accepted";

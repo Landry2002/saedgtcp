@@ -427,6 +427,10 @@ menu = "[
     }
 ]"
 
+; If true, when deleting an archive, if the sender is the archiver,
+; no authorization will be asked to archive originator
+bypassOriginatingAgencyAuthorization = false;
+
 [auth]
 ; If useSecurityLevel = true, uncomment the next lign
 ;@include securityLevel.ini

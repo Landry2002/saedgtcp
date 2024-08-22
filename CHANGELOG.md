@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 3.1
+
+### Échanges transactionnels
+ - `Added` Ajout de la possibilité de ne pas passer demander l'authorisation au service producteur lors d'un destruction d'archive si le demandeur est service d'archive
+
 ## Version 3.0
 
 **Cette version assure la conformité avec la norme NF Z42-013 révisée en 2020.**
