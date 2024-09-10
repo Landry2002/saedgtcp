@@ -1,3 +1,11 @@
+# Migration 3.1
+
+## Configuration
+
+### Ajout d'une nouvelle directive bypassOriginatingAgencyAuthorization
+Sous la partie [medona], ajout d'une nouvelle directive **bypassOriginatingAgencyAuthorization**, qui permet d'ignorer l'approbation par le service producteur d'une demande d'élimination quand le service demandeur est service d'archive.
+Cette directive accepte une valeur de type booleen et est fixée par défaut à false
+
 # Migration 3.0
 
 ## OPENSSL
@@ -39,7 +47,7 @@ Les fichiers droid et signature on été mis à jour dans le fichier de configur
 
 ### Ajout d'une nouvelle directive batchSize
 Sous la partie [recordsManagement], ajout d'une nouvelle directive **batchSize**, qui permet de limiter le nombre d'objets à traiter lorsque le système réalise des opérations de type batch.
-Cette directive accepte une valeur de type entier et est fixée apr défaut à 500
+Cette directive accepte une valeur de type entier et est fixée par défaut à 500
 
 ### SAML
  Ajout de deux nouveaux paramètres dans la partie [auth] en cas de connexion à l'apllication via SAML.  
