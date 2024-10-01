@@ -9,7 +9,6 @@ CREATE TABLE "digitalResource"."format"
     "mimetypes" text,
     "extensions" text,
     "status" integer,
-
     PRIMARY KEY ("puid")
 );
 
