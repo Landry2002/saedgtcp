@@ -61,7 +61,10 @@ class XPath
      */
     public function registerNamespace($prefix, $xmlns): bool
     {
-        if (!in_array($xmlns, (array) $this->namespaces)) {
+        if (
+            !in_array($xmlns, (array) $this->namespaces)
+            && !is_null($xmlns)
+        ) {
             $this->namespaces[$prefix] = $xmlns;
             return parent::registerNamespace($prefix, $xmlns);
         }
@@ -74,7 +77,7 @@ class XPath
      * @param string   $expr           The query
      * @param \DOMNode $context        The context node
      * @param boolean  $registerNodeNS Register the node namespace
-     * 
+     *
      * @return \DOMNodeList
      */
     public function query($expr, \DOMNode $context = null, $registerNodeNS = true): mixed
