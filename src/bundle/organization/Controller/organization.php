@@ -270,13 +270,15 @@ class organization
 
         $currentOrg = \laabs::getToken("ORGANIZATION");
         $owner = true;
-
+        $topOrganization = null;
         if (isset($currentOrg)) {
             if (!$currentOrg->orgRoleCodes) {
                 $owner = false;
             } elseif (is_array($currentOrg->orgRoleCodes) && !in_array('owner', $currentOrg->orgRoleCodes)) {
                 $owner = false;
             }
+            $topOrganizations = $this->readParentOrg($currentOrg);
+            $topOrganization = end($topOrganizations);
         }
 
         $securityLevel = null;
@@ -311,9 +313,7 @@ class organization
                 continue;
             } elseif (
                 !$owner
-                && (
-                    (string)$organization->orgId == (string)$currentOrg->ownerOrgId
-                )
+                && ((string)$organization->orgId == (string) $topOrganization->orgId)
                 || (string)$organization->orgId == (string) $user->ownerOrgId
             ) {
                 $tree[] = $organization;
