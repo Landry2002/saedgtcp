@@ -873,7 +873,10 @@ class journal
         // Journal is the last... simply check its hash against min rotate
         if ($nextJournal == null) {
             $now = new \DateTime();
-            $journalDate = new \DateTime($journal->toDate);
+            $journalDate = $journal->toDate;
+            if (is_string($journal->toDate)) {
+                $journalDate = new \DateTime($journal->toDate);
+            }
             // In the future ????
             if ($journalDate > $now) {
                 throw \laabs::newException(
