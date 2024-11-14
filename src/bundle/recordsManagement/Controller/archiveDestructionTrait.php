@@ -213,8 +213,15 @@ trait archiveDestructionTrait
         $idCount = 0;
 
         foreach ($archivesByOriginators as $originatorOrgRegNumber => $archives) {
-            $i = 1;
             $recipientOrgRegNumber = $archives[0]->archiverOrgRegNumber;
+            if (
+                isset(\laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'])
+                && !empty(\laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'])
+                && \laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'] === true
+            ) {
+                $ownerOrgs = $this->organizationController->getOrgsByRole('owner');
+                $recipientOrgRegNumber = $ownerOrgs[0];
+            }
 
             $unique = array(
                 'type' => 'ArchiveDestructionRequest',
@@ -222,6 +229,7 @@ trait archiveDestructionTrait
                 'reference' => $reference,
             );
 
+            $i = 1;
             while ($this->sdoFactory->exists("medona/message", $unique)) {
                 $i++;
                 $unique['reference'] = $reference = $identifier . '_' . $i;
