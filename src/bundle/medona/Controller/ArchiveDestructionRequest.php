@@ -123,7 +123,7 @@ class ArchiveDestructionRequest extends abstractMessage
      * @param array  $archives               An array of archives
      * @param string $comment                The request comment
      * @param string $requesterOrgRegNumber  The requesting org reg number
-     * @param string $archiverOrgRegNumber   The recipient archiver org reg number
+     * @param string $recipientOrgRegNumber  The recipient org reg number
      * @param string $originatorOrgRegNumber The originator org reg number
      *
      * @return The request message generated
@@ -133,7 +133,7 @@ class ArchiveDestructionRequest extends abstractMessage
         $archives,
         $comment = null,
         $requesterOrgRegNumber = null,
-        $archiverOrgRegNumber = null,
+        $recipientOrgRegNumber = null,
         $originatorOrgRegNumber = null,
         $format = null
     ) {
@@ -162,7 +162,7 @@ class ArchiveDestructionRequest extends abstractMessage
         $message->comment[] = $comment;
 
         $message->senderOrgRegNumber = $requesterOrgRegNumber;
-        $message->recipientOrgRegNumber = $archiverOrgRegNumber;
+        $message->recipientOrgRegNumber = $recipientOrgRegNumber;
         $this->readOrgs($message); // read org names, addresses, communications, contacts
 
         try {
@@ -217,8 +217,20 @@ class ArchiveDestructionRequest extends abstractMessage
             \laabs::configuration("medona")["bypassOriginatingAgencyAuthorization"]
             ?? false;
 
+        $destructionRequestSentToOrganizationOwner =
+            \laabs::configuration("recordsManagement")["destructionRequestSentToOrganizationOwner"]
+            ?? false;
+
+        // Si configuration destructionRequestSentToOrganizationOwner est activé, on envoie la demande
+        // au owner et non au service d'archive
+        if ($destructionRequestSentToOrganizationOwner) {
+            $authorizationOriginatingAgencyRequestController = \laabs::newController(
+                'medona/AuthorizationOriginatingAgencyRequest'
+            );
+            $authorizationOriginatingAgencyRequestController->send($message, $recipientOrgRegNumber);
+            $message->status = "owner_authorization_wait";
         // Requested by archiver: send auth request to originator
-        if (
+        } elseif (
             $senderOrg->registrationNumber == $message->recipientOrgRegNumber
             && $bypassOriginatingAgencyAuthorization === false
         ) {

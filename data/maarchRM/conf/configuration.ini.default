@@ -170,6 +170,11 @@ exportPath = "%laabsDirectory%/web/tmp"
 ;number of archive to manage when sending batch
 batchSize = 500
 
+; If true, when deleting an archive, destruction authorization
+; will be send to the unit organization with owner role instead
+; of parent archive archiver
+destructionRequestSentToOrganizationOwner = false
+
 [audit]
 ; Send notifications on audit event
 ;notifications = "{
