@@ -689,6 +689,11 @@ chainWithTimestamp = false;
 ;    }
 ;]"
 
+; Path to html template used to generate certificatehtml
+certificateHtmlTemplate = "/var/www/laabs/src/bundle/lifeCycle/Resources/html/newCertificate.html"
+; Path to certificate logo
+certificateLogo = "/var/www/laabs/src/presentation/maarchRM/Resources/public/img/logo_prefet_gironde.png"
+
 [organization]
 
 ; Displaying the organization as a tree
