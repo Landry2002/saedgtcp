@@ -196,12 +196,9 @@ trait archiveDestructionTrait
             $archivesByOriginators[$originatorOrgRegNumber][] = $archive;
         }
 
-        $requesterOrg = null;
+        $requesterOrg = \laabs::getToken('ORGANIZATION');
         if (!$requesterOrg) {
-            $requesterOrg = \laabs::getToken('ORGANIZATION');
-            if (!$requesterOrg) {
-                throw \laabs::newException('medona/invalidMessageException', "No current organization chosen");
-            }
+            throw \laabs::newException('medona/invalidMessageException', "No current organization chosen");
         }
         $requesterOrgRegNumber = $requesterOrg->registrationNumber;
 
@@ -217,10 +214,10 @@ trait archiveDestructionTrait
             if (
                 isset(\laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'])
                 && !empty(\laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'])
-                && \laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'] === true
+                && \laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner']
             ) {
                 $ownerOrgs = $this->organizationController->getOrgsByRole('owner');
-                $recipientOrgRegNumber = $ownerOrgs[0];
+                $recipientOrgRegNumber = $ownerOrgs[0]->registrationNumber;
             }
 
             $unique = array(
@@ -249,13 +246,13 @@ trait archiveDestructionTrait
             // Create batchSize number of message
             foreach ($archivesGroups as $archivesSplit) {
                 $archiveDestructionRequestController->send(
-                    $reference . $i,
-                    $archivesSplit,
-                    $comment,
-                    $requesterOrgRegNumber,
-                    $recipientOrgRegNumber,
-                    $originatorOrgRegNumber,
-                    $format
+                    reference: $reference . $i,
+                    archives: $archivesSplit,
+                    comment: $comment,
+                    requesterOrgRegNumber: $requesterOrgRegNumber,
+                    recipientOrgRegNumber: $recipientOrgRegNumber,
+                    originatorOrgRegNumber: $originatorOrgRegNumber,
+                    format: $format
                 );
                 $idCount++;
             }
