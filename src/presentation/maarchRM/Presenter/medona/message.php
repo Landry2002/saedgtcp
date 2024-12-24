@@ -601,72 +601,72 @@ class message
                 case 'ArchiveTransferRequest':
                     if ($message->status == "received" || $message->status == "modified") {
                         $message->validateButton = "/transferrequestValidate/" . $messageId;
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
-                    } 
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
+                    }
                     if ($message->status == "valid") {
-                        $message->acceptButton = "/transferrequestAcceptance/".$messageId;
-                        $message->rejectButton = "/transferrequestRejection/".$messageId;
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
-                    } 
+                        $message->acceptButton = "/transferrequestAcceptance/" . $messageId;
+                        $message->rejectButton = "/transferrequestRejection/" . $messageId;
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
+                    }
                     if ($message->status == "toBeModified") {
-                        $message->rejectButton = "/transferrequestRejection/".$messageId;
-                        $message->retryButton = "/medona/message/". $message->messageId . "/retry";
-                    } 
+                        $message->rejectButton = "/transferrequestRejection/" . $messageId;
+                        $message->retryButton = "/medona/message/" . $message->messageId . "/retry";
+                    }
                     if ($message->status == "processing") {
-                        $message->retryButton = "/medona/message/". $message->messageId . "/retry";
+                        $message->retryButton = "/medona/message/" . $message->messageId . "/retry";
                     }
                     break;
                 case 'ArchiveTransfer':
                     if ($message->status == "received" || $message->status == "modified") {
                         if (!$message->isIncoming) {
-                            $message->acknowledgeButton = "/restitution/".$messageId."/Acknowledge";
+                            $message->acknowledgeButton = "/restitution/" . $messageId . "/Acknowledge";
                         }
                         $message->validateButton = "/transferValidate/" . $messageId;
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
                     } elseif ($message->status == "valid") {
-                        $message->acceptButton = "/transferAcceptance/".$messageId;
-                        $message->rejectButton = "/transferRejection/".$messageId;
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
+                        $message->acceptButton = "/transferAcceptance/" . $messageId;
+                        $message->rejectButton = "/transferRejection/" . $messageId;
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
                     } elseif ($message->status == "toBeModified") {
-                        $message->rejectButton = "/transferRejection/".$messageId;
-                        $message->retryButton = "/medona/message/". $message->messageId . "/retry";
+                        $message->rejectButton = "/transferRejection/" . $messageId;
+                        $message->retryButton = "/medona/message/" . $message->messageId . "/retry";
                         if ($message->schema === 'seda') {
                             $message->modifyButton = "/transferModify/" . $message->messageId;
                         }
                     } elseif ($message->status == "accepted") {
-                        $message->processButton = "/transferProcess/".$messageId;
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
+                        $message->processButton = "/transferProcess/" . $messageId;
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
                     } elseif ($message->status == "sent") {
-                        $message->exportButton = "/outgoingTransfer/".$messageId."/Export";
+                        $message->exportButton = "/outgoingTransfer/" . $messageId . "/Export";
                     } elseif ($message->status == "downloaded") {
-                        $message->acknowledgeButton = "/outgoingTransfer/".$messageId."/Acknowledge";
-                        $message->rejectButton = "/outgoingTransfer/".$messageId."/Reject";
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
+                        $message->acknowledgeButton = "/outgoingTransfer/" . $messageId . "/Acknowledge";
+                        $message->rejectButton = "/outgoingTransfer/" . $messageId . "/Reject";
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
                     } elseif ($message->status == "processing") {
-                        $message->retryButton = "/medona/message/". $message->messageId . "/retry";
+                        $message->retryButton = "/medona/message/" . $message->messageId . "/retry";
                     }
                     break;
 
                 case 'Acknowledgement':
-                    $message->exportButton = "/medona/message/".$messageId."/Export";
+                    $message->exportButton = "/medona/message/" . $messageId . "/Export";
                     break;
 
                 case 'ArchiveDeliveryRequest':
                     if (count($messages) == 1) {
                         if ($message->status === "sent") {
-                            $message->rejectButton = "/delivery/".$messageId."/Reject";
-                            $message->derogationButton = "/delivery/".$messageId."/Derogation";
+                            $message->rejectButton = "/delivery/" . $messageId . "/Reject";
+                            $message->derogationButton = "/delivery/" . $messageId . "/Derogation";
                         }
                     }
                     if ($message->status == "accepted") {
-                        $message->processButton = "/delivery/".$messageId."/process";
+                        $message->processButton = "/delivery/" . $messageId . "/process";
                     }
                     break;
 
                 case 'ArchiveDeliveryRequestReply':
                     if (count($messages) == 1) {
                         if ($message->status == "sent") {
-                            $message->exportButton = "/delivery/".$messageId."/Export";
+                            $message->exportButton = "/delivery/" . $messageId . "/Export";
                         }
                     }
                     break;
@@ -674,89 +674,111 @@ class message
                 case 'ArchiveRestitutionRequest':
                     if (count($messages) == 1) {
                         if ($message->status == "sent") {
-                            $message->rejectButton = "/restitutionRequest/".$messageId."/Reject";
-                            $message->acceptWarningButton = "/restitutionRequest/".$messageId."/Accept";
+                            $message->rejectButton = "/restitutionRequest/" . $messageId . "/Reject";
+                            $message->acceptWarningButton = "/restitutionRequest/" . $messageId . "/Accept";
                         }
                     } elseif ($message->status == "accepted") {
-                        $message->processButton = "/restitutionRequest/".$messageId."/process";
+                        $message->processButton = "/restitutionRequest/" . $messageId . "/process";
                     }
                     break;
 
                 case 'ArchiveModificationRequest':
                     if ($message->status == "received") {
-                        $message->rejectButton = "/modificationRequest/".$messageId."/Reject";
-                        $message->acceptWithCommentButton = "/modificationRequest/".$messageId."/accept";
+                        $message->rejectButton = "/modificationRequest/" . $messageId . "/Reject";
+                        $message->acceptWithCommentButton = "/modificationRequest/" . $messageId . "/accept";
                     }
                     break;
 
                 case 'ArchiveRestitution':
                     if ($message->status == "sent") {
-                        $message->exportButton = "/restitution/".$messageId."/Export";
+                        $message->exportButton = "/restitution/" . $messageId . "/Export";
                     } elseif ($message->status == "received") {
-                        $message->rejectButton = "/restitution/".$messageId."/Reject";
-                        $message->acknowledgeButton = "/restitution/".$messageId."/Acknowledge";
+                        $message->rejectButton = "/restitution/" . $messageId . "/Reject";
+                        $message->acknowledgeButton = "/restitution/" . $messageId . "/Acknowledge";
                     } elseif ($message->status == "acknowledge") {
-                        $message->validationButton = "/restitution/".$messageId."/process";
-                        $message->exportButton = "/medona/message/".$messageId."/Export";
+                        $message->validationButton = "/restitution/" . $messageId . "/process";
+                        $message->exportButton = "/medona/message/" . $messageId . "/Export";
                     }
                     break;
 
                 case 'ArchiveDestructionRequest':
-                    if ($message->status == "accepted") {
-                        $message->validationButton = "/destructionRequest/".$messageId."/Accept";
-                        //$message->rejectButton = "/destructionRequest/".(string) $message->messageId."/Reject";
+                    switch ($message->status) {
+                        case 'accepted':
+                            $message->validationButton = "/destructionRequest/" . $messageId . "/Accept";
+                            //$message->rejectButton = "/destructionRequest/".(string) $message->messageId."/Reject";
+                            break;
+                        case 'waiting_derogation':
+                            $message->acceptButton = "/destructionRequest/" . $messageId . "/Controlaccept";
+                            $message->rejectButton = "/destructionRequest/" . $messageId . "/Reject";
+                            break;
+                        default:
+                            break;
                     }
                     break;
 
                 case 'AuthorizationOriginatingAgencyRequest':
-                    $message->acceptButton = "/authorizationOriginatingAgencyRequest/".(string) $message->messageId."/Accept";
-                    $message->rejectButton = "/authorizationOriginatingAgencyRequest/".(string) $message->messageId."/Reject";
+                    $message->acceptButton = "/authorizationOriginatingAgencyRequest/"
+                        . (string) $message->messageId . "/Accept";
+                    $message->rejectButton = "/authorizationOriginatingAgencyRequest/"
+                        . (string) $message->messageId . "/Reject";
                     break;
 
                 case 'AuthorizationOriginatingAgencyRequestReply':
-                    if (($messages[0]->status != "originator_authorization_wait" && $messages[0]->status != "control_authorization_wait") || ($message != end($messages))) {
+                    if (
+                        (
+                            $messages[0]->status != "originator_authorization_wait"
+                            && $messages[0]->status != "control_authorization_wait"
+                        ) || ($message != end($messages))
+                    ) {
                         break;
                     }
 
                     if (strtoupper($message->replyCode) == "000") {
                         if ($messages[0]->type == "ArchiveDeliveryRequest") {
-                            $message->acceptButton = "/deliveryRequest/".(string) $messages[0]->messageId."/Accept";
-                            $message->sendRequestAuth = "/authorizationControlAuthorityRequest/".(string) $messages[0]->messageId;
+                            $message->acceptButton = "/deliveryRequest/"
+                                . (string) $messages[0]->messageId . "/Accept";
+                            $message->sendRequestAuth = "/authorizationControlAuthorityRequest/"
+                                . (string) $messages[0]->messageId;
                         }
 
                         if ($message[0]->type == "ArchiveDestructionRequest") {
-                            $message->acceptButton = "/destructionRequest/".(string) $messages[0]->messageId."/Accept";
-                            $message->sendRequestAuth = "/authorizationControlAuthorityRequest/".(string) $messages[0]->messageId;
+                            $message->acceptButton = "/destructionRequest/"
+                                . (string) $messages[0]->messageId . "/Accept";
+                            $message->sendRequestAuth = "/authorizationControlAuthorityRequest/"
+                                . (string) $messages[0]->messageId;
                         }
                     } else {
                         if ($messages[0]->type == "ArchiveDeliveryRequest") {
-                            $message->rejectButton = "/deliveryRequest/".$messageId."/Reject";
+                            $message->rejectButton = "/deliveryRequest/" . $messageId . "/Reject";
                         }
 
                         if ($messages[0]->type == "ArchiveDestructionRequest") {
-                            $message->rejectButton = "/destructionRequest/".(string) $messages[0]->messageId."/Reject";
+                            $message->rejectButton = "/destructionRequest/"
+                                . (string) $messages[0]->messageId . "/Reject";
                         }
                     }
                     break;
 
                 case 'AuthorizationControlAuthorityRequest':
-                    $message->acceptButton = "/authorizationControlAuthorityRequest/".(string) $message->messageId."/Accept";
-                    $message->rejectButton = "/authorizationControlAuthorityRequest/".(string) $message->messageId."/Reject";
+                    $message->acceptButton = "/authorizationControlAuthorityRequest/"
+                        . (string) $message->messageId . "/Accept";
+                    $message->rejectButton = "/authorizationControlAuthorityRequest/"
+                        . (string) $message->messageId . "/Reject";
                     break;
 
                 case 'AuthorizationControlAuthorityRequestReply':
                     if (strtoupper($message->replyCode) == "000") {
                         if ($messages[0]->type == "ArchiveDeliveryRequest") {
-                            $message->acceptButton = "/deliveryRequest/".(string) $messages[0]->messageId."/Accept";
+                            $message->acceptButton = "/deliveryRequest/"
+                                . (string) $messages[0]->messageId . "/Accept";
                         }
                     } else {
                         if ($messages[0]->type == "ArchiveDeliveryRequest") {
-                            $message->rejectButton = "/deliveryRequest/".(string) $messages[0]->messageId."/Reject";
+                            $message->rejectButton = "/deliveryRequest/"
+                                . (string) $messages[0]->messageId . "/Reject";
                         }
                     }
                     break;
-                /*
-                */
             }
         } elseif (in_array($message->senderOrgRegNumber, $registrationNumber)) {
             $messageId = (string) $message->messageId;
@@ -764,12 +786,26 @@ class message
             switch ($message->type) {
                 case 'ArchiveRestitution':
                     if ($message->status == "acknowledge") {
-                        $message->validationButton = "/restitution/".$messageId."/process";
+                        $message->validationButton = "/restitution/" . $messageId . "/process";
                     }
                     break;
                 case 'ArchiveTransfer':
                     if ($message->status == "acknowledge") {
-                        $message->validationButton = "/outgoingTransfer/".$messageId."/process";
+                        $message->validationButton = "/outgoingTransfer/" . $messageId . "/process";
+                    }
+                    break;
+                case 'ArchiveDestructionRequest':
+                    switch ($message->status) {
+                        case 'accepted':
+                            $message->validationButton = "/destructionRequest/" . $messageId . "/Accept";
+                            //$message->rejectButton = "/destructionRequest/".(string) $message->messageId."/Reject";
+                            break;
+                        case 'waiting_derogation':
+                            $message->acceptButton = "/destructionRequest/" . $messageId . "/Controlaccept";
+                            $message->rejectButton = "/destructionRequest/" . $messageId . "/Reject";
+                            break;
+                        default:
+                            break;
                     }
                     break;
             }

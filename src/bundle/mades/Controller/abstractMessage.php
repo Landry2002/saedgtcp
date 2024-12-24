@@ -237,7 +237,15 @@ abstract class abstractMessage
 
     protected function sendCommunication($orgCommunication)
     {
-        $communication = \laabs::newInstance('contact/communication');
+        $communication = \laabs::newInstanceArgs(
+            'contact/communication',
+            [
+                "contactId" => $orgCommunication->contactId ?? null,
+                "purpose" => $orgCommunication->purpose ?? null,
+                "comMeanCode" => $orgCommunication->comMeanCode ?? null,
+                "value" => $orgCommunication->value ?? null
+            ]
+        );
         $communication->id = (string) $orgCommunication->communicationId;
         $communication->channel = $orgCommunication->comMeanCode;
 

@@ -474,28 +474,28 @@ class laabs
 
                 $classParser = static::parseClass($phpStep['class']);
                 $step = array_merge($step, $classParser);
-
+                $methodName = LAABS_METHOD;
                 if (isset($classParser[LAABS_BUNDLE])) {
                     if (isset($classParser[LAABS_CONTROLLER])) {
                         $step[LAABS_CONTROLLER] = $classParser[LAABS_BUNDLE]
-                            .LAABS_URI_SEPARATOR.$classParser[LAABS_CONTROLLER];
+                            . LAABS_URI_SEPARATOR . $classParser[LAABS_CONTROLLER];
                         $methodName = LAABS_ACTION;
                     } elseif (isset($classParser[LAABS_PARSER])) {
                         $step[LAABS_PARSER] = $classParser[LAABS_BUNDLE]
-                            .LAABS_URI_SEPARATOR.$classParser[LAABS_PARSER];
+                            . LAABS_URI_SEPARATOR . $classParser[LAABS_PARSER];
                         $methodName = LAABS_INPUT;
                     } elseif (isset($classParser[LAABS_SERIALIZER])) {
                         $step[LAABS_SERIALIZER] = $classParser[LAABS_BUNDLE]
-                            .LAABS_URI_SEPARATOR.$classParser[LAABS_SERIALIZER];
+                            . LAABS_URI_SEPARATOR . $classParser[LAABS_SERIALIZER];
                         $methodName = LAABS_OUTPUT;
                     } else {
                         $step[LAABS_SERVICE] = $classParser[LAABS_BUNDLE]
-                            .LAABS_URI_SEPARATOR.$classParser[LAABS_SERVICE];
+                            . LAABS_URI_SEPARATOR . $classParser[LAABS_SERVICE];
                         $methodName = LAABS_METHOD;
                     }
                 } elseif (isset($classParser[LAABS_DEPENDENCY])) {
                     $step[LAABS_SERVICE] = $classParser[LAABS_DEPENDENCY]
-                        .LAABS_URI_SEPARATOR.$classParser[LAABS_SERVICE];
+                        . LAABS_URI_SEPARATOR . $classParser[LAABS_SERVICE];
                     $methodName = LAABS_METHOD;
                 }
 

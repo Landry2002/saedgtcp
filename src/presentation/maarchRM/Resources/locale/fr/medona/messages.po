@@ -848,3 +848,9 @@ msgstr "Nom du bordereau"
 
 msgid "Certificate"
 msgstr "Attestation"
+
+msgid "Control request"
+msgstr "Demandes à contrôler"
+
+msgid "waiting_derogation"
+msgstr "En attente de contrôle"

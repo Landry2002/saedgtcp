@@ -28,7 +28,7 @@ namespace bundle\medona\Controller;
  */
 class ArchiveDestructionRequest extends abstractMessage
 {
-     /**
+    /**
      * Get received archive delivery message
      *
      * @return array Array of medona/message object
@@ -38,17 +38,17 @@ class ArchiveDestructionRequest extends abstractMessage
         $registrationNumber = $this->getCurrentRegistrationNumber();
 
         $queryParts = [];
-        $queryParts[] = "recipientOrgRegNumber=$registrationNumber";
+        $queryParts[] = "(recipientOrgRegNumber=$registrationNumber OR senderOrgRegNumber=$registrationNumber)";
         $queryParts[] = "type='ArchiveDestructionRequest'";
         $queryParts[] = "active=true";
         $queryParts[] = "status != 'processed'
-        AND status != 'error'
-        AND status != 'sent'
-        AND status != 'validated'
-        AND status != 'rejected'";
+            AND status != 'error'
+            AND status != 'sent'
+            AND status != 'validated'
+            AND status != 'rejected'";
 
         $maxResults = \laabs::configuration('presentation.maarchRM')['maxResults'];
-        return $this->sdoFactory->find(
+        $results = $this->sdoFactory->find(
             'medona/message',
             implode(' and ', $queryParts),
             null,
@@ -56,6 +56,8 @@ class ArchiveDestructionRequest extends abstractMessage
             false,
             $maxResults
         );
+
+        return $results;
     }
 
     /**
@@ -163,6 +165,7 @@ class ArchiveDestructionRequest extends abstractMessage
 
         $message->senderOrgRegNumber = $requesterOrgRegNumber;
         $message->recipientOrgRegNumber = $recipientOrgRegNumber;
+        $message->originatorOrgRegNumbers = json_encode([$originatorOrgRegNumber]);
         $this->readOrgs($message); // read org names, addresses, communications, contacts
 
         try {
@@ -211,49 +214,71 @@ class ArchiveDestructionRequest extends abstractMessage
         );
 
         $this->create($message);
+
+        $recipientSuppressionValidation = \laabs::configuration("medona")["recipientSuppressionValidation"] ?? false;
+
+        // Si le contrôle de la demande de destruction par le destinataire ($recipientSuppressionValidation)
+        // est activé on attend une confirmation manuelle
+        // sinon le workflow continue
+        if ($recipientSuppressionValidation) {
+            $this->changeStatus($message->messageId, "waiting_derogation");
+        } else {
+            $message = $this->dispatchDestructionMessage($message);
+        }
+
+        return $message;
+    }
+
+    public function dispatchDestructionMessage($message)
+    {
         $senderOrg = \laabs::getToken('ORGANIZATION');
-
-        $bypassOriginatingAgencyAuthorization =
-            \laabs::configuration("medona")["bypassOriginatingAgencyAuthorization"]
-            ?? false;
-
         $destructionRequestSentToOrganizationOwner =
             \laabs::configuration("recordsManagement")["destructionRequestSentToOrganizationOwner"]
             ?? false;
 
-        // Si configuration destructionRequestSentToOrganizationOwner est activé, on envoie la demande
-        // au owner et non au service d'archive
-        if ($destructionRequestSentToOrganizationOwner) {
-            $authorizationOriginatingAgencyRequestController = \laabs::newController(
-                'medona/AuthorizationOriginatingAgencyRequest'
-            );
-            $authorizationOriginatingAgencyRequestController->send($message, $recipientOrgRegNumber);
-            $message->status = "owner_authorization_wait";
-        // Requested by archiver: send auth request to originator
-        } elseif (
-            $senderOrg->registrationNumber == $message->recipientOrgRegNumber
-            && $bypassOriginatingAgencyAuthorization === false
-        ) {
-            $authorizationOriginatingAgencyRequestController = \laabs::newController(
-                'medona/AuthorizationOriginatingAgencyRequest'
-            );
-            $authorizationOriginatingAgencyRequestController->send($message, $originatorOrgRegNumber);
-            $message->status = "originator_authorization_wait";
-        } else {
-            // Requested by originator
-            $controlAuthorities = $this->orgController->getOrgsByRole('controlAuthority');
+        $originatorOrgRegNumbers = [];
+        if (!is_null($message->originatorOrgRegNumbers)) {
+            $originatorOrgRegNumbers = json_decode($message->originatorOrgRegNumbers, true);
+        }
 
-            // Check if control authority is set on system
-            if (!empty($controlAuthorities)) {
-                $message->status = "control_authorization_wait";
-                $authorizationControlAuthorityRequestController = \laabs::newController(
-                    'medona/AuthorizationControlAuthorityRequest'
-                );
-                $authorizationControlAuthorityRequestController->send($message, $originatorOrgRegNumber);
+        foreach ($originatorOrgRegNumbers as $originatorOrgRegNumber) {
+            // Si service demandeur est égal au service producteur
+            // on envoie directement la demande à l'autorite de controle
+            if ($message->senderOrgRegNumber == $originatorOrgRegNumber) {
+                $message = $this->sendToControlAuthority($message, $originatorOrgRegNumber);
             } else {
-                $message->status = "accepted";
-                $this->update($message);
+                $bypassOriginatingAgencyAuthorization =
+                    \laabs::configuration("medona")["bypassOriginatingAgencyAuthorization"]
+                    ?? false;
+                if ($bypassOriginatingAgencyAuthorization) {
+                    $message = $this->sendToControlAuthority($message, $originatorOrgRegNumber);
+                } else {
+                    $authorizationOriginatingAgencyRequestController = \laabs::newController(
+                        'medona/AuthorizationOriginatingAgencyRequest'
+                    );
+                    $authorizationOriginatingAgencyRequestController->send($message, $originatorOrgRegNumber);
+                    $this->changeStatus($message->messageId, "originator_authorization_wait");
+                }
             }
+        }
+
+        return $message;
+    }
+
+    public function sendToControlAuthority($message, $originatorOrgRegNumber)
+    {
+        $controlAuthorities = $this->orgController->getOrgsByRole('controlAuthority');
+
+        // Check if control authority is set on system
+        if (!empty($controlAuthorities)) {
+            $message->status = "control_authorization_wait";
+            $authorizationControlAuthorityRequestController = \laabs::newController(
+                'medona/AuthorizationControlAuthorityRequest'
+            );
+            $authorizationControlAuthorityRequestController->send($message, $originatorOrgRegNumber);
+        } else {
+            $message->status = "accepted";
+            $this->update($message);
         }
 
         return $message;
@@ -437,5 +462,42 @@ class ArchiveDestructionRequest extends abstractMessage
         }
 
         return $replyMessage->messageId;
+    }
+
+    /**
+     *
+     * @return array Array of medona/message object
+     */
+    public function listControlRequest()
+    {
+        $registrationNumber = $this->getCurrentRegistrationNumber();
+
+        $queryParts = [];
+        $queryParts[] = "recipientOrgRegNumber=$registrationNumber";
+        $queryParts[] = "type='ArchiveDestructionRequest'";
+        $queryParts[] = "active=true";
+        $queryParts[] = "status = 'waiting_derogation'";
+
+        $maxResults = \laabs::configuration('presentation.maarchRM')['maxResults'];
+
+        $results = $this->sdoFactory->find(
+            'medona/message',
+            implode(' and ', $queryParts),
+            null,
+            false,
+            false,
+            $maxResults
+        );
+
+        return $results;
+    }
+
+    public function acceptControl($messageId)
+    {
+        $this->changeStatus($messageId, "derogation");
+        $message = $this->read($messageId);
+        $message = $this->dispatchDestructionMessage($message);
+
+        return $message;
     }
 }
