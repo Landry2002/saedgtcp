@@ -170,6 +170,11 @@ exportPath = "%laabsDirectory%/web/tmp"
 ;number of archive to manage when sending batch
 batchSize = 500
 
+; If true, when deleting an archive, destruction authorization
+; will be send to the unit organization with owner role instead
+; of parent archive archiver
+destructionRequestSentToOrganizationOwner = false
+
 [audit]
 ; Send notifications on audit event
 ;notifications = "{
@@ -430,6 +435,11 @@ menu = "[
 ; If true, when deleting an archive, if the sender is the archiver,
 ; no authorization will be asked to archive originator
 bypassOriginatingAgencyAuthorization = false;
+
+; If true, when deleting an archive, a message is sent to receiver (archiver or owner)
+; to validate message and send it to originator or controlAuthority
+; otherwise it is send automatically
+recipientSuppressionValidation = false;
 
 [auth]
 ; If useSecurityLevel = true, uncomment the next lign
@@ -784,78 +794,83 @@ tasks = "[
 ; Available tasks to batch processing
 ; if 'transaction' parameter disable, comment the block 'tasks' below
 ; if 'transaction' parameter enable, uncomment the block 'tasks' below
-;tasks = "[
-;    {
-;        'taskId': '01',
-;        'route' : 'audit/event/createChainjournal',
-;        'description' : 'Chainer le journal de l\'application'
-;    },
-;    {
-;        'taskId': '02',
-;        'route' : 'lifeCycle/journal/createChainjournal',
-;        'description' : 'Chainer le journal du cycle de vie'
-;    },
-;    {
-;        'taskId': '03',
-;        'route' : 'recordsManagement/archiveCompliance/readPeriodic',
-;        'description' : 'Intégrité périodique'
-;    },
-;    {
-;        'taskId': '04',
-;        'route' : 'medona/ArchiveDestruction/updateProcessAll',
-;        'description' : 'Traiter les destructions'
-;    },
-;    {
-;        'taskId': '05',
-;        'route' : 'medona/message/deleteMessageDirectoryPurge',
-;        'description' : 'Purge des bordereaux'
-;    },
-;    {
-;        'taskId': '06',
-;        'route' : 'medona/ArchiveRestitution/updateProcessBatch',
-;        'description' : 'Traiter les restitutions'
-;    },
-;    {
-;        'taskId': '07',
-;        'route' : 'medona/ArchiveTransfer/updateProcessBatch',
-;        'description' : 'Traiter les transferts'
-;    },
-;    {
-;        'taskId': '08',
-;        'route' : 'medona/ArchiveTransfer/updateValidateBatch',
-;        'description' : 'Valider les transferts'
-;    },
-;    {
-;        'taskId': '09',
-;        'route' : 'medona/ArchiveDelivery/updateProcessBatch',
-;        'description' : 'Traiter les communications'
-;    },
-;    {
-;        'taskId': '10',
-;        'route' : 'recordsManagement/archives/updateArchivesretentionrule',
-;        'description' : 'Mise à jour de la durée d\'utilité administrative'
-;    },
-;    {
-;        'taskId': '11',
-;        'route' : 'recordsManagement/archives/deleteDisposablearchives',
-;        'description' : 'Détruire les archives'
-;    },
-;    {
-;        'taskId': '12',
-;        'route' : 'batchProcessing/notification/updateProcess',
-;        'description' : 'Envoyer notification'
-;    },
-;    {
-;        'taskId': '13',
-;        'route' : 'recordsManagement/archives/readExtractfulltext',
-;        'description' : 'Extraction plein texte'
-;    },
-;    {
-;       'taskId': '14',
-;       'route' : 'digitalResource/digitalResource/readCompleteness',
-;       'description' : 'Contrôle d\'exhaustivité de ressources'
-;    }
-;]"
+tasks = "[
+    {
+        'taskId': '01',
+        'route' : 'audit/event/createChainjournal',
+        'description' : 'Chainer le journal de l\'application'
+    },
+    {
+        'taskId': '02',
+        'route' : 'lifeCycle/journal/createChainjournal',
+        'description' : 'Chainer le journal du cycle de vie'
+    },
+    {
+        'taskId': '03',
+        'route' : 'recordsManagement/archiveCompliance/readPeriodic',
+        'description' : 'Intégrité périodique'
+    },
+    {
+        'taskId': '04',
+        'route' : 'medona/ArchiveDestruction/updateProcessAll',
+        'description' : 'Traiter les destructions'
+    },
+    {
+        'taskId': '05',
+        'route' : 'medona/message/deleteMessageDirectoryPurge',
+        'description' : 'Purge des bordereaux'
+    },
+    {
+        'taskId': '06',
+        'route' : 'medona/ArchiveRestitution/updateProcessBatch',
+        'description' : 'Traiter les restitutions'
+    },
+    {
+        'taskId': '07',
+        'route' : 'medona/ArchiveTransfer/updateProcessBatch',
+        'description' : 'Traiter les transferts'
+    },
+    {
+        'taskId': '08',
+        'route' : 'medona/ArchiveTransfer/updateValidateBatch',
+        'description' : 'Valider les transferts'
+    },
+    {
+        'taskId': '09',
+        'route' : 'medona/ArchiveDelivery/updateProcessBatch',
+        'description' : 'Traiter les communications'
+    },
+    {
+        'taskId': '10',
+        'route' : 'recordsManagement/archives/updateArchivesretentionrule',
+        'description' : 'Mise à jour de la durée d\'utilité administrative'
+    },
+    {
+        'taskId': '11',
+        'route' : 'recordsManagement/archives/deleteDisposablearchives',
+        'description' : 'Détruire les archives'
+    },
+    {
+        'taskId': '12',
+        'route' : 'batchProcessing/notification/updateProcess',
+        'description' : 'Envoyer notification'
+    },
+    {
+        'taskId': '13',
+        'route' : 'recordsManagement/archives/readExtractfulltext',
+        'description' : 'Extraction plein texte'
+    },
+    {
+       'taskId': '14',
+       'route' : 'digitalResource/digitalResource/readCompleteness',
+       'description' : 'Contrôle d\'exhaustivité de ressources'
+    },
+    {
+       'taskId': '15',
+       'route' : 'digitalResource/digitalResource/updateHashBatch',
+       'description' : 'Migration de hash'
+    }
+]"
 
 
 [dependency.datasource]

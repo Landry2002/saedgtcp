@@ -196,12 +196,9 @@ trait archiveDestructionTrait
             $archivesByOriginators[$originatorOrgRegNumber][] = $archive;
         }
 
-        $requesterOrg = null;
+        $requesterOrg = \laabs::getToken('ORGANIZATION');
         if (!$requesterOrg) {
-            $requesterOrg = \laabs::getToken('ORGANIZATION');
-            if (!$requesterOrg) {
-                throw \laabs::newException('medona/invalidMessageException', "No current organization chosen");
-            }
+            throw \laabs::newException('medona/invalidMessageException', "No current organization chosen");
         }
         $requesterOrgRegNumber = $requesterOrg->registrationNumber;
 
@@ -213,8 +210,15 @@ trait archiveDestructionTrait
         $idCount = 0;
 
         foreach ($archivesByOriginators as $originatorOrgRegNumber => $archives) {
-            $i = 1;
             $recipientOrgRegNumber = $archives[0]->archiverOrgRegNumber;
+            if (
+                isset(\laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'])
+                && !empty(\laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner'])
+                && \laabs::configuration("recordsManagement")['destructionRequestSentToOrganizationOwner']
+            ) {
+                $ownerOrgs = $this->organizationController->getOrgsByRole('owner');
+                $recipientOrgRegNumber = $ownerOrgs[0]->registrationNumber;
+            }
 
             $unique = array(
                 'type' => 'ArchiveDestructionRequest',
@@ -222,6 +226,7 @@ trait archiveDestructionTrait
                 'reference' => $reference,
             );
 
+            $i = 1;
             while ($this->sdoFactory->exists("medona/message", $unique)) {
                 $i++;
                 $unique['reference'] = $reference = $identifier . '_' . $i;
@@ -241,13 +246,13 @@ trait archiveDestructionTrait
             // Create batchSize number of message
             foreach ($archivesGroups as $archivesSplit) {
                 $archiveDestructionRequestController->send(
-                    $reference . $i,
-                    $archivesSplit,
-                    $comment,
-                    $requesterOrgRegNumber,
-                    $recipientOrgRegNumber,
-                    $originatorOrgRegNumber,
-                    $format
+                    reference: $reference . $i,
+                    archives: $archivesSplit,
+                    comment: $comment,
+                    requesterOrgRegNumber: $requesterOrgRegNumber,
+                    recipientOrgRegNumber: $recipientOrgRegNumber,
+                    originatorOrgRegNumber: $originatorOrgRegNumber,
+                    format: $format
                 );
                 $idCount++;
             }

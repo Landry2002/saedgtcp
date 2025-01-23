@@ -775,8 +775,6 @@ class message
                         }
                     }
                     break;
-                /*
-                */
             }
         } elseif (in_array($message->senderOrgRegNumber, $registrationNumber)) {
             $messageId = (string) $message->messageId;

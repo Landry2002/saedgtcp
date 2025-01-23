@@ -233,7 +233,7 @@ class csrf
     {
         $tokenLength = 32;
 
-        if (!empty($this->config["cookieName"])) {
+        if (!empty(strtoupper($this->config["cookieName"]))) {
             $tokenLength = $this->config["tokenLength"];
         }
 
@@ -270,7 +270,7 @@ class csrf
     private function checkRequestToken()
     {
         // getToken's param must be in Camelcase
-        $this->requestToken = \laabs::getToken($this->config["cookieName"]);
+        $this->requestToken = \laabs::getToken(strtoupper($this->config["cookieName"]));
 
         if (empty($this->requestToken)) {
             throw new \core\Exception('Attempt to access without a valid token', 412);

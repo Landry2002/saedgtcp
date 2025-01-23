@@ -101,12 +101,13 @@ class AuthorizationRequest extends abstractMessage
         $queryParts = array();
 
         $queryParts["type"] = "type=['AuthorizationOriginatingAgencyRequest', 'AuthorizationControlAuthorityRequest']";
-        $queryParts["registrationNumber"] = "recipientOrgRegNumber=$registrationNumber";
+        $queryParts["recipientOrgRegNumber"] = "recipientOrgRegNumber=$registrationNumber";
         $queryParts["authorizationReason"] = "authorizationReason = 'ArchiveDestructionRequest'";
         $queryParts["status"] = "status='sent'";
         $queryParts["active"] = "active=true";
+        $results = $this->sdoFactory->find("medona/message", implode(' and ', $queryParts));
 
-        return $this->sdoFactory->find("medona/message", implode(' and ', $queryParts));
+        return $results;
     }
 
     /**

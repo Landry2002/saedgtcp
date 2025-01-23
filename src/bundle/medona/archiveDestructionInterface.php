@@ -94,4 +94,20 @@ interface archiveDestructionInterface extends messageInterface
      *
      */
     public function updateDisposearchives($archiveIds, $comment = null, $identifier = null, $format = null);
+
+    /**
+     * Get ingoing transfer messages
+     *
+     * @action medona/ArchiveDestructionRequest/listControlRequest
+     */
+    public function readControlRequests();
+
+    /**
+     * Accept archive destruction control
+     *
+     * @param  string $messageId The message identifier
+     *
+     * @action medona/ArchiveDestructionRequest/acceptControl
+     */
+    public function updateAcceptControl_messageId_();
 }

@@ -42,7 +42,7 @@ trait archiveDestructionTrait
 
         $title = $this->translator->getText("Request validation");
         $this->view->setSource("sender", true);
-        $this->view->setSource("title",$title );
+        $this->view->setSource("title", $title);
         $this->view->merge();
 
         return $this->view->saveHtml();
@@ -62,7 +62,27 @@ trait archiveDestructionTrait
 
         $title = $this->translator->getText("Authorization request");
         $this->view->setSource("sender", true);
-        $this->view->setSource("title",$title );
+        $this->view->setSource("title", $title);
+        $this->view->merge();
+
+        return $this->view->saveHtml();
+    }
+
+    /**
+     * Show incoming destruction message list
+     * @param array $messages Array of message object
+     *
+     * @return string The view
+     */
+    public function destructionControlIncomingList($messages)
+    {
+        $this->view->addContentFile('medona/archiveDestruction/destructionControlList.html');
+
+        $this->prepareMesageList($messages);
+
+        $title = $this->translator->getText("Control request");
+        $this->view->setSource("sender", true);
+        $this->view->setSource("title", $title);
         $this->view->merge();
 
         return $this->view->saveHtml();
