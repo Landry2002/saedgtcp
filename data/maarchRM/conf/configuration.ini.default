@@ -689,6 +689,11 @@ chainWithTimestamp = false;
 ;    }
 ;]"
 
+; Path to html template used to generate certificatehtml
+certificateHtmlTemplate = "path/to/template/html"
+; Path to certificate logo
+certificateLogo = "/"path/to/logo""
+
 [organization]
 
 ; Displaying the organization as a tree

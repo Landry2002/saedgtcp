@@ -48,11 +48,18 @@ class wkhtmltopdf
      * @return string
      * @throws \dependency\fileSystem\Exception
      */
-    public function send($pathToHTML, $pathToPdf)
+    public function send($pathToHTML, $pathToPdf, $options = null)
     {
         $command = $this->wkhtmltopdfExecutable
-            ." ". $pathToHTML
-            ." ". $pathToPdf;
+            . " " . $pathToHTML
+            . " " . $pathToPdf;
+
+        if (!is_null($options)) {
+            $command = $this->wkhtmltopdfExecutable
+            . " " . $options
+            . " " . $pathToHTML
+            . " " . $pathToPdf;
+        }
 
         $output = array();
         $return = null;

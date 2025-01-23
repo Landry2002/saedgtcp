@@ -497,6 +497,8 @@ class laabs
                     $step[LAABS_SERVICE] = $classParser[LAABS_DEPENDENCY]
                         .LAABS_URI_SEPARATOR.$classParser[LAABS_SERVICE];
                     $methodName = LAABS_METHOD;
+                } else {
+                    $methodName = LAABS_METHOD;
                 }
 
                 $step[$methodName] = $phpStep['function'];
