@@ -715,9 +715,17 @@ class message
                     break;
 
                 case 'ArchiveDestructionRequest':
-                    if ($message->status == "accepted") {
-                        $message->validationButton = "/destructionRequest/" . $messageId . "/Accept";
-                        //$message->rejectButton = "/destructionRequest/" . (string) $message->messageId . "/Reject";
+                    switch ($message->status) {
+                        case 'accepted':
+                            $message->validationButton = "/destructionRequest/" . $messageId . "/Accept";
+                            //$message->rejectButton = "/destructionRequest/".(string) $message->messageId."/Reject";
+                            break;
+                        case 'waiting_derogation':
+                            $message->acceptButton = "/destructionRequest/" . $messageId . "/Controlaccept";
+                            $message->rejectButton = "/destructionRequest/" . $messageId . "/Reject";
+                            break;
+                        default:
+                            break;
                     }
                     break;
 
@@ -790,6 +798,19 @@ class message
                         $message->validationButton = "/outgoingTransfer/" . $messageId . "/process";
                     }
                     break;
+                case 'ArchiveDestructionRequest':
+                    switch ($message->status) {
+                        case 'accepted':
+                            $message->validationButton = "/destructionRequest/" . $messageId . "/Accept";
+                            //$message->rejectButton = "/destructionRequest/".(string) $message->messageId."/Reject";
+                            break;
+                        case 'waiting_derogation':
+                            $message->acceptButton = "/destructionRequest/" . $messageId . "/Controlaccept";
+                            $message->rejectButton = "/destructionRequest/" . $messageId . "/Reject";
+                            break;
+                        default:
+                            break;
+                    }
             }
         }
     }
