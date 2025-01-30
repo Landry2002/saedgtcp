@@ -241,16 +241,16 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
                     // No wildcard at the beginning, add one with space
                     if ($sqlToken[0] != '%') {
-                        $sqlToken = '% '.$sqlToken;
-                        $textPropertyExpr = "' '::text||".$textPropertyExpr;
+                        $sqlToken = '% ' . $sqlToken;
+                        $textPropertyExpr = "' '::text||" . $textPropertyExpr;
                     }
                     // No wildcard at the end, add one with space
-                    if ($sqlToken[strlen($sqlToken)-1] != '%') {
-                        $sqlToken = $sqlToken.' %';
-                        $textPropertyExpr = $textPropertyExpr."||' '::text";
+                    if ($sqlToken[strlen($sqlToken) - 1] != '%') {
+                        $sqlToken = $sqlToken . ' %';
+                        $textPropertyExpr = $textPropertyExpr . "||' '::text";
                     }
 
-                    $textQueryParts[] = $textPropertyExpr." ilike '".$sqlToken."'";
+                    $textQueryParts[] = $textPropertyExpr . " ilike '" . $sqlToken . "'";
                 } else {
                     $tsQueryTokens[] = $token;
                 }
@@ -258,12 +258,12 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
             // If at least one TS token, add search expression
             if (!empty($tsQueryTokens)) {
-                $tsVectorExpression = "to_tsvector('french'::regconfig, ".$textPropertyExpr.")";
-                $textQueryParts[] = $tsVectorExpression." @@ plainto_tsquery('". implode(' ', $tsQueryTokens)."')";
+                $tsVectorExpression = "to_tsvector('french'::regconfig, " . $textPropertyExpr . ")";
+                $textQueryParts[] = $tsVectorExpression . " @@ plainto_tsquery('" . implode(' ', $tsQueryTokens) . "')";
             }
 
             if (!empty($textQueryParts)) {
-                $queryParts['text'] = '<?SQL '. implode(' AND ', $textQueryParts).' ?>';
+                $queryParts['text'] = '<?SQL ' . implode(' AND ', $textQueryParts) . ' ?>';
             } else {
                 $queryParts['text'] = '1=0';
             }

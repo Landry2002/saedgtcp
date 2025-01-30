@@ -47,14 +47,13 @@ class ArchiveDestructionNotification extends ArchiveNotification
         $message->date = \laabs::newTimestamp();
         $message->receptionDate = $message->date;
 
-        $message->reference = $destructionRequest->reference."_DestructionNotification";
+        $message->reference = $destructionRequest->reference . "_DestructionNotification";
 
         $message->senderOrgRegNumber = $archives[0]->archiverOrgRegNumber;
         $message->recipientOrgRegNumber = $archives[0]->originatorOrgRegNumber;
         $this->readOrgs($message); // read org names, addresses, communications, contacts
 
         $message->archive = $archives;
-
         foreach ($archives as $archive) {
             $unitIdentifier = \laabs::newInstance("medona/unitIdentifier");
             $unitIdentifier->messageId = $message->messageId;
@@ -65,7 +64,6 @@ class ArchiveDestructionNotification extends ArchiveNotification
         }
 
         $message->dataObjectCount = count($message->archive);
-
         try {
             if ($message->schema != 'medona') {
                 $namespace = \laabs::configuration("medona")["packageSchemas"][$message->schema]["phpNamespace"];
@@ -91,10 +89,12 @@ class ArchiveDestructionNotification extends ArchiveNotification
             $operationResult
         );
 
+        $this->create($message);
+
         $certificateController = \laabs::newController("lifeCycle/Certificate");
         $message->certificateArchiveId = $certificateController->createCertificate($message);
 
-        $this->create($message);
+        $this->update($message);
 
         return $message;
     }

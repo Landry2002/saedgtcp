@@ -74,7 +74,7 @@ class Certificate implements archiveDescriptionInterface
     {
         $message = $this->messageController->read((string) $message->messageId);
 
-        // TO DO  use message as sourece, no need to create certificate object that is similar
+        // TO DO  use message as source, no need to create certificate object that is similar
         $certificate = \laabs::newMessage("lifeCycle/Certificate");
         $certificate->archiverOrgRegNumber = $message->senderOrgRegNumber;
         $certificate->archiverDisplayName = $message->senderOrgName;
@@ -86,7 +86,7 @@ class Certificate implements archiveDescriptionInterface
         $senderOrg = $this->organizationController->getOrgByRegNumber($message->senderOrgRegNumber);
         $senderOrg->contacts = $this->organizationController->getContacts((string) $senderOrg->orgId);
         $certificate->contact = $senderOrg->contacts[0];
-        $certificate->senderAddress = $this->organizationController->getAddresses((string) $senderOrg->orgId)[0];
+        $certificate->senderAddress = $this->organizationController->getAddresses((string) $senderOrg->orgId)[0] ?? "";
         $senderownerOrg =  $this->organizationController->read($senderOrg->ownerOrgId);
         $certificate->senderOrgOwnerOrgName = $senderownerOrg->displayName;
         $certificate->senderContact = $message->recipientOrg->contact ?? [];

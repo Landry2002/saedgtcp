@@ -420,11 +420,10 @@ class ArchiveDestructionRequest extends abstractMessage
         if ($transactionControl) {
             $this->sdoFactory->beginTransaction();
         }
-
         try {
             $archives = $this->archiveController->destruct($archiveIds);
 
-            $logMessage = ["message" => "%s archives are deleted", "variables"=> count($archives['success'])];
+            $logMessage = ["message" => "%s archives are deleted", "variables" => count($archives['success'])];
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
             $message->status = "processed";
