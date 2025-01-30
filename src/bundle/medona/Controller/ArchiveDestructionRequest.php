@@ -232,10 +232,7 @@ class ArchiveDestructionRequest extends abstractMessage
     public function dispatchDestructionMessage($message)
     {
         $senderOrg = \laabs::getToken('ORGANIZATION');
-        $destructionRequestSentToOrganizationOwner =
-            \laabs::configuration("recordsManagement")["destructionRequestSentToOrganizationOwner"]
-            ?? false;
-
+        
         $originatorOrgRegNumbers = [];
         if (!is_null($message->originatorOrgRegNumbers)) {
             $originatorOrgRegNumbers = json_decode($message->originatorOrgRegNumbers, true);
