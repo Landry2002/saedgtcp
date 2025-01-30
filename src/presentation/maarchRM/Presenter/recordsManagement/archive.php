@@ -1408,7 +1408,7 @@ class archive
             }
             $archive->relationships = $relationships;
         }
-       
+        unset($archive->relationships["childrenRelationships"]);
         if (!empty($archive->relationships["parentRelationships"])) {
             foreach ($archive->relationships["parentRelationships"] as $parentRelationship) {
                 $relationship = new \stdClass();
@@ -1420,6 +1420,7 @@ class archive
             }
             $archive->relationships = $relationships;
         }
+        unset($archive->relationships["parentRelationships"]);
     }
 
     protected function checkMessage($archive)
