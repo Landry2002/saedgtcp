@@ -1890,25 +1890,24 @@ class organization
             try {
                 $currentUserPosition = $this->retrieveAdminInfo($organizations);
                 $this->deleteAllOrganizationsAndDependencies();
-            } catch (\Exception $e) {
+            } catch (\Exception | \core\Exception $e) {
                 if ($transactionControl) {
                     $this->sdoFactory->rollback();
                 }
-                throw $e;
+                throw new \core\Exception($e, 500);
             }
         }
 
         try {
             //create or update organization/service
             $this->createBasicOrganizations($organizations, $isReset, $currentUserPosition);
-
             // check for parent organization and update
             $this->createParentRelationship($organizations, $isReset);
         } catch (\Exception $e) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
             }
-            throw $e;
+            throw new \core\Exception($e, 500);
         }
 
         if (isset($currentUserPosition)) {
@@ -1949,17 +1948,19 @@ class organization
             }
         }
 
-        if (!$isOrgUserRecreated && $isownerOrganizationUserRecreated) {
+        $currentUserPosition = null;
+        if ($isOrgUserRecreated && $isownerOrganizationUserRecreated) {
+            $currentUserPosition = new \stdClass();
+            $currentUserPosition->accountId = (string) $user->accountId;
+            $currentUserPosition->orgRegistrationNumber = $currentOrg->registrationNumber;
+            $currentUserPosition->accountType = $user->accountType;
+            $currentUserPosition->orgId = $currentOrg->orgId;
+            $currentUserPosition->ownerOrgId = $ownerOrg->orgId;
+            $currentUserPosition->ownerOrgRegistrationNumber = $ownerOrg->registrationNumber;
+        } else {
             throw new \core\Exception("Organization of deleting user must be persisted in new scheme");
         }
 
-        $currentUserPosition = new \stdClass();
-        $currentUserPosition->accountId = (string) $user->accountId;
-        $currentUserPosition->orgRegistrationNumber = $currentOrg->registrationNumber;
-        $currentUserPosition->accountType = $user->accountType;
-        $currentUserPosition->orgId = $currentOrg->orgId;
-        $currentUserPosition->ownerOrgId = $ownerOrg->orgId;
-        $currentUserPosition->ownerOrgRegistrationNumber = $ownerOrg->registrationNumber;
 
         return $currentUserPosition;
     }
