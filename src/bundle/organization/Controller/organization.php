@@ -1937,6 +1937,7 @@ class organization
 
         $isServiceUserRecreated = false;
         $isownerOrganizationUserRecreated = false;
+        $isOrgUserRecreated = false;
 
         foreach ($organizations as $key => $organization) {
             if ($organization->registrationNumber == $currentOrg->registrationNumber) {
