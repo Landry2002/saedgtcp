@@ -212,7 +212,10 @@ class archive
 
             $archive->archivalProfileName = null;
             if (!is_null($archive->archivalProfileReference)) {
-                $archivalProfile = \laabs::callService('recordsManagement/archivalProfile/readByreference_reference_', $archive->archivalProfileReference);
+                $archivalProfile = \laabs::callService(
+                    'recordsManagement/archivalProfile/readByreference_reference_',
+                    $archive->archivalProfileReference
+                );
                 $archive->archivalProfileName = $archivalProfile->name;
             }
 
@@ -257,6 +260,7 @@ class archive
                     $archive->hasRights = false;
                 }
             }
+
             $archive->isCommunicable = '2';
             if ($archive->accessRuleComDate) {
                 $communicationDelay = $archive->accessRuleComDate->diff(\laabs::newTimestamp());
@@ -413,7 +417,7 @@ class archive
      */
     public function getArchiveInfo($archive)
     {
-        if(\laabs::kernel()->request->getHeader("Accept")=="application/json") {
+        if (\laabs::kernel()->request->getHeader("Accept") == "application/json") {
             \laabs::setResponseHeader('Content-Type', "application/json");
             return json_encode($archive);
         }
@@ -476,9 +480,17 @@ class archive
 
         $canDeleteResource = $canAddResource = false ;
 
-        if (($currentService->registrationNumber == $archive->archiverOrgRegNumber || ($currentService->orgRoleCodes && in_array("owner", $currentService->orgRoleCodes)))
+        if (
+            (
+                $currentService->registrationNumber == $archive->archiverOrgRegNumber
+                || (
+                    $currentService->orgRoleCodes
+                    && in_array("owner", $currentService->orgRoleCodes)
+                )
+            )
             && \laabs::callService('auth/userAccount/readHasprivilege', "archiveManagement/addResource")
-            && $archive->status === 'preserved') {
+            && $archive->status === 'preserved'
+        ) {
             $canDeleteResource = $canAddResource = true ;
         }
 
@@ -1456,7 +1468,6 @@ class archive
         $hasDeliveryPrivilege = $this->transaction && \laabs::callService('auth/userAccount/readHasprivilege', "delivery/deliveryRequest");
         $hasTransferPrivilege = $this->transaction && \laabs::callService('auth/userAccount/readHasprivilege', "definitiveTransfer/transferSending");
         $hasModificationRequestPrivilege = $this->transaction && \laabs::callService('auth/userAccount/readHasprivilege', "archiveManagement/modificationRequestSend");
-
         $this->view->setSource('hasModificationPrivilege', $hasModificationPrivilege);
         $this->view->setSource('hasModificationOriginatorPrivilege', $hasModificationOriginatorPrivilege);
         $this->view->setSource('hasIntegrityCheckPrivilege', $hasIntegrityCheckPrivilege);

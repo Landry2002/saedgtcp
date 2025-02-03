@@ -180,12 +180,12 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         );
 
         $archiveUnits = $this->sdoFactory->find(
-            'recordsManagement/archiveUnit',
-            $queryString,
-            $queryParams,
-            false,
-            false,
-            $maxResults
+            className: 'recordsManagement/archiveUnit',
+            queryString: $queryString,
+            queryParams: $queryParams,
+            sortingString: false,
+            offset: false,
+            length: $maxResults
         );
 
         foreach ($archiveUnits as $archiveUnit) {
@@ -208,7 +208,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
             $queryParams,
             $checkAccess
         );
-        $queryParts['embedded'] = '(description!=null and text!=null)';
+        $queryParts['embedded'] = '(description!=null AND text!=null)';
 
         // Json
         if (!empty($description)) {
@@ -285,13 +285,16 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
                 $queryParts['originatingDateTo'] = $this->getLazyDateQueryParts('<=', 'originatingDateTo');
             }
             if (isset($queryParts['originatingDateTo']) && isset($queryParts['originatingDateFrom'])) {
-                $queryParts['originatingDateBetween'] = $this->getLazyDateQueryParts('BETWEEN', ['originatingDateFrom', 'originatingDateTo']);
+                $queryParts['originatingDateBetween'] = $this->getLazyDateQueryParts(
+                    'BETWEEN',
+                    ['originatingDateFrom', 'originatingDateTo']
+                );
                 unset($queryParts['originatingDateTo']);
                 unset($queryParts['originatingDateFrom']);
             }
         }
 
-        $queryString = \laabs\implode(' and ', $queryParts);
+        $queryString = \laabs\implode(' AND ', $queryParts);
 
         return [$queryString, $queryParams];
     }
@@ -305,40 +308,40 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
         foreach ($this->fuzzyDateSearchFields as $fuzzyDateName) {
             if (substr($fuzzyDateName, 0, 12) == 'description.') {
-                $cols[] = "TO_DATE(description->>'".substr($fuzzyDateName, 12)."', 'YYYY-MM-DD')";
+                $cols[] = "TO_DATE(description->>'" . substr($fuzzyDateName, 12) . "', 'YYYY-MM-DD')";
             } else {
-                $cols[] =  '"'.$fuzzyDateName.'"';
+                $cols[] =  '"' . $fuzzyDateName . '"';
             }
         }
 
         if (is_string($param)) {
-            $comp = ':'.$param;
+            $comp = ':' . $param;
         } else {
-            $comp = ':'.$param[0].' and :'.$param[1];
+            $comp = ':' . $param[0] . ' and :' . $param[1];
         }
 
         foreach ($cols as $col) {
-            $queryParts[] = '('.$col.' IS NOT NULL AND '.$col.' '.$op.' '.$comp.')';
+            $queryParts[] = '(' . $col . ' IS NOT NULL AND ' . $col . ' ' . $op . ' ' . $comp . ')';
         }
 
-        return '<?SQL ('.\laabs\implode(' OR ', $queryParts).') ?>';
+        return '<?SQL (' . \laabs\implode(' OR ', $queryParts) . ') ?>';
     }
 
     protected function getLazyIdQueryParts($name)
     {
         $queryParts = [
-            '"originatorArchiveId" = :'.$name
+            '"originatorArchiveId" = :' . $name
         ];
 
         foreach ($this->fuzzyIdSearchFields as $fuzzyIdName) {
             if (substr($fuzzyIdName, 0, 12) == 'description.') {
-                $queryParts[] = "description->>'".substr($fuzzyIdName, 12)."' = :".$name;
+                $queryParts[] = "description->>'" . substr($fuzzyIdName, 12) . "' = :" . $name;
             } else {
-                $queryParts[] =  '"'.$fuzzyIdName.'" = :'.$name;
+                $queryParts[] =  '"' . $fuzzyIdName . '" = :' . $name;
             }
         }
 
-        return '<?SQL ('.\laabs\implode(' or ', $queryParts).') ?>';
+        return '<?SQL (' . \laabs\implode(' or ', $queryParts) . ') ?>';
     }
 
     /**
@@ -353,7 +356,12 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      */
     public function count($description = null, $text = null, array $archiveArgs = [], $checkAccess = true)
     {
-        list($queryString, $queryParams) = $this->getQueryStringAndParams($description, $text, $archiveArgs, $checkAccess);
+        list($queryString, $queryParams) = $this->getQueryStringAndParams(
+            $description,
+            $text,
+            $archiveArgs,
+            $checkAccess
+        );
 
         $count = $this->sdoFactory->count('recordsManagement/archiveUnit', $queryString, $queryParams);
 
@@ -390,7 +398,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
      */
     protected function getAssertExpression($assert)
     {
-        switch(true) {
+        switch (true) {
             case $assert instanceof \core\Language\ComparisonOperation:
                 return $this->getComparisonExpression($assert);
 
@@ -407,21 +415,20 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
     protected function getComparisonExpression($comparison)
     {
-        $left = "description->>'". (string) $comparison->left."'";
+        $left = "description->>'" . (string) $comparison->left . "'";
 
         switch (true) {
-            case $comparison->right instanceof \core\Language\NumberOperand :
+            case $comparison->right instanceof \core\Language\NumberOperand:
             case $comparison->right instanceof \core\Language\RangeOperand
                 && ( $comparison->right->from instanceof \core\Language\NumberOperand
-                || $comparison->right->to instanceof \core\Language\NumberOperand ) :
-                $left = '('. $left.')::numeric';
+                || $comparison->right->to instanceof \core\Language\NumberOperand ):
+                $left = '(' . $left . ')::numeric';
                 break;
         }
 
         $right = $this->getOperandExpression($comparison->right);
 
-        switch($comparison->code)
-        {
+        switch ($comparison->code) {
             case LAABS_T_EQUAL:
                 $operator = "=";
                 break;
@@ -490,7 +497,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
         $left = $this->getOperandExpression($logical->left);
         $right = $this->getOperandExpression($logical->right);
 
-        switch($logical->code) {
+        switch ($logical->code) {
             case LAABS_T_AND:
                 $operator = " AND ";
                 break;
@@ -506,7 +513,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
     protected function getOperandExpression($operand)
     {
-        switch(true) {
+        switch (true) {
             case is_scalar($operand):
                 return $this->getString($operand);
 
@@ -576,7 +583,11 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
 
     protected function stripAccents($string)
     {
-        $string = strtr(utf8_decode($string), utf8_decode('àáâãäçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ'), 'aaaaaceeeeiiiinooooouuuuyyAAAAACEEEEIIIINOOOOOUUUUY');
+        $string = strtr(
+            utf8_decode($string),
+            utf8_decode('àáâãäçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ'),
+            'aaaaaceeeeiiiinooooouuuuyyAAAAACEEEEIIIINOOOOOUUUUY'
+        );
         $string = str_replace(' ', '', $string);
 
         return $string;
@@ -607,7 +618,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
     protected function getFuncContains($parameters)
     {
         $rOpd = $this->getOperandExpression($parameters[1]);
-        if (strpos($rOpd, "'")===0) {
+        if (strpos($rOpd, "'") === 0) {
             $rOpd = mb_substr($rOpd, 1, -1);
         }
 
@@ -619,7 +630,7 @@ class description implements \bundle\recordsManagement\Controller\archiveDescrip
     protected function getFuncStartsWith($parameters)
     {
         $rOpd = $this->getOperandExpression($parameters[1]);
-        if (strpos($rOpd, "'")===0) {
+        if (strpos($rOpd, "'") === 0) {
             $rOpd = mb_substr($rOpd, 1, -1);
         }
 

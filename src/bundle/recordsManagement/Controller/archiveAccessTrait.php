@@ -119,7 +119,16 @@ trait archiveAccessTrait
         );
 
         foreach ($searchClasses as $descriptionClass => $descriptionController) {
-            $archives = array_merge($archives, $descriptionController->search($description, $text, $archiveArgs, $checkAccess, $maxResults));
+            $archives = array_merge(
+                $archives,
+                $descriptionController->search(
+                    description: $description,
+                    text: $text,
+                    archiveArgs: $archiveArgs,
+                    checkAccess: $checkAccess,
+                    maxResults: $maxResults
+                )
+            );
         }
 
         return $archives;
@@ -1034,7 +1043,10 @@ trait archiveAccessTrait
             $queryParts['disposalDate'] = "disposalDate>= :disposalDate";
             $queryParams['disposalDate'] = $currentDateString;
         }
-        if (!empty($args['partialRetentionRule']) && $args['partialRetentionRule'] == "true") {
+        if (
+            !empty($args['partialRetentionRule'])
+            && $args['partialRetentionRule'] == "true"
+        ) {
             $queryParts['partialRetentionRule'] = "(
             retentionDuration=NULL
             OR retentionStartDate=NULL
@@ -1057,8 +1069,12 @@ trait archiveAccessTrait
             $queryParts['archiverArchiveId'] = "archiverArchiveId= :archiverArchiveId";
             $queryParams['archiverArchiveId'] = $args['archiverArchiveId'];
         }
-        if (!empty($args['originatorArchiveId']) && !empty($args['archiverArchiveId']) && $args['originatorArchiveId'] == $args['archiverArchiveId']) {
-            $queryParts['originatorArchiveId'] = "(archiveId= :archiveId OR originatorArchiveId= :originatorArchiveId OR archiverArchiveId= :archiverArchiveId)";
+        if (
+            !empty($args['originatorArchiveId'])
+            && !empty($args['archiverArchiveId'])
+            && $args['originatorArchiveId'] == $args['archiverArchiveId']
+        ) {
+            $queryParts['originatorArchiveId'] ="(archiveId= :archiveId OR originatorArchiveId= :originatorArchiveId OR archiverArchiveId= :archiverArchiveId)";
             $queryParams['archiveId'] = $args['originatorArchiveId'];
             unset($queryParts['archiverArchiveId']);
         }
@@ -1074,9 +1090,9 @@ trait archiveAccessTrait
             if (!empty($args['originatingDate'][0])) {
                 $args['originatingDate'][0] = $args['originatingDate'][0]->format('Y-m-d');
                 $queryParts['originatingDateFrom'] = "originatingDate>= :originatingDateFrom";
-                $queryParams['originatingDateFrom'] =$args['originatingDate'][0];
+                $queryParams['originatingDateFrom'] = $args['originatingDate'][0];
             }
-            if (!empty($args['originatingDate'][1])) {;
+            if (!empty($args['originatingDate'][1])) {
                 $args['originatingDate'][1] = $args['originatingDate'][1]->format('Y-m-d');
                 $queryParts['originatingDateTo'] = "originatingDate<= :originatingDateTo";
                 $queryParams['originatingDateTo'] = $args['originatingDate'][1];
@@ -1091,17 +1107,17 @@ trait archiveAccessTrait
         }
 
         if (!empty($args['depositStartDate']) && !empty($args['depositEndDate'])) {
-            $args['depositStartDate'] = $args['depositStartDate']->format('Y-m-d').'T00:00:00';
-            $args['depositEndDate'] = $args['depositEndDate']->format('Y-m-d').'T23:59:59';
+            $args['depositStartDate'] = $args['depositStartDate']->format('Y-m-d') . 'T00:00:00';
+            $args['depositEndDate'] = $args['depositEndDate']->format('Y-m-d') . 'T23:59:59';
             $queryParts['depositDate'] = "depositDate <= :depositEndDate AND depositDate >= :depositStartDate";
             $queryParams['depositEndDate'] = $args['depositEndDate'];
             $queryParams['depositStartDate'] = $args['depositStartDate'];
         } elseif (!empty($args['depositStartDate'])) {
-            $args['depositStartDate'] = $args['depositStartDate']->format('Y-m-d').'T00:00:00';
+            $args['depositStartDate'] = $args['depositStartDate']->format('Y-m-d') . 'T00:00:00';
             $queryParts['depositDate'] = "depositDate >= :depositStartDate";
             $queryParams['depositStartDate'] = $args['depositStartDate'];
         } elseif (!empty($args['depositEndDate'])) {
-            $args['depositEndDate'] = $args['depositEndDate']->format('Y-m-d').'T23:59:59';
+            $args['depositEndDate'] = $args['depositEndDate']->format('Y-m-d') . 'T23:59:59';
             $queryParts['depositDate'] = "depositDate <= :depositEndDate";
             $queryParams['depositEndDate'] = $args['depositEndDate'];
         }
@@ -1112,7 +1128,7 @@ trait archiveAccessTrait
         }
         if (!empty($args['filePlanPosition'])) {
             $foldersId = $this->getDescendantFolder($args['filePlanPosition']);
-            $queryParts['filePlanPosition'] = "filePlanPosition=['".implode("', '", $foldersId)."']";
+            $queryParts['filePlanPosition'] = "filePlanPosition=['" . implode("', '", $foldersId) . "']";
         }
         if (isset($args['hasParent'])) {
             if ($args['hasParent'] == true) {
@@ -1184,7 +1200,11 @@ trait archiveAccessTrait
 
         foreach ($userServiceOrgRegNumbers as $userServiceOrgRegNumber) {
             $userService = $this->organizationController->getOrgByRegNumber($userServiceOrgRegNumber);
-            if (isset($userService->orgRoleCodes) && $userService->orgRoleCodes->contains('owner') && $ownerIsSuperUser) {
+            if (
+                isset($userService->orgRoleCodes)
+                && $userService->orgRoleCodes->contains('owner')
+                && $ownerIsSuperUser
+            ) {
                 return;
             }
         }
@@ -1208,9 +1228,17 @@ trait archiveAccessTrait
         );
 
         $queryParts['accessRule'] = "(
-            originatorOwnerOrgId = '" . $currentService->ownerOrgId . "' AND (
+            originatorOwnerOrgId = '" . $currentService->ownerOrgId . "'
+            AND (
                 accessRuleComDate <= '$currentDateString'
                 OR archivalProfileReference = [" .  \laabs\implode(", ", $discoverableProfilesIdentifiers) . "]
+                OR (
+                    archivalProfileReference = null
+                    AND (
+                        descriptionClass != 'medona/message'
+                        OR descriptionClass = null
+                    )
+                )
             )
         )";
 
@@ -1298,7 +1326,6 @@ trait archiveAccessTrait
                         $archiveIdsWithParents,
                         $this->getParentsArchives($archiveId)
                     );
-
                 }
             }
 
@@ -1417,7 +1444,9 @@ trait archiveAccessTrait
         }
         $userPositionController = \laabs::newController('organization/userPosition');
         $org = $this->organizationController->getOrgByRegNumber($archive->originatorOrgRegNumber);
-        $positionAncestors = $this->organizationController->readParentOrg($this->organizationController->getOrgByRegNumber($archive->originatorOrgRegNumber)->orgId);
+        $positionAncestors = $this->organizationController->readParentOrg(
+            $this->organizationController->getOrgByRegNumber($archive->originatorOrgRegNumber)->orgId
+        );
         $positionAncestors[] = $org;
         $userServices[] = $currentUserService->registrationNumber;
 
