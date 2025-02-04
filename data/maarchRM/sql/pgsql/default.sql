@@ -79,3 +79,13 @@ INSERT INTO "lifeCycle"."eventFormat" (type, format, message, notification) VALU
 ('auth/userUnlock', 'userId accountName', 'Déverrouillage d''un utilisateur', false),
 ('organization/addUserPosition', 'userId accountName orgId orgName', 'Ajout d''un utilisateur dans une organisation',  false),
 ('organization/removeUserPosition', 'userId accountName orgId orgName', 'Retrait d''un utilisateur d''une organisation', false);
+
+INSERT INTO "contact"."communicationMean" ("code","name","enabled") VALUES
+('AH', 'World Wide Web', false),
+('AL', 'Téléphone mobile', true),
+('AO', 'URL', true),
+('AU', 'FTP', true),
+('EM', 'E-mail', true),
+('FX', 'Fax', true),
+('TE', 'Téléphone', true)
+;
