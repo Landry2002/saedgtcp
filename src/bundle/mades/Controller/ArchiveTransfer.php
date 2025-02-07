@@ -187,14 +187,15 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             $messageFiles[] = $filename;
 
             // Validate hash
-            $messageDigest = $binaryDataObject->messageDigest;
-            if (strtolower($messageDigest->content) != strtolower(hash($messageDigest->algorithm, $contents))) {
-                $this->sendError(
-                    "207",
-                    "L'empreinte numérique du document '" . basename($filename) . "' ne correspond pas à celle transmise."
-                );
+            if (isset($binaryDataObject->messageDigest)) {
+                if (strtolower($binaryDataObject->messageDigest->content) != strtolower(hash($binaryDataObject->messageDigest->algorithm, $contents))) {
+                    $this->sendError(
+                        "207",
+                        "L'empreinte numérique du document '" . basename($filename) . "' ne correspond pas à celle transmise."
+                    );
 
-                continue;
+                    continue;
+                }
             }
         }
 
@@ -224,7 +225,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                 }
             }
 
-            if (!empty($archiveUnit->archiveUnit)) {
+            if (!empty($archiveUnit->archiveUnits)) {
                 $this->validateReference($archiveUnit->archiveUnits, $binaryDataObjects);
             }
         }
@@ -273,7 +274,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
         return true;
     }
 
-    protected function validateOriginators($archiveUnitContainer, $archivalAgreement)
+    protected function validateOriginators($archiveUnitContainer, $archivalAgreement = nul)
     {
         foreach ($archiveUnitContainer as $id => $archiveUnit) {
             if (isset($archiveUnit->filing->activity) && !isset($knownOrgUnits[$archiveUnit->filing->activity])) {
@@ -316,7 +317,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
         }
     }
 
-    protected function validateDataObjects($message, $archivalAgreement)
+    protected function validateDataObjects($message, $archivalAgreement = null)
     {
         $serviceLevelController = \laabs::newController("recordsManagement/serviceLevel");
 
@@ -409,7 +410,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
         }
     }
 
-    protected function validateArchiveUnits($archiveUnitContainer, $archivalAgreement)
+    protected function validateArchiveUnits($archiveUnitContainer, $archivalAgreement = null)
     {
         foreach ($archiveUnitContainer as $archiveUnit) {
             $this->validateFiling($archiveUnit);
@@ -439,7 +440,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             $this->validateFilingActivity($archiveUnit);
         }
 
-        if (isset($archiveUnit->archiveUnits) && count($archiveUnit->archiveUnits) > 0) {
+        if (isset($archiveUnit->archiveUnits) && !empty($archiveUnit->archiveUnits)) {
             $this->validateFilingContents($archiveUnit);
         }
     }
@@ -652,12 +653,11 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             $this->processRelationships($archive, $archiveUnit->archiveUnitReferences, $archiveTransfer);
         }
 
-        if (!empty($archiveUnit->archiveUnit)) {
-            foreach ($archiveUnit->archiveUnit as $key => $subArchiveUnit) {
+        if (!empty($archiveUnit->archiveUnits)) {
+            $archive->contents = [];
+            foreach ($archiveUnit->archiveUnits as $key => $subArchiveUnit) {
                 $subArchive = $this->processArchiveUnit($subArchiveUnit, $message);
-                $subArchive->parentArchiveId = $archive->archiveId;
-
-                $this->processedArchives[] = $subArchive;
+                $archive->contents[] = $subArchive;
             }
         }
 
