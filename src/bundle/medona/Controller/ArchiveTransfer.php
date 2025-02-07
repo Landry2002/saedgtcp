@@ -692,7 +692,7 @@ class ArchiveTransfer extends abstractMessage
         // Check recipient (archiver) roles
         $this->validateArchiver($message);
 
-        if (isset($message->archivalAgreementReference)) {
+        if (isset($message->archivalAgreementReference) && !empty($message->archivalAgreementReference)) {
             $this->validateArchivalAgreement($message);
         }
     }
@@ -974,7 +974,6 @@ class ArchiveTransfer extends abstractMessage
             $message = $messageId;
         }
 
-        $this->changeStatus((string) $message->messageId, "processing");
 
         if (!isset($this->finfo)) {
             $this->finfo = new \finfo();
@@ -1232,7 +1231,7 @@ class ArchiveTransfer extends abstractMessage
         $this->changeStatus($messageId, "accepted", $comment);
 
         $message = $this->sdoFactory->read('medona/message', $messageId);
-        if (isset($message->archivalAgreementReference)) {
+        if (isset($message->archivalAgreementReference) && !empty($message->archivalAgreementReference)) {
             $archivalAgreement = $this->sdoFactory->read(
                 'medona/archivalAgreement',
                 array("reference" => $message->archivalAgreementReference)
