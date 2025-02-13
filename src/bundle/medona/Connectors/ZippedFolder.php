@@ -25,6 +25,7 @@ class ZippedFolder extends Zip
 {
     protected $binaryDataObjects = [];
     protected $originatingAgencyIdentifier;
+    protected $descriptionClass;
     
     /**
      * Get archive transfer from zipped folder
@@ -104,6 +105,10 @@ class ZippedFolder extends Zip
                 case 'OriginatingAgencyIdentifier':
                     $this->originatingAgencyIdentifier = $paramValue;
                     break;
+                case 'descriptionClass':
+                    $this->descriptionClass = $paramValue;
+                    break;
+
                 default:
                     # code...
                     break;
@@ -127,24 +132,30 @@ class ZippedFolder extends Zip
                 continue;
             }
 
+            // Each file or folder becomes an archive unit
             $pathname = $fileInfo->getPathName();
             $relpath = str_replace($this->messageDirectory.DIRECTORY_SEPARATOR, '', $pathname);
             $filename = $fileInfo->getFileName();
-            $basename = $fileInfo->getBaseName();
+            $extension = $fileInfo->getExtension();
+            $basename = $fileInfo->getBaseName('.'.$extension);
             $auid = 'au_'.crc32($relpath);
 
-            $contents[$auid] = $archiveUnit = (object) [
+            $archiveUnit = (object) [
                 'displayName' => $basename,
                 'filing' => (object) [
                     'activity' => $this->originatingAgencyIdentifier
                 ],
+                'descriptionClass' => $this->descriptionClass,
+                'description' => (object) [],
                 'dataObjectReferences' => []
             ];
 
+            // For a folder, iterate on contents
             if ($fileInfo->isDir()) {
                 $archiveUnit->archiveUnits = $this->iterateOnFiles($pathname);
             }
 
+            // For a file, attach resource to the archive unit
             if ($fileInfo->isFile()) {
                 $bdoid = 'bo_'.crc32($relpath);
                 $filesize = $fileInfo->getSize();
@@ -157,6 +168,9 @@ class ZippedFolder extends Zip
                 ];
                 $archiveUnit->dataObjectReferences[] = $bdoid;
             }
+
+            // Add archive unit to returned array
+            $contents[$auid] = $archiveUnit;
         }
 
         return $contents;

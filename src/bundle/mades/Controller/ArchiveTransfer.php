@@ -622,6 +622,10 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                 $archiveTransfer->dataObjectPackage->managementMetadata->archivalProfile;
         }
 
+        if (isset($archiveUnit->descriptionClass)) {
+            $archive->descriptionClass = $archiveUnit->descriptionClass;
+        }
+
         if (isset($archiveUnit->description)) {
             $archive->descriptionObject = $archiveUnit->description;
         }
