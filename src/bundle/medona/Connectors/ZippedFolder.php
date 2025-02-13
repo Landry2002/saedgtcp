@@ -112,6 +112,7 @@ class ZippedFolder extends Zip
                 case 'descriptionClass':
                     $this->descriptionClass = $paramValue;
                     break;
+
                 
                 // Données supplémentaires de description répétées sur chaque archive racine
                 default:
