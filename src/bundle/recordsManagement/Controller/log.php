@@ -206,7 +206,7 @@ class log implements archiveDescriptionInterface
      *
      * @return object Array of description objects
      */
-    public function search($description = null, $text = null, array $args = [], $checkAccess = null, $maxResults = null)
+    public function search($description = null, $text = null, array $archiveArgs = [], $checkAccess = null, $maxResults = null)
     {
         $queryParams = $queryParts = [];
         $queryString = "";
