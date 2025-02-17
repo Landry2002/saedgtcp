@@ -1,5 +1,5 @@
 gritter = {
-    show: function(message, status, errors) {
+    show: function(message, status, errors, time) {
         var arg = "";
         if (errors != undefined) {
             $.each(errors,function (key,error) {
@@ -19,9 +19,16 @@ gritter = {
         if (status) {
             class_name = "gritter-primary";
         }
+
+        var time_alive = '';
+        if (time) {
+            time_alive = time;
+        }
+
         $.gritter.add({
             text: message,
-            class_name: class_name
+            class_name: class_name,
+            time: time_alive
         });
     }
 }
