@@ -705,8 +705,7 @@ class archivalProfile
                 foreach ($containedProfileReferences as $containedProfileReference) {
                     $archivalProfileContent = \laabs::newInstance('recordsManagement/archivalProfileContents');
                     $archivalProfileContent->parentProfileId = $archivalProfilesReferences[$parentProfileReference];
-                    $archivalProfileContent->containedProfileId = $archivalProfilesReferences[$containedProfileReference];
-
+                    $archivalProfileContent->containedProfileId = (string) $this->getByReference($containedProfileReference)->archivalProfileId ?? $archivalProfilesReferences[$containedProfileReference];
                     $this->sdoFactory->create($archivalProfileContent, 'recordsManagement/archivalProfileContents');
                 }
             }
