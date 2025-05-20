@@ -200,7 +200,7 @@ class ArchiveDeliveryRequest extends abstractMessage
             }
 
             if (isset($communicableArchives['communicable']) && !empty($communicableArchives['communicable'])) {
-                foreach ($communicableArchives['communicable'] as $key => $archives) {
+                //foreach ($communicableArchives['communicable'] as $key => $archives) {
                     while ($this->sdoFactory->exists("medona/message", $unique)) {
                         $i++;
                         $unique['reference'] = $reference = $identifier.'_'.$i;
@@ -216,7 +216,7 @@ class ArchiveDeliveryRequest extends abstractMessage
                         $format
                     );
                     $messages[] = $message;
-                }
+                //}
             }
         }
 
