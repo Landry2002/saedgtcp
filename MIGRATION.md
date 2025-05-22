@@ -6,6 +6,13 @@
 Sous la partie [medona], ajout d'une nouvelle directive **bypassOriginatingAgencyAuthorization**, qui permet d'ignorer l'approbation par le service producteur d'une demande d'élimination quand le service demandeur est service d'archive.
 Cette directive accepte une valeur de type booleen et est fixée par défaut à false
 
+### Mise à jour des fichiers de référentiel de format PRONOM
+Les fichiers livrés par défaut pour le référentiel PRONOM ont été mis à jour avec
+* DROID_SignatureFile_V120.xml du 25 février 2025
+* container-signature-20240715.xml du 15 juillet 2024
+Les anciens fichiers présents ont été supprimés.
+Veillez à adapter la configuration dans la partie [dependency.fileSystem], directives `signatureFile` et `containerSignatureFile`. 
+
 # Migration 3.0
 
 ## OPENSSL
