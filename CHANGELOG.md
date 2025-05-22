@@ -1,9 +1,27 @@
 # CHANGELOG
 
 ## Version 3.1
+ - `Added` Ajout de la possibilité de télécharger les SIP dans l'historique après un receive
+ - `Added` Ajout de la possibilité de spécifier un path pour un template html pour la génération des certificats, ainsi qu'un path pour un logo à fusionner dedans. Voir fichier de migration
+ - `Fixed` Correction d'un bug empêchant le regroupement des demandes de communications  
+ - `Fixed` Correction d'un bug empêchant l'import de profil d'archives  
+ - `Fixed` Correction de la recherche par filtre de date
+ - `Fixed` Affichage des erreurs lors de l'import d'organisations 
+ - `Fixed` Correction de l'import des organisations  
+ - `Fixed` Correction du non retour dans la recherche des archives sans profils  
+ - `Fixed` Correction du mauvais affichage de l'ordre des organisations 
+ - `Fixed` Correction de la non prise en charge des métadonées de type données sensibles
 
 ### Échanges transactionnels
  - `Added` Ajout de la possibilité de ne pas passer demander l'authorisation au service producteur lors d'un destruction d'archive si le demandeur est service d'archive
+ - `Changed` Ajout de plus de choix pour déterminer l'affectation du service d'archive lors du versement :  
+   * Attribution au service producteur s'il est service d'archive
+   * Sinon, attribution au premier ancêtre du service producteur qui est service d'archive
+   * Sinon, attribution au service versant (utilisateur déposant) s'il est service d'archive
+   * Sinon, attribution au premier ancêtre du service versant qui est service d'archive
+   * Sinon, attribution au propriétaire (owner)
+ - `Added` Ajout de la possibilité d'envoyer une demande de destruction au propriétaire de l'archive et non au service d'archive via la nouvelle variable d'environnement **destructionRequestSentToOrganizationOwner**  
+ - `Added` Ajout de la possibilité de modifier le circuit de destruction en envoyant une demande de confirmation (au service d'archive ou au propriétaire), ou de l'envoyer directement au service producteur ou au à l'autorité de controle
 
 ## Version 3.0
 
