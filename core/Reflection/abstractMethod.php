@@ -80,7 +80,7 @@ abstract class abstractMethod extends \ReflectionMethod
     /**
      * Get the return type of the method from doc comments
      */
-    public function getReturnType(): ?\ReflectionType
+    public function getReturnType()
     {
         $docComment = $this->getDocComment();
         if (preg_match("#@return (?<type>[^\s]+)#", $docComment, $matches)) {

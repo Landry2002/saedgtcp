@@ -1,3 +1,42 @@
+# Migration 3.1
+
+## Configuration
+
+### Ajout d'une nouvelle directive bypassOriginatingAgencyAuthorization
+Sous la partie [medona], ajout d'une nouvelle directive **bypassOriginatingAgencyAuthorization**, qui permet d'ignorer l'approbation par le service producteur d'une demande d'élimination quand le service demandeur est service d'archive.
+Cette directive accepte une valeur de type booleen et est fixée par défaut à false
+
+### Mise à jour des fichiers de référentiel de format PRONOM
+Les fichiers livrés par défaut pour le référentiel PRONOM ont été mis à jour avec
+* DROID_SignatureFile_V120.xml du 25 février 2025
+* container-signature-20240715.xml du 15 juillet 2024  
+Les anciens fichiers présents ont été supprimés.
+Veillez à adapter la configuration dans la partie [dependency.fileSystem], directives `signatureFile` et `containerSignatureFile`. 
+
+### Ajout d'une nouvelle directive bypassOriginatingAgencyAuthorization
+Sous la partie [medona], ajout d'une nouvelle directive **bypassOriginatingAgencyAuthorization**, qui permet d'ignorer l'approbation par le service producteur d'une demande d'élimination quand le service demandeur est service d'archive.
+Cette directive accepte une valeur de type booleen et est fixée par défaut à false.  
+
+### Ajout d'une nouvelle directive recipientSuppressionValidation
+Sous la partie [medona], ajout d'une nouvelle directive **recipientSuppressionValidation**, qui permet d'envoyer lors d'une demande de suppression d'une archive,  une demande de validation au destinataire de la demande (service d'archive ou propriétaire) qui sera ensuite envoyé au service producteur de l'archive ou à l'authorité de contrôle. Si cette valeur est laissé à false, la demande de suppression sera envoyé directement au service producteur ou à l'authorite de contrôle.  
+Cette directive accepte une valeur de type booléen et est fixée par défaut à false.  
+
+### Ajout d'une nouvelle directive destructionRequestSentToOrganizationOwner
+Sous la partie [recordsManagement], ajout d'une nouvelle directive **destructionRequestSentToOrganizationOwner**, qui permet d'envoyer une demande de destruction au service ayant un rôle de propriétéaire (owner) de l'archive au lieu de l'envoyer au service parent du service d'archive de l'archive.  
+Cette directive accepte une valeur de type booleen et est fixée par défaut à false.  
+
+### Ajout d'une nouvelle directive certificateHtmlTemplate
+Sous la partie [lifecycle], ajout d'une nouvelle directive **certificateHtmlTemplate**, qiu permet de préciser le chemin vers un template html utilisé pour générer des certificats.  
+Cette directive accepte une valeur de type string.  
+
+### Ajout d'une nouvelle directive certificateLogo  
+Sous la partie [lifecycle], ajout d'une nouvelle directive **certificateLogo**, qiu permet de préciser le chemin vers une image pouvant servir de logo lors de la génération du certificat.  
+Cette directive accepte une valeur de type string.  
+
+### Ajout d'une nouvelle tache de migration de hash dans les processus par lots
+Ajout de d'une nouvelle tache dans les processus par lots, dans la partie [batchProcessing], pour les migrations de hash. Cette tâche permet de mettre à jour les hash des archives versées vers un nouveau hash. 
+
+
 # Migration 3.0
 
 ## OPENSSL
@@ -39,7 +78,7 @@ Les fichiers droid et signature on été mis à jour dans le fichier de configur
 
 ### Ajout d'une nouvelle directive batchSize
 Sous la partie [recordsManagement], ajout d'une nouvelle directive **batchSize**, qui permet de limiter le nombre d'objets à traiter lorsque le système réalise des opérations de type batch.
-Cette directive accepte une valeur de type entier et est fixée apr défaut à 500
+Cette directive accepte une valeur de type entier et est fixée par défaut à 500
 
 ### SAML
  Ajout de deux nouveaux paramètres dans la partie [auth] en cas de connexion à l'apllication via SAML.  

@@ -270,13 +270,15 @@ class organization
 
         $currentOrg = \laabs::getToken("ORGANIZATION");
         $owner = true;
-
+        $topOrganization = null;
         if (isset($currentOrg)) {
             if (!$currentOrg->orgRoleCodes) {
                 $owner = false;
             } elseif (is_array($currentOrg->orgRoleCodes) && !in_array('owner', $currentOrg->orgRoleCodes)) {
                 $owner = false;
             }
+            $topOrganizations = $this->readParentOrg($currentOrg);
+            $topOrganization = end($topOrganizations);
         }
 
         $securityLevel = null;
@@ -311,9 +313,7 @@ class organization
                 continue;
             } elseif (
                 !$owner
-                && (
-                    (string)$organization->orgId == (string)$currentOrg->ownerOrgId
-                )
+                && ((string)$organization->orgId == (string) $topOrganization->orgId)
                 || (string)$organization->orgId == (string) $user->ownerOrgId
             ) {
                 $tree[] = $organization;
@@ -1890,25 +1890,24 @@ class organization
             try {
                 $currentUserPosition = $this->retrieveAdminInfo($organizations);
                 $this->deleteAllOrganizationsAndDependencies();
-            } catch (\Exception $e) {
+            } catch (\Exception | \core\Exception $e) {
                 if ($transactionControl) {
                     $this->sdoFactory->rollback();
                 }
-                throw $e;
+                throw new \core\Exception($e, 500);
             }
         }
 
         try {
             //create or update organization/service
             $this->createBasicOrganizations($organizations, $isReset, $currentUserPosition);
-
             // check for parent organization and update
             $this->createParentRelationship($organizations, $isReset);
         } catch (\Exception $e) {
             if ($transactionControl) {
                 $this->sdoFactory->rollback();
             }
-            throw $e;
+            throw new \core\Exception($e, 500);
         }
 
         if (isset($currentUserPosition)) {
@@ -1937,6 +1936,7 @@ class organization
 
         $isServiceUserRecreated = false;
         $isownerOrganizationUserRecreated = false;
+        $isOrgUserRecreated = false;
 
         foreach ($organizations as $key => $organization) {
             if ($organization->registrationNumber == $currentOrg->registrationNumber) {
@@ -1948,17 +1948,19 @@ class organization
             }
         }
 
-        if (!$isOrgUserRecreated && $isownerOrganizationUserRecreated) {
+        $currentUserPosition = null;
+        if ($isOrgUserRecreated && $isownerOrganizationUserRecreated) {
+            $currentUserPosition = new \stdClass();
+            $currentUserPosition->accountId = (string) $user->accountId;
+            $currentUserPosition->orgRegistrationNumber = $currentOrg->registrationNumber;
+            $currentUserPosition->accountType = $user->accountType;
+            $currentUserPosition->orgId = $currentOrg->orgId;
+            $currentUserPosition->ownerOrgId = $ownerOrg->orgId;
+            $currentUserPosition->ownerOrgRegistrationNumber = $ownerOrg->registrationNumber;
+        } else {
             throw new \core\Exception("Organization of deleting user must be persisted in new scheme");
         }
 
-        $currentUserPosition = new \stdClass();
-        $currentUserPosition->accountId = (string) $user->accountId;
-        $currentUserPosition->orgRegistrationNumber = $currentOrg->registrationNumber;
-        $currentUserPosition->accountType = $user->accountType;
-        $currentUserPosition->orgId = $currentOrg->orgId;
-        $currentUserPosition->ownerOrgId = $ownerOrg->orgId;
-        $currentUserPosition->ownerOrgRegistrationNumber = $ownerOrg->registrationNumber;
 
         return $currentUserPosition;
     }

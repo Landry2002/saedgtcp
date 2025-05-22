@@ -138,14 +138,14 @@ class log implements archiveDescriptionInterface
         }
 
         if ($fromDate && $toDate) {
-            $queryParams['fromDate'] = $fromDate->format('Y-m-d').'T00:00:00';
-            $queryParams['toDate'] = $toDate->format('Y-m-d').'T23:59:59';
+            $queryParams['fromDate'] = $fromDate->format('Y-m-d').' 00:00:00';
+            $queryParams['toDate'] = $toDate->format('Y-m-d').' 23:59:59';
             $queryParts['date'] = "fromDate <= :toDate AND toDate >= :fromDate";
         } elseif ($fromDate) {
             $queryParams['fromDate'] = $fromDate->format('Y-m-d').' 00:00:00';
             $queryParts['date'] = "toDate >= :fromDate";
         } elseif ($toDate) {
-            $queryParams['toDate'] = $toDate->format('Y-m-d').'T23:59:59';
+            $queryParams['toDate'] = $toDate->format('Y-m-d').' 23:59:59';
             $queryParts['date'] = "fromDate <= :toDate";
         }
 
@@ -206,7 +206,7 @@ class log implements archiveDescriptionInterface
      *
      * @return object Array of description objects
      */
-    public function search($description = null, $text = null, array $args = [], $checkAccess = null, $maxResults = null)
+    public function search($description = null, $text = null, array $archiveArgs = [], $checkAccess = null, $maxResults = null)
     {
         $queryParams = $queryParts = [];
         $queryString = "";

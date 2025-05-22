@@ -176,6 +176,9 @@ class scheduling
             $launchedBy = "__system__";
         }
 
+        $scheduling->lastExecution = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
+        $this->update($scheduling);
+
         $this->applyServiceTokens($scheduling->executedBy);
 
         $this->changeStatus($schedulingId, "running");
@@ -199,6 +202,8 @@ class scheduling
 
         $scheduling->lastExecution = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
 
+        $this->update($scheduling);
+
         $scheduling->nextExecution = $this->nextExecution($scheduling->frequency, $scheduling->lastExecution);
 
         if ($success) {
@@ -206,6 +211,8 @@ class scheduling
         } else {
             $scheduling->status = "error";
         }
+
+        $scheduling->lastExecution = \laabs::newDateTime()->setTimezone(new \DateTimeZone("UTC"));
 
         $this->update($scheduling);
 
@@ -237,7 +244,10 @@ class scheduling
         foreach ($schedulings as $scheduling) {
             $executedTask = null;
 
-            if ($scheduling->status == "paused") {
+            if (
+                $scheduling->status == "paused"
+                || $scheduling->status == "running"
+            ) {
                 continue;
             }
 
@@ -248,7 +258,6 @@ class scheduling
             }
 
             $interval = $scheduling->nextExecution->getTimestamp() - $currentDate->getTimestamp();
-
             if ($interval <= 0) {
                 $executedTask = $this->execute($scheduling->schedulingId);
             }

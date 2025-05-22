@@ -31,6 +31,11 @@ use bundle\recordsManagement\Controller\archiveDescriptionInterface;
 class Certificate implements archiveDescriptionInterface
 {
     protected $sdoFactory;
+    protected $organizationController;
+    protected $messageController;
+    protected $archiveController;
+    protected $archivalProfileController;
+    protected $retentionRuleController;
 
     public $view;
 
@@ -51,48 +56,108 @@ class Certificate implements archiveDescriptionInterface
         $this->translator = $translator;
         $this->translator->setCatalog('certificate/messages');
         $this->view = $view;
+        $this->organizationController = \laabs::newController('organization/organization');
+        $this->messageController = \laabs::newController('medona/message');
+        $this->archiveController = \laabs::newController('recordsManagement/archive');
+        $this->archivalProfileController = \laabs::newController('recordsManagement/archivalProfile');
+        $this->retentionRuleController = \laabs::newController('recordsManagement/retentionRule');
+    }
+
+    public function createCertificateTest()
+    {
+        $medonaController =  \laabs::newController('medona/message');
+        $message = $medonaController->read('maarchRM_smvybe-4dwm-qmzwhz');
+        return $this->createCertificate($message);
     }
 
     public function createCertificate($message)
     {
-        // TO DO  use message as sourece, no need to create certificate object that is similar
+        $message = $this->messageController->read((string) $message->messageId);
+
+        // TO DO  use message as source, no need to create certificate object that is similar
         $certificate = \laabs::newMessage("lifeCycle/Certificate");
         $certificate->archiverOrgRegNumber = $message->senderOrgRegNumber;
         $certificate->archiverDisplayName = $message->senderOrgName;
 
-        $certificate->hasUnitIdentifiers = false;
-        if (!empty($message->unitIdentifier)) {
-            $certificate->hasUnitIdentifiers = true;
-            $certificate->unitIdentifiers = $message->unitIdentifier;
-        }
         $certificate->certificateType = $message->type;
         $certificate->certificationDate = \laabs::newTimestamp();
         $certificate->messageReference = $message->reference;
         $certificate->senderOrgOrgName = $message->senderOrg->orgName;
+        $senderOrg = $this->organizationController->getOrgByRegNumber($message->senderOrgRegNumber);
+        $senderOrg->contacts = $this->organizationController->getContacts((string) $senderOrg->orgId);
+        $certificate->contact = $senderOrg->contacts[0];
+        $certificate->senderAddress = $this->organizationController->getAddresses((string) $senderOrg->orgId)[0] ?? "";
+        $senderownerOrg =  $this->organizationController->read($senderOrg->ownerOrgId);
+        $certificate->senderOrgOwnerOrgName = $senderownerOrg->displayName;
         $certificate->senderContact = $message->recipientOrg->contact ?? [];
         $certificate->recipientOrgOrgName = $message->recipientOrg->orgName;
         $certificate->recipientContact = $message->senderOrg->contact ?? [];
+        $certificate->receptionDate = $message->receptionDate->format('Y-m-d');
 
+        $certificate->hasUnitIdentifiers = false;
         $certificate->hasArchives = false;
         if (!empty($message->archive)) {
             $certificate->hasArchives = true;
             $certificate->hasUnitIdentifiers = false;
             $certificate->archives = $message->archive;
         }
-        // TODO ajouter la taille totale (en prenant en compte les sous-archives) en temps voulu
-        // if (!empty($certificate->archives)) {
-        //     foreach ($certificate->archives as $archive) {
-        //         $archive->totalSize = 0;
-        //         foreach ($archive->digitalResources as $digitalResource) {
-        //             $archive->totalSize += $digitalResource->size;
-        //         }
-        //     }
-        // }
-        
+        if (!empty($message->unitIdentifier)) {
+            $certificate->hasUnitIdentifiers = true;
+            $certificate->unitIdentifiers = $message->unitIdentifier;
+            $certificate->hasArchives = true;
+            $certificate->archives = $this->messageController->getArchivesByMessageIdentifier(
+                (string) $message->messageId
+            );
+        }
+
+        if (!empty($certificate->archives)) {
+            $certificate->archiveTotalSize = 0;
+            foreach ($certificate->archives as $archive) {
+                $archive->digitalResources = $this->archiveController->getDigitalResources(
+                    archiveId: (string) $archive->archiveId,
+                    checkAccess: false
+                );
+                $archivalProfile = $this->archivalProfileController->getByReference(
+                    $archive->archivalProfileReference
+                );
+                $archive->archivalProfileName = $archivalProfile->name;
+                $retentionRule = $this->retentionRuleController->read($archive->retentionRuleCode);
+                $archive->retentionRuleDurationTranslated = $this->dateIntervalToHumanString($retentionRule->duration);
+                $archive->retentionRuleName = $retentionRule->label;
+                $archive->totalSize = 0;
+                $archive->depositDateFormatted = $archive->depositDate->format('Y-m-d');
+                $archive->disposableDateFormatted = $archive->disposalDate->format('Y-m-d');
+                foreach ($archive->digitalResources as $digitalResource) {
+                    $archive->totalSize += $digitalResource->size;
+                    $certificate->archiveTotalSize += $digitalResource->size;
+                }
+            }
+        }
+
         $certificatePdfPath = $this->createCertificatePdf($certificate);
         $certificateArchive = $this->sendCertificate($message, $certificatePdfPath);
 
         return $certificateArchive->archiveId;
+    }
+
+    public function dateIntervalToHumanString(\DateInterval $interval)
+    {
+        $units = [
+            "y" => "an",
+            "m" => "mois",
+            "d" => "jour",
+            "h" => "heure",
+            "i" => "minute",
+            "s" => "seconde"
+        ];
+        $specString = "";
+        foreach ($units as $prop => $spec) {
+            if ($number = $interval->$prop) {
+                $specString .= $number . " " . $spec;
+                $specString .= $number > 1 ? "s " : " ";
+            }
+        }
+        return trim($specString);
     }
 
     public function sendCertificate($message, string $certificatePdfPath)
@@ -153,15 +218,12 @@ class Certificate implements archiveDescriptionInterface
         $wkhtmltopdf = \laabs::newService('dependency/fileSystem/plugins/wkhtmltopdf');
 
         $fragment = $this->view->createDocumentFragment();
-
-        $router = new \core\Route\ResourceRouter('lifeCycle/html/automaticCertificate.html');
-
-        $path = $router->getResource()->getRealPath();
-        $source = file_get_contents($path);
+        $source = file_get_contents(\laabs::configuration('lifeCycle')['certificateHtmlTemplate']);
         $fragment->appendHtml($source);
 
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
-        $this->view->setSource('logo', \laabs::configuration('presentation.maarchRM')['logo']);
+        $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'];
+        $this->view->setSource('certificateLogo', $certificateLogo);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
 
@@ -174,7 +236,11 @@ class Certificate implements archiveDescriptionInterface
         $pathToPdfFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.pdf';
         file_put_contents($htmlFile, $html);
 
-        $wkhtmltopdf->send($htmlFile, $pathToPdfFile);
+        $wkhtmltopdf->send(
+            pathToHTML: $htmlFile,
+            pathToPdf: $pathToPdfFile,
+            options: "--margin-top 0 --margin-bottom 0 --margin-left 0 --margin-right 0"
+        );
 
         unlink($htmlFile);
 

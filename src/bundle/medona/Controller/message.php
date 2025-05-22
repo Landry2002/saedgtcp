@@ -128,7 +128,7 @@ class message
         $this->autoProcessSize = $autoProcessSize;
 
         $this->errors = array();
-        
+
         $this->finfo = new \finfo(\FILEINFO_MIME_TYPE);
 
         $this->packageSchemas = $packageSchemas;
@@ -587,7 +587,11 @@ class message
         try {
             $replyMessages = $this->sdoFactory->find(
                 'medona/message',
-                "type='".$message->type."Reply' AND recipientOrgRegNumber='".$message->senderOrgRegNumber."' AND senderOrgRegNumber='".$message->recipientOrgRegNumber."' AND requestReference='".$message->reference."'");
+                "type='" . $message->type . "Reply' "
+                . "AND recipientOrgRegNumber='" . $message->senderOrgRegNumber . "' "
+                . "AND senderOrgRegNumber='" . $message->recipientOrgRegNumber . "' "
+                . "AND requestReference='" . $message->reference . "'"
+            );
             if (count($replyMessages) > 0) {
                 $replyMessage = $replyMessages[0];
                 $this->loadData($replyMessage);
@@ -601,7 +605,11 @@ class message
         try {
             $ackMessages = $this->sdoFactory->find(
                 'medona/message',
-                "type='Acknowledgement' AND recipientOrgRegNumber='".$message->senderOrgRegNumber."' AND senderOrgRegNumber='".$message->recipientOrgRegNumber."' AND requestReference='".$message->reference."'");
+                "type='Acknowledgement' "
+                . "AND recipientOrgRegNumber='" . $message->senderOrgRegNumber . "' "
+                . "AND senderOrgRegNumber='" . $message->recipientOrgRegNumber . "' "
+                . "AND requestReference='" . $message->reference . "'"
+            );
             if (count($ackMessages) > 0) {
                 $ackMessage = $ackMessages[0];
                 $this->loadData($ackMessage);
@@ -615,7 +623,13 @@ class message
         try {
             $authorizationMessages = $this->sdoFactory->find(
                 'medona/message',
-                "type=['AuthorizationOriginatingAgencyRequest', 'AuthorizationControlAuthorityRequest'] AND authorizationReason='".$message->type."' AND authorizationRequesterOrgRegNumber='".$message->senderOrgRegNumber."' AND authorizationReference='".$message->reference."'", null, "date");
+                "type=['AuthorizationOriginatingAgencyRequest', 'AuthorizationControlAuthorityRequest'] "
+                . "AND authorizationReason='" . $message->type . "' "
+                . "AND authorizationRequesterOrgRegNumber='" . $message->senderOrgRegNumber . "' "
+                . "AND authorizationReference='" . $message->reference . "'",
+                null,
+                "date"
+            );
             if (count($authorizationMessages) > 0) {
                 foreach ($authorizationMessages as $authorizationMessage) {
                     if ($message->messageId != $authorizationMessage->messageId) {

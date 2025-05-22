@@ -574,8 +574,41 @@ trait archiveEntryTrait
     protected function completeArchiver($archive)
     {
         if (empty($archive->archiverOrgRegNumber)) {
+            // 1. attribuer au service producteur s'il est SA
+            $originatorOrg = $this->organizationController->getOrgByRegNumber($archive->originatorOrgRegNumber);
+            if ($originatorOrg->orgRoleCodes?->contains('archiver')) {
+                $archive->archiverOrgRegNumber = $archive->originatorOrgRegNumber;
+                return;
+            }
+            // 2. attribuer au premier ancêtre du service producteur qui est SA
+            $parentOriginatinOrgOrgs = $this->organizationController->readParentOrg($originatorOrg);
+            foreach ($parentOriginatinOrgOrgs as $parentOrg) {
+                if ($parentOrg->orgRoleCodes?->contains('archiver')) {
+                    $archive->archiverOrgRegNumber = $parentOrg->originatorOrgRegNumber;
+                    return;
+                }
+            }
+            // 3. attribuer au service versant (utilisateur déposant) s'il est SA
+            $depositorOrgRegNumber = $archive->depositorOrgRegNumber;
+            if (empty($depositorOrgRegNumber)) {
+                $depositorOrgRegNumber = \laabs::getToken("ORGANIZATION")->registrationNumber;
+            }
+            $depositOrg = $this->organizationController->getOrgByRegNumber($depositorOrgRegNumber);
+            if ($depositOrg->orgRoleCodes?->contains('archiver')) {
+                $archive->archiverOrgRegNumber = $depositorOrgRegNumber;
+                return;
+            }
+            // 4. attribuer au premier ancêtre du service versant qui est SA
+            $parentDepositOrgOrgs = $this->organizationController->readParentOrg($depositOrg);
+            foreach ($parentDepositOrgOrgs as $parentOrg) {
+                if ($parentOrg->orgRoleCodes?->contains('archiver')) {
+                    $archive->archiverOrgRegNumber = $parentOrg->originatorOrgRegNumber;
+                    return;
+                }
+            }
+            // 5. attribuer au owner
             $ownerOrgs = $this->organizationController->getOrgsByRole('owner');
-            if (count($ownerOrgs) > 0) {
+            if (!empty($ownerOrgs)) {
                 $archive->archiverOrgRegNumber = $ownerOrgs[0]->registrationNumber;
             }
         }
@@ -699,7 +732,10 @@ trait archiveEntryTrait
     {
         if (!empty($archive->archivalProfileReference) && empty($archive->serviceLevelReference)) {
             $currentOrg = \laabs::getToken("ORGANIZATION");
-            $archivalProfileAccess = $this->organizationController->getOrgUnitArchivalProfile($currentOrg->orgId, $archive->archivalProfileReference);
+            $archivalProfileAccess = $this->organizationController->getOrgUnitArchivalProfile(
+                $currentOrg->orgId,
+                $archive->archivalProfileReference
+            );
 
             if (!empty($archivalProfileAccess)) {
                 $archive->serviceLevelReference = $archivalProfileAccess->serviceLevelReference;
@@ -804,7 +840,6 @@ trait archiveEntryTrait
      */
     public function generateAIP($archive)
     {
-
     }
 
     /**
@@ -813,7 +848,8 @@ trait archiveEntryTrait
      * @param recordsManagement/archive $archive The archive to receive
      * @return array Archive ids of the archive, the parent and the siblings of the archive
      */
-    public function getParentAndSiblingIds($archive) {
+    public function getParentAndSiblingIds($archive)
+    {
         $result = [];
         if (!empty($archive->parentArchiveId)) {
             $result = array_merge([$archive->parentArchiveId], $this->getChildrenArchives($archive->parentArchiveId));
@@ -827,21 +863,19 @@ trait archiveEntryTrait
      *
      * @param array $archiveIds The identifiers of the archives to update
      */
-    public function updateRetentionRuleStartDate($archiveIds) {
-
+    public function updateRetentionRuleStartDate($archiveIds)
+    {
         $currentDate = \laabs::newDate();
         try {
-            foreach($archiveIds as $archiveId) {
+            foreach ($archiveIds as $archiveId) {
                 $archiveToModify = $this->sdoFactory->read('recordsManagement/archive', $archiveId);
-                
                 $retentionRule = $this->retentionRuleController->read($archiveToModify->retentionRuleCode);
                 $retentionRule = \laabs::castMessage($archiveToModify, 'recordsManagement/archiveRetentionRule');
                 $retentionRule->retentionStartDate = $currentDate;
                 $retentionRule->changeStartDate = true;
 
-                $this->modifyRetentionRule($retentionRule, $archiveId);   
+                $this->modifyRetentionRule($retentionRule, $archiveId);
             }
-
         } catch (\Exception $exception) {
             throw $exception;
         }
@@ -912,9 +946,9 @@ trait archiveEntryTrait
         }
 
         if ($transactionControl) {
-            $this->sdoFactory->commit();            
+            $this->sdoFactory->commit();
         }
-        
+
         // feat/16379 : update retention rule start date from last deposit
         if (!empty($archive->parentArchiveId)) {
             $parentArchive = $this->sdoFactory->read('recordsManagement/archive', $archive->parentArchiveId);
