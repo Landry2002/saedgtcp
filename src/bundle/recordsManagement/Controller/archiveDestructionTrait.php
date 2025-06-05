@@ -40,23 +40,32 @@ trait archiveDestructionTrait
     public function dispose($archiveIds, $identifier = null, $comment = null, $format = null)
     {
         $toDestructArchives = [];
+        $toRequestArchives = [];
         $archiveChildrenIds = [];
         foreach ($archiveIds as $archiveId) {
+            // Parent archive Id is also returned
             $archiveChildrenIds[$archiveId] = $this->listChildrenArchiveId($archiveId);
+        }
+
+        // Remove duplicates, when request made on a content and its ancestor
+        foreach ($archiveIds as $i => $archiveId) {
+            foreach ($archiveChildrenIds as $archiveParentId => $childrenArchiveIds) {
+                // Requested archive id is in the list of another archive children, discard it
+                if ($archiveId != $archiveParentId && in_array($archiveId, $childrenArchiveIds)) {
+                    unset($archiveChildrenIds[$archiveId]);
+                }
+            }
         }
 
         $res = [];
         $res['success'] = [];
         $res['error'] = [];
 
+        // Check rights and disposal rights on children archive units
         foreach ($archiveChildrenIds as $archiveParentId => $childrenArchiveIds) {
-            foreach ($childrenArchiveIds as $childrenArchiveId) {
-                $childrenArchive = $this->sdoFactory->read('recordsManagement/archive', $childrenArchiveId);
-                foreach ($toDestructArchives as $toDestructArchive) {
-                    if ($toDestructArchive->archiveId == $childrenArchive->archiveId) {
-                        continue 2;
-                    }
-                }
+            foreach ($childrenArchiveIds as $childrenArchiveId) {               
+                // Read all archive units to allow validation
+                $childrenArchive = $this->sdoFactory->read('recordsManagement/archive', $childrenArchiveId);                
 
                 $this->checkRights($childrenArchive);
                 if ($this->checkDisposalRights($childrenArchive)) {
@@ -68,6 +77,10 @@ trait archiveDestructionTrait
 
                 $this->listChildrenArchive($childrenArchive, true);
                 $toDestructArchives[] = $childrenArchive;
+
+                if ($childrenArchiveId == $archiveParentId) {
+                    $toRequestArchives[] = $childrenArchive;
+                }
             }
         }
         $archiveList = $this->setStatus($res['success'], 'disposable');
@@ -77,7 +90,7 @@ trait archiveDestructionTrait
         }
 
         if (isset(\laabs::configuration("medona")['transaction']) && \laabs::configuration("medona")['transaction']) {
-            $this->sendDestructionRequest($toDestructArchives, $identifier, $comment, $format);
+            $this->sendDestructionRequest($toRequestArchives, $identifier, $comment, $format);
         }
 
         return $res;
