@@ -47,7 +47,7 @@ Cette directive accepte une valeur de type string.
 ### Ajout d'une nouvelle tache de migration de hash dans les processus par lots
 Ajout de d'une nouvelle tache dans les processus par lots, dans la partie [batchProcessing], pour les migrations de hash. Cette tâche permet de mettre à jour les hash des archives versées vers un nouveau hash. 
 
-**Pour pouvoir exécuter cette tâche, ajouter dans la directive `tasks` de la section `[batchProcessing]` l'entrée suivante (ne pas oublie la virgule après la dernière tâche déjà présente) :**
+**Pour pouvoir exécuter cette tâche, ajouter dans la directive `tasks` de la section `[batchProcessing]` l'entrée suivante (ne pas oublier la virgule après la dernière tâche déjà présente) :**
 
 ~~~
     {
