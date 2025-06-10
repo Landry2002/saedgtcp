@@ -699,10 +699,10 @@ chainWithTimestamp = false;
 ;    }
 ;]"
 
-; Path to html template used to generate certificatehtml
-certificateHtmlTemplate = "path/to/template/html"
-; Path to certificate logo
-certificateLogo = "/"path/to/logo""
+; Path to html template used to generate certificatehtml (default standard file provided)
+certificateHtmlTemplate = "%laabsDirectory%/src/bundle/lifeCycle/Resources/html/automaticCertificate.html"
+; Path to certificate logo (if required)
+;certificateLogo = "/"path/to/logo"
 
 [organization]
 
