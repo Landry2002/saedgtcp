@@ -120,13 +120,25 @@ class Certificate implements archiveDescriptionInterface
                 $archivalProfile = $this->archivalProfileController->getByReference(
                     $archive->archivalProfileReference
                 );
-                $archive->archivalProfileName = $archivalProfile->name;
+                $archive->archivalProfileName = $archivalProfile->name ?? null;
                 $retentionRule = $this->retentionRuleController->read($archive->retentionRuleCode);
-                $archive->retentionRuleDurationTranslated = $this->dateIntervalToHumanString($retentionRule->duration);
-                $archive->retentionRuleName = $retentionRule->label;
+                $archive->retentionRuleDurationTranslated = null;
+                if (
+                    isset ($retentionRule)
+                    && isset ($retentionRule->duration)
+                ) {
+                    $archive->retentionRuleDurationTranslated = $retentionRule->duration ?? $this->dateIntervalToHumanString($retentionRule->duration);
+                }
+                $archive->retentionRuleName = $retentionRule->label ?? null;
                 $archive->totalSize = 0;
                 $archive->depositDateFormatted = $archive->depositDate->format('Y-m-d');
-                $archive->disposableDateFormatted = $archive->disposalDate->format('Y-m-d');
+                $archive->retentionRuleDurationTranslated = null;
+                if (
+                    isset ($retentionRule)
+                    && isset ($retentionRule->duration)
+                ) {
+                    $archive->retentionRuleDurationTranslated = $retentionRule->duration ?? $this->dateIntervalToHumanString($retentionRule->duration);
+                }
                 foreach ($archive->digitalResources as $digitalResource) {
                     $archive->totalSize += $digitalResource->size;
                     $certificate->archiveTotalSize += $digitalResource->size;
@@ -222,7 +234,7 @@ class Certificate implements archiveDescriptionInterface
         $fragment->appendHtml($source);
 
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
-        $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'];
+        $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'] ?? oci_field_is_null(statement, field);
         $this->view->setSource('certificateLogo', $certificateLogo);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
