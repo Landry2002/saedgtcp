@@ -132,12 +132,9 @@ class Certificate implements archiveDescriptionInterface
                 $archive->retentionRuleName = $retentionRule->label ?? null;
                 $archive->totalSize = 0;
                 $archive->depositDateFormatted = $archive->depositDate->format('Y-m-d');
-                $archive->retentionRuleDurationTranslated = null;
-                if (
-                    isset ($retentionRule)
-                    && isset ($retentionRule->duration)
-                ) {
-                    $archive->retentionRuleDurationTranslated = $retentionRule->duration ?? $this->dateIntervalToHumanString($retentionRule->duration);
+                $archive->disposableDateFormatted = null;
+                if (isset($archive->disposalDate)) {
+                    $archive->disposableDateFormatted = $archive->disposalDate->format('Y-m-d');
                 }
                 foreach ($archive->digitalResources as $digitalResource) {
                     $archive->totalSize += $digitalResource->size;
