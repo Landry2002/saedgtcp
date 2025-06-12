@@ -156,10 +156,10 @@ class ArchiveTransferReply extends abstractMessage
             $operationResult
         );
 
+        $this->create($message);
+
         $certificateController = \laabs::newController("lifeCycle/Certificate");
         $message->certificateArchiveId = $certificateController->createCertificate($message);
-
-        $this->create($message);
 
         return $message;
     }

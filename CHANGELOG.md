@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 3.1.1
+ - `Fixed` Erreur lors de la génération d'attestation au versement
+ - `Fixed` Mauvais chemin donné par défaut pour le template HTML des certificats
+
 ## Version 3.1
  - `Added` Ajout de la possibilité de télécharger les SIP dans l'historique après un receive
  - `Added` Ajout de la possibilité de spécifier un path pour un template html pour la génération des certificats, ainsi qu'un path pour un logo à fusionner dedans. Voir fichier de migration
