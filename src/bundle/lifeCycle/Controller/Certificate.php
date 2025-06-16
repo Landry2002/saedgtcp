@@ -234,7 +234,7 @@ class Certificate implements archiveDescriptionInterface
         $fragment->appendHtml($source);
 
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
-        $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'] ?? oci_field_is_null(statement, field);
+        $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'] ?? null;
         $this->view->setSource('certificateLogo', $certificateLogo);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
