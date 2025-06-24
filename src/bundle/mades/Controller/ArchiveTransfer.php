@@ -274,7 +274,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
         return true;
     }
 
-    protected function validateOriginators($archiveUnitContainer, $archivalAgreement = nul)
+    protected function validateOriginators($archiveUnitContainer, $archivalAgreement = null)
     {
         foreach ($archiveUnitContainer as $id => $archiveUnit) {
             if (isset($archiveUnit->filing->activity) && !isset($knownOrgUnits[$archiveUnit->filing->activity])) {
