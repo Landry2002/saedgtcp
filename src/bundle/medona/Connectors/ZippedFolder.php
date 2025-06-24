@@ -86,6 +86,7 @@ class ZippedFolder extends Zip
 
         foreach ($params as $paramKey => $paramValue) {
             switch ($paramKey) {
+                // Données d'entête MADES
                 case 'MessageIdentifier':
                     $mades->messageIdentifier = $paramValue;
                     break;
@@ -103,13 +104,16 @@ class ZippedFolder extends Zip
                         'identifier' => $paramValue
                     ];
                     break;
+                
+                // Données répétées sur chaque archive racine
                 case 'OriginatingAgencyIdentifier':
                     $this->originatingAgencyIdentifier = $paramValue;
                     break;
                 case 'descriptionClass':
                     $this->descriptionClass = $paramValue;
                     break;
-
+                
+                // Données supplémentaires de description répétées sur chaque archive racine
                 default:
                     $this->description[$paramKey] = $paramValue;
                     break;
