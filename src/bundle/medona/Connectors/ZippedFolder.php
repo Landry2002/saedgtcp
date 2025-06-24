@@ -26,6 +26,7 @@ class ZippedFolder extends Zip
     protected $binaryDataObjects = [];
     protected $originatingAgencyIdentifier;
     protected $descriptionClass;
+    protected $description = [];
     
     /**
      * Get archive transfer from zipped folder
@@ -110,7 +111,7 @@ class ZippedFolder extends Zip
                     break;
 
                 default:
-                    # code...
+                    $this->description[$paramKey] = $paramValue;
                     break;
             }
         }
@@ -146,7 +147,7 @@ class ZippedFolder extends Zip
                     'activity' => $this->originatingAgencyIdentifier
                 ],
                 'descriptionClass' => $this->descriptionClass,
-                'description' => (object) [],
+                'description' => (object) $this->description,
                 'dataObjectReferences' => []
             ];
 
