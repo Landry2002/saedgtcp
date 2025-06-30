@@ -187,15 +187,19 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             $messageFiles[] = $filename;
 
             // Validate hash
-            if (isset($binaryDataObject->messageDigest)) {
-                if (strtolower($binaryDataObject->messageDigest->content) != strtolower(hash($binaryDataObject->messageDigest->algorithm, $contents))) {
-                    $this->sendError(
-                        "207",
-                        "L'empreinte numérique du document '" . basename($filename) . "' ne correspond pas à celle transmise."
-                    );
+            if (
+                isset($binaryDataObject->messageDigest)
+                && (
+                    strtolower($binaryDataObject->messageDigest->content)
+                    != strtolower(hash($binaryDataObject->messageDigest->algorithm, $contents))
+                )
+            ) {
+                $this->sendError(
+                    "207",
+                    "L'empreinte numérique du document '" . basename($filename) . "' ne correspond pas à celle transmise."
+                );
 
-                    continue;
-                }
+                continue;
             }
         }
 

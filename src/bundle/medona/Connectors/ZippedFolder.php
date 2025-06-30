@@ -32,14 +32,20 @@ class ZippedFolder extends Zip
      * Get archive transfer from zipped folder
      *
      * @param mixed $package The source of the message
-     * @param array $params      Additional parameters
-     * @param array $params      Additional parameters
+     * @param array $params  Additional parameters
+     * @param array $params  Additional parameters
      *
      * @return array Array of medona/message object
      */
     public function receive($package, $params, $messageDirectory)
     {
-        if (is_object($package) && (!isset($package->data) || empty($package->data))) {
+        if (
+            is_object($package)
+            && (
+                !isset($package->data)
+                || empty($package->data)
+            )
+        ) {
             throw new \core\Exception\BadRequestException("Package data is mandatory", 400);
         }
 
@@ -79,8 +85,8 @@ class ZippedFolder extends Zip
 
     protected function generateMades($params)
     {
-        $mades = (object) [];
-        $mades->date = (string) \laabs::newDateTime();
+        $mades = new \stdClass();
+        $mades->date = \laabs::newDateTime()->format('Y-m-d\TH:i:s');
 
         $this->originatingAgencyIdentifier = \laabs::getToken('ORGANIZATION')->registrationNumber;
 
@@ -95,14 +101,12 @@ class ZippedFolder extends Zip
                     $mades->archivalAgreement = $paramValue;
                     break;
                 case 'ArchivalAgencyIdentifier':
-                    $mades->archivalAgency = (object) [
-                        'identifier' => $paramValue
-                    ];
+                    $mades->archivalAgency = new \stdClass();
+                    $mades->archivalAgency->identifier = $paramValue;
                     break;
                 case 'TransferringAgencyIdentifier':
-                    $mades->transferringAgency = (object) [
-                        'identifier' => $paramValue
-                    ];
+                    $mades->transferringAgency = new \stdClass();
+                    $mades->transferringAgency->identifier = $paramValue;
                     break;
                 
                 // Données répétées sur chaque archive racine
@@ -120,7 +124,7 @@ class ZippedFolder extends Zip
             }
         }
 
-        $mades->dataObjectPackage = (object) [];
+        $mades->dataObjectPackage = new \stdClass();
         $mades->dataObjectPackage->descriptiveMetadata = $this->iterateOnFiles($this->messageDirectory);
         $mades->dataObjectPackage->binaryDataObjects = $this->binaryDataObjects;
 
@@ -139,21 +143,22 @@ class ZippedFolder extends Zip
 
             // Each file or folder becomes an archive unit
             $pathname = $fileInfo->getPathName();
-            $relpath = str_replace($this->messageDirectory.DIRECTORY_SEPARATOR, '', $pathname);
-            $filename = $fileInfo->getFileName();
+            $relativePath = str_replace($this->messageDirectory.DIRECTORY_SEPARATOR, '', $pathname);
             $extension = $fileInfo->getExtension();
             $basename = $fileInfo->getBaseName('.'.$extension);
-            $auid = 'au_'.crc32($relpath);
+            $archiveUnitId = 'au_'.crc32($relativePath);
 
-            $archiveUnit = (object) [
-                'displayName' => $basename,
-                'filing' => (object) [
-                    'activity' => $this->originatingAgencyIdentifier
-                ],
-                'descriptionClass' => $this->descriptionClass,
-                'description' => (object) $this->description,
-                'dataObjectReferences' => []
-            ];
+            $archiveUnit = new \stdClass();
+            $archiveUnit->displayName = $basename;
+            $archiveUnit->filing = new \stdClass();
+            $archiveUnit->filing->activity = $this->originatingAgencyIdentifier;
+            $archiveUnit->descriptionClass = $this->descriptionClass;
+            $archiveUnit->description = new \stdClass();
+            foreach ($this->description as $key => $value) {
+                $archiveUnit->description->$key = $value;
+            }
+            $archiveUnit->dataObjectReferences = [];
+
 
             // For a folder, iterate on contents
             if ($fileInfo->isDir()) {
@@ -162,20 +167,19 @@ class ZippedFolder extends Zip
 
             // For a file, attach resource to the archive unit
             if ($fileInfo->isFile()) {
-                $bdoid = 'bo_'.crc32($relpath);
+                $bdoid = 'bo_'.crc32($relativePath);
                 $filesize = $fileInfo->getSize();
-                $digest = hash_file('crc32', $pathname);
-                $this->binaryDataObjects[$bdoid] = (object) [
-                    'attachment' => (object) [
-                        'filename' => $relpath
-                    ],
-                    'size' => $filesize
-                ];
+                $binaryDataObject = new \stdClass();
+                $binaryDataObject->attachment = new \stdClass();
+                $binaryDataObject->attachment->filename = $relativePath;
+                $binaryDataObject->size = $filesize;
+                $this->binaryDataObjects[$bdoid] = $binaryDataObject;
+
                 $archiveUnit->dataObjectReferences[] = $bdoid;
             }
 
             // Add archive unit to returned array
-            $contents[$auid] = $archiveUnit;
+            $contents[$archiveUnitId] = $archiveUnit;
         }
 
         return $contents;
