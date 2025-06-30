@@ -307,6 +307,10 @@ var zipContent = "";
                     value = $(this).is(":checked");
                     formData.append(name, value);
                     break;
+                case 'text-date':
+                    value = convertDateForServer($(this).val());
+                    formData.append(name, value);
+                    break;
                 case 'text':
                 default:
                     value = $(this).val();
@@ -320,6 +324,28 @@ var zipContent = "";
             formData.append(name, value);
         });
     }
+
+    function convertDateForServer(dateString) {
+        if (!dateString || dateString.trim() === '') {
+            return '';
+        }
+        
+        // Vérifier si la date est au format DD-MM-YYYY
+        var parts = dateString.split('-');
+        if (parts.length === 3) {
+            var day = parts[0];
+            var month = parts[1];
+            var year = parts[2];
+            
+            // Valider que les parties sont des nombres
+            if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+                return year + '-' + month + '-' + day;
+            }
+        }
+        
+        return dateString;
+    }
+
 
     $("#messageImport_source").on("change", (event) => {
         let source = $(event.target).val();

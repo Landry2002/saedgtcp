@@ -11,7 +11,10 @@
 <div>
     <?merge inputs ?>
     <div class="form-group" id="inputsDiv">
-        <label class="col-sm-4 control-label" data-toggle="tooltip" title="[?merge .['help'] ?]"><?merge .['label'] ?><?merge .['required'].bool() ?><span style="color: red"> *</span></label>
+        <label class="col-sm-4 control-label" data-toggle="tooltip" title="[?merge .['help'] ?]"><?merge .['label'] ?>
+            <?merge .['required'].bool() ?>
+                <span style="color: red"> *</span>
+        </label>
 
         <?merge .['typeAccepted'].not() ?>
         <div class="form-group col-sm-8">
@@ -47,6 +50,11 @@
         <div class="form-group col-sm-8">
             <?merge .['multiple'] @multiple ?>
             <input type="file" name="[?merge .['name'] ?]" class="fileBrowser btn btn-light" data-show-upload="true" data-show-caption="true" required="[?merge .['required'].bool().then('true', '') ?]">
+        </div>
+
+        <?merge .['type'].ifeq('date') ?>
+        <div class="form-group col-sm-8">
+            <input type="text-date" class="form-control datePicker" name="[?merge .['name'] ?]" placeholder="[?merge .['name'] ?]">
         </div>
     </div>
     <span id="noOriginatorFound" class="hide">No originator found</span>

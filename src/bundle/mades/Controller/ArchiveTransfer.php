@@ -465,7 +465,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             "The activity %s can not produce this type of archive units",
             400,
             null,
-            $archiveUnit->filing->activity
+            [$archiveUnit->filing->activity]
         );
     }
 

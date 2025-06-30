@@ -51,13 +51,16 @@
             var li = e.closest('li');
 
             if(e.hasClass('archiveName')) {
+                var archiveId = li.data('archive-id');
                 $("#archiveNameH3").text(e.text());
-                li.children('span').removeClass('node-default').addClass('node-warning');               
-                trigger("showDetails.archive", li.data('archive-id'));
+                li.children('span').removeClass('node-default').addClass('node-warning');
+                trigger("showDetails.archive", archiveId);
+                $(".editMetadata").data('archiveid', archiveId);
+
                 this.selected = li;
             } 
             else if (e.hasClass('documentName')) {
-// Pour les fichiers convertis, on va récupérer les 'relatedResource' dans le data.json du parent
+                // Pour les fichiers convertis, on va récupérer les 'relatedResource' dans le data.json du parent
                 if (!li.data('json')){
                 var converted_data = li.parents("li").first().data('json');
                     $.each(converted_data.relatedResource, function( index, value ) {
