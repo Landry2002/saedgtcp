@@ -972,6 +972,7 @@ class ArchiveTransfer extends abstractMessage
             $message = $messageId;
         }
 
+        $this->changeStatus((string) $message->messageId, "processing");
 
         if (!isset($this->finfo)) {
             $this->finfo = new \finfo();

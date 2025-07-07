@@ -239,7 +239,7 @@ packageSchemas = "{
 ;   label:      Display name of the property
 ;   source:     'input' | 'param'
 ;   required:   true or false (default: false)
-;   type:       'file' | 'text' | 'number' | 'boolean' | 'enum' | 'organization' | 'archivalProfile' (default: 'text')
+;   type:       'file' | 'text' | 'number' | 'boolean' | 'enum' | 'organization' | 'archivalProfile' (default: 'text') | 'date'
 ;   enumNames:  (only if type is 'enum'), array of texts or numbers
 packageConnectors = "{
     'mades' : {
@@ -267,59 +267,59 @@ packageConnectors = "{
                 'default': 'manifest.xml'
             }
         }
-    },
-    'zippedFolder' : {
-        'label' : 'Dossiers compressés',
-        'service'  :'medona/Connectors/ZippedFolder',
-        'schema' : 'mades',
-        'params' : {
-            'MessageIdentifier' : {
-                'label' : 'Identifiant du message',
-                'source' : 'input',
-                'type' : 'text',
-                'required' : true
-            },
-            'ArchivalAgencyIdentifier' : {
-                'label' : 'Identifiant du service d\'archive',
-                'source' : 'input',
-                'type' : 'organization',
-                'required' : true,
-                'default' : 'ACME_ARCHIVE'
-            },
-            'TransferringAgencyIdentifier' : {
-                'label' : 'Identifiant du service versant',
-                'source' : 'input',
-                'type' : 'organization',
-                'required' : true,
-                'default': 'MAARCH_LES_BAINS_SA'
-            },
-            'OriginatingAgencyIdentifier' : {
-                'label' : 'Identifiant du service producteur',
-                'source' : 'input',
-                'type' : 'organization',
-                'required' : false,
-                'default': 'MAARCH_LES_BAINS_SA'
-            },
-            'ArchivalAgreement' : {
-                'label' : 'Accord de versement',
-                'source': 'input',
-                'type' : 'text',
-                'required' : false
-            },
-            'descriptionClass' : {
-                'label' : 'Modèle de description',
-                'source': 'input',
-                'type' : 'text',
-                'required' : false,
-                'default': 'seda2'
-            },
-            'startDate': {
-                'label' : 'Date de départ',
-                'source' : 'input',
-                'type' : 'date'
-            }
-        }
     }
+;    'zippedFolder' : {
+;        'label' : 'Dossiers compressés',
+;        'service'  :'medona/Connectors/ZippedFolder',
+;        'schema' : 'mades',
+;        'params' : {
+;            'MessageIdentifier' : {
+;                'label' : 'Identifiant du message',
+;                'source' : 'input',
+;                'type' : 'text',
+;                'required' : true
+;            },
+;            'ArchivalAgencyIdentifier' : {
+;                'label' : 'Identifiant du service d\'archive',
+;                'source' : 'input',
+;                'type' : 'organization',
+;                'required' : true,
+;                'default' : 'ACME_ARCHIVE'
+;            },
+;            'TransferringAgencyIdentifier' : {
+;                'label' : 'Identifiant du service versant',
+;                'source' : 'input',
+;                'type' : 'organization',
+;                'required' : true,
+;                'default': 'MAARCH_LES_BAINS_SA'
+;            },
+;            'OriginatingAgencyIdentifier' : {
+;                'label' : 'Identifiant du service producteur',
+;                'source' : 'input',
+;                'type' : 'organization',
+;                'required' : false,
+;                'default': 'MAARCH_LES_BAINS_SA'
+;            },
+;            'ArchivalAgreement' : {
+;                'label' : 'Accord de versement',
+;                'source': 'input',
+;                'type' : 'text',
+;                'required' : false
+;            },
+;            'descriptionClass' : {
+;                'label' : 'Modèle de description',
+;                'source': 'input',
+;                'type' : 'text',
+;                'required' : false,
+;                'default': 'seda2'
+;            },
+;            'startDate': {
+;                'label' : 'Date de départ',
+;                'source' : 'input',
+;                'type' : 'date'
+;            }
+;        }
+;    }
 }"
 
 ; Message exchange menu
