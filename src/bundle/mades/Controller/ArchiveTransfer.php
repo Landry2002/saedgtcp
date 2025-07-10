@@ -198,8 +198,6 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                     "207",
                     "L'empreinte numérique du document '" . basename($filename) . "' ne correspond pas à celle transmise."
                 );
-
-                continue;
             }
         }
 
