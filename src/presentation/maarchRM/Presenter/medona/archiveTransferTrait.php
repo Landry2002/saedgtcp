@@ -64,7 +64,7 @@ trait archiveTransferTrait
     public function getSourceInputs($schema, $source)
     {
         $inputs = [];
-        $notTextTypes = ['file', 'boolean', 'number', 'enum'];
+        $notTextTypes = ['file', 'boolean', 'number', 'enum', 'date'];
 
         if (isset(\laabs::configuration('medona')['packageConnectors'][$source]['params'])) {
             $sourceInputs = \laabs::configuration('medona')['packageConnectors'][$source]['params'];

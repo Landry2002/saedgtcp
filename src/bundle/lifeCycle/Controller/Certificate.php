@@ -87,8 +87,10 @@ class Certificate implements archiveDescriptionInterface
         $senderOrg->contacts = $this->organizationController->getContacts((string) $senderOrg->orgId);
         $certificate->contact = $senderOrg->contacts[0];
         $certificate->senderAddress = $this->organizationController->getAddresses((string) $senderOrg->orgId)[0] ?? "";
-        $senderownerOrg =  $this->organizationController->read($senderOrg->ownerOrgId);
-        $certificate->senderOrgOwnerOrgName = $senderownerOrg->displayName;
+        $senderOwnerOrg =  $this->organizationController->read($senderOrg->ownerOrgId);
+        $certificate->senderOrg = $senderOrg;
+        $certificate->senderOwnerOrg = $senderOwnerOrg;
+        $certificate->senderOrgOwnerOrgName = $senderOwnerOrg->displayName;
         $certificate->senderContact = $message->recipientOrg->contact ?? [];
         $certificate->recipientOrgOrgName = $message->recipientOrg->orgName;
         $certificate->recipientContact = $message->senderOrg->contact ?? [];
@@ -132,12 +134,9 @@ class Certificate implements archiveDescriptionInterface
                 $archive->retentionRuleName = $retentionRule->label ?? null;
                 $archive->totalSize = 0;
                 $archive->depositDateFormatted = $archive->depositDate->format('Y-m-d');
-                $archive->retentionRuleDurationTranslated = null;
-                if (
-                    isset ($retentionRule)
-                    && isset ($retentionRule->duration)
-                ) {
-                    $archive->retentionRuleDurationTranslated = $retentionRule->duration ?? $this->dateIntervalToHumanString($retentionRule->duration);
+                $archive->disposableDateFormatted = null;
+                if (isset($archive->disposalDate)) {
+                    $archive->disposableDateFormatted = $archive->disposalDate->format('Y-m-d');
                 }
                 foreach ($archive->digitalResources as $digitalResource) {
                     $archive->totalSize += $digitalResource->size;

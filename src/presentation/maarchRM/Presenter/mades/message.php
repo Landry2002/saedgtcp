@@ -173,26 +173,8 @@ class message
                         }
                     }
                     $archivePresenter = \laabs::newPresenter('recordsManagement/archive');
-                    $archivalProfile = $this->loadArchivalprofile($archiveUnit->profile);
-
-                    if ($archivalProfile) {
-                        $presenter = $archivePresenter->getDescriptionPresenter($archivalProfile->descriptionClass);
-                        $descriptionHtml = $presenter->read(
-                            $archiveUnit->description,
-                            $archivalProfile
-                        );
-
-                        $fragment = $this->view->createDocumentFragment();
-                        $fragment->appendHTML($descriptionHtml);
-                        $archiveUnit->descriptionHTML = $fragment;
-                    }
-
-                    if (!isset($archiveUnit->management->serviceLevel)) {
-                        $serviceLevel = \laabs::callService(
-                            'recordsManagement/serviceLevel/read_Default/'
-                        );
-
-                        $archiveUnit->management->serviceLevel = $serviceLevel->reference;
+                    if (isset($archiveUnit->profile)) {
+                        $archivalProfile = $this->loadArchivalprofile($archiveUnit->profile);
                     }
                 }
             } else {

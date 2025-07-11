@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Version 3.1.2
+ - `Added` Ajout de la possibilité de verser des dossiers compressés en versement transactionnel
+ - `Added` Ajout du type date dans les template de versement transactionnel
+ - `Added` Possibilité de modifier les métadonnées de sous-archive
+ - `Fixed` Mauvaise gestion des unités d'archives enfants dans les bordereaux d'élimination
+ - `Fixed` Possibilité de modifier les métadonnées de sous-archive depuis l'écran de détail du conteneur
+
 ## Version 3.1.1
  - `Fixed` Erreur lors de la génération d'attestation au versement
  - `Fixed` Mauvais chemin donné par défaut pour le template HTML des certificats

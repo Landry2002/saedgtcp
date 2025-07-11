@@ -1229,11 +1229,9 @@ class archive
             if (
                 $archive->status == "preserved"
                 && (
-                    isset($archive->messages)
-                    && (
-                        $archive->messages[0]->schema != "seda"
-                        || $archive->messages[0]->schema != "seda2"
-                    )
+                    $archive->descriptionClass == 'archivesPubliques/content'
+                    || $archive->descriptionClass == 'seda2'
+                    || $archive->descriptionClass == 'seda'
                 )
             ) {
                 $editMetadata = true;

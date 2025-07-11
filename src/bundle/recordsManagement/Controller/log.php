@@ -200,7 +200,7 @@ class log implements archiveDescriptionInterface
      *
      * @param string  $description The search args on description object
      * @param string  $text        The search args on text
-     * @param array   $args        The search args on archive std properties
+     * @param array   $archiveArgs        The search args on archive std properties
      * @param bool    $checkAccess Use access control. If not, called MUST control access before or after retrieving data
      * @param integer $maxResults  Max results to display
      *
@@ -241,19 +241,19 @@ class log implements archiveDescriptionInterface
             $queryParts[] = $description;
         }
 
-        if (isset($args['originatingDate'])) {
-            if (isset($args['originatingDate'][0]) && !isset($args['originatingDate'][1])) {
+        if (isset($archiveArgs['originatingDate'])) {
+            if (isset($archiveArgs['originatingDate'][0]) && !isset($archiveArgs['originatingDate'][1])) {
                 $queryParts[] = 'fromDate >= :originatingDateFrom';
-                $queryParams['originatingDateFrom'] = $args['originatingDate'][0];
+                $queryParams['originatingDateFrom'] = $archiveArgs['originatingDate'][0];
             }
-            if (isset($args['originatingDate'][1]) && !isset($args['originatingDate'][0])) {
+            if (isset($archiveArgs['originatingDate'][1]) && !isset($archiveArgs['originatingDate'][0])) {
                 $queryParts[] = 'toDate <= :originatingDateTo';
-                $queryParams['originatingDateTo'] = $args['originatingDate'][1];
+                $queryParams['originatingDateTo'] = $archiveArgs['originatingDate'][1];
             }
-            if (isset($args['originatingDate'][0]) && isset($args['originatingDate'][1])) {
+            if (isset($archiveArgs['originatingDate'][0]) && isset($archiveArgs['originatingDate'][1])) {
                 $queryParts[] = 'fromDate <= :originatingDateTo AND toDate >= :originatingDateFrom';
-                $queryParams['originatingDateTo'] = $args['originatingDate'][1];
-                $queryParams['originatingDateFrom'] = $args['originatingDate'][0];
+                $queryParams['originatingDateTo'] = $archiveArgs['originatingDate'][1];
+                $queryParams['originatingDateFrom'] = $archiveArgs['originatingDate'][0];
             }
         }
 
