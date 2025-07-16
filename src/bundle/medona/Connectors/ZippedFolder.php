@@ -25,6 +25,7 @@ class ZippedFolder extends Zip
 {
     protected $binaryDataObjects = [];
     protected $originatingAgencyIdentifier;
+    protected $managementMetadata;
     protected $descriptionClass;
     protected $description = [];
     
@@ -87,8 +88,10 @@ class ZippedFolder extends Zip
     {
         $mades = new \stdClass();
         $mades->date = \laabs::newDateTime()->format('Y-m-d\TH:i:s');
+        $mades->messageIdentifier = (string) \laabs::newId();
 
         $this->originatingAgencyIdentifier = \laabs::getToken('ORGANIZATION')->registrationNumber;
+        $this->managementMetadata = new \stdClass();
 
         foreach ($params as $paramKey => $paramValue) {
             switch ($paramKey) {
@@ -107,6 +110,9 @@ class ZippedFolder extends Zip
                 case 'TransferringAgencyIdentifier':
                     $mades->transferringAgency = new \stdClass();
                     $mades->transferringAgency->identifier = $paramValue;
+                    break;
+                case 'ArchivalProfile' : 
+                    $this->managementMetadata->archivalProfile = $paramValue;
                     break;
                 
                 // Données répétées sur chaque archive racine
@@ -150,15 +156,20 @@ class ZippedFolder extends Zip
 
             $archiveUnit = new \stdClass();
             $archiveUnit->displayName = $basename;
+
             $archiveUnit->filing = new \stdClass();
             $archiveUnit->filing->activity = $this->originatingAgencyIdentifier;
+
+            $archiveUnit->managementMetadata = $this->managementMetadata;
+
+            
             $archiveUnit->descriptionClass = $this->descriptionClass;
             $archiveUnit->description = new \stdClass();
             foreach ($this->description as $key => $value) {
                 $archiveUnit->description->$key = $value;
             }
+            
             $archiveUnit->dataObjectReferences = [];
-
 
             // For a folder, iterate on contents
             if ($fileInfo->isDir()) {
