@@ -156,19 +156,14 @@ class ZippedFolder extends Zip
 
             $archiveUnit = new \stdClass();
             $archiveUnit->displayName = $basename;
-
             $archiveUnit->filing = new \stdClass();
             $archiveUnit->filing->activity = $this->originatingAgencyIdentifier;
-
-            $archiveUnit->managementMetadata = $this->managementMetadata;
-
-            
+            $archiveUnit->managementMetadata = $this->managementMetadata;            
             $archiveUnit->descriptionClass = $this->descriptionClass;
             $archiveUnit->description = new \stdClass();
             foreach ($this->description as $key => $value) {
                 $archiveUnit->description->$key = $value;
-            }
-            
+            }            
             $archiveUnit->dataObjectReferences = [];
 
             // For a folder, iterate on contents
