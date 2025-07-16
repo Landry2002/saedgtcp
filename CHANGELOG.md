@@ -2,6 +2,7 @@
 
 ## Version 3.1.3
  - `Added` Ajout de la prise en charge de management metadata dans les dossiers compressés
+ - `Added` Génération automatique d'un identifiant de versement si non transmis
 
 ## Version 3.1.2
  - `Added` Ajout de la possibilité de verser des dossiers compressés en versement transactionnel
