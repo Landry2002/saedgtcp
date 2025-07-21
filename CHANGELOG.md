@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 3.1.4
+ - `Fixed` Correction d'un bug lors de la création d'un évenement
+ - `Fixed` Ajout de l'affichage du message quand acceptation d'un bordereau de destruction en statut de dérogation
+ - `Fixed` Correction d'une erreur dans la génération des certificats quand les contacts n'étaient pas renseignées
+ 
 ## Version 3.1.3
  - `Added` Ajout de la prise en charge de management metadata dans les dossiers compressés
  - `Added` Génération automatique d'un identifiant de versement si non transmis
