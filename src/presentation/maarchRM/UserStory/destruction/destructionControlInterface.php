@@ -35,6 +35,7 @@ interface destructionControlInterface
 
     /**
      * @uses medona/archiveDestruction/updateAcceptControl_messageId_
+     * @return medona/message/validateArchiveDestructionRequest
      */
     public function updateDestructionrequest_messageId_Controlaccept();
 }
