@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Version 3.1.4
+ - `Fixed` Correction d'un bug lors de la création d'un évenement
+ 
 ## Version 3.1.3
  - `Added` Ajout de la prise en charge de management metadata dans les dossiers compressés
  - `Added` Génération automatique d'un identifiant de versement si non transmis

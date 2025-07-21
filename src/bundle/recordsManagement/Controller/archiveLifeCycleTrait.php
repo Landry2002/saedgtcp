@@ -47,6 +47,9 @@ trait archiveLifeCycleTrait
         $logChildren = false
     ) {
         $eventItems = !empty($eventInfo) ? $eventInfo : [];
+        if (!is_array($eventItems)) {
+            $eventItems = [$eventItems];
+        }
         $res = null;
 
         $eventItems = array_merge($eventItems, get_object_vars($archive));
