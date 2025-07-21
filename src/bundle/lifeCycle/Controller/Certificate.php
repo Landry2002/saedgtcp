@@ -85,7 +85,7 @@ class Certificate implements archiveDescriptionInterface
         $certificate->senderOrgOrgName = $message->senderOrg->orgName;
         $senderOrg = $this->organizationController->getOrgByRegNumber($message->senderOrgRegNumber);
         $senderOrg->contacts = $this->organizationController->getContacts((string) $senderOrg->orgId);
-        $certificate->contact = $senderOrg->contacts[0];
+        $certificate->contact = $senderOrg->contacts[0] ?? null;
         $certificate->senderAddress = $this->organizationController->getAddresses((string) $senderOrg->orgId)[0] ?? "";
         $senderOwnerOrg =  $this->organizationController->read($senderOrg->ownerOrgId);
         $certificate->senderOrg = $senderOrg;
