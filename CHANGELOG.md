@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Version 3.1.5
+ - `Fixed` Correction d'un bug lors de la création de dossier virtuel au moment du versement direct
+
 ## Version 3.1.4
  - `Fixed` Correction d'un bug lors de la création d'un évenement
  - `Fixed` Ajout de l'affichage du message quand acceptation d'un bordereau de destruction en statut de dérogation

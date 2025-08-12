@@ -87,6 +87,7 @@ class filePlan
     public function create($folder)
     {
         if ($this->exists($folder)) {
+            $folder = $this->readByName($folder->name, $folder->ownerOrgRegNumber);
             return $folder->folderId;
         }
 
