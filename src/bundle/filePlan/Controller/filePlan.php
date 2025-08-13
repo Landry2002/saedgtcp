@@ -87,6 +87,7 @@ class filePlan
     public function create($folder)
     {
         if ($this->exists($folder)) {
+            $folder = $this->readByName($folder->name, $folder->ownerOrgRegNumber, $folder->parentFolderId);
             return $folder->folderId;
         }
 
@@ -138,7 +139,6 @@ class filePlan
     {
         $items = \laabs\explode($delimiter, $path);
         $parentFolderId = null;
-
         while (!empty($items)) {
             $folder = \laabs::newInstance("filePlan/folder");
             $folder->name = array_shift($items);
@@ -146,7 +146,7 @@ class filePlan
             $folder->ownerOrgRegNumber = $ownerOrgRegNumber;
 
             try {
-                if (!$recursive && !empty($items)) {
+                if ($recursive && !empty($items)) {
                     $parentFolderId = $this->readByName($folder->name, $ownerOrgRegNumber, $parentFolderId)->folderId;
                     continue;
                 }
