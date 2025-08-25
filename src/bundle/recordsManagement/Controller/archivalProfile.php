@@ -56,6 +56,7 @@ class archivalProfile
         $this->lifeCycleJournalController = \laabs::newController('lifeCycle/journal');
         $this->descriptionSchemeController = \laabs::newController('recordsManagement/descriptionScheme');
         //$this->descriptionFields = \Laabs::newController('recordsManagement/descriptionField')->index();
+        $this->descriptionFields = [];
 
         if (!is_dir($profilesDirectory) && !empty($profilesDirectory)) {
             mkdir($profilesDirectory, 0777, true);
@@ -74,7 +75,7 @@ class archivalProfile
      *
      * @return recordsManagement/archivalProfile[] The list of archival profiles
      */
-    public function index($limit = null, $query = null)
+    public function index($limit = null, $query = null, $withContainedProfiles = true)
     {
         $archivalProfiles = $this->sdoFactory->find(
             'recordsManagement/archivalProfile',
@@ -84,9 +85,10 @@ class archivalProfile
             null,
             $limit
         );
-
-        foreach ($archivalProfiles as $archivalProfile) {
-            $archivalProfile->containedProfiles = $this->getContentsProfiles($archivalProfile->archivalProfileId, true);
+        if ($withContainedProfiles) {
+            foreach ($archivalProfiles as $archivalProfile) {
+                $archivalProfile->containedProfiles = $this->getContentsProfiles($archivalProfile->archivalProfileId, true);
+            }
         }
         return $archivalProfiles;
     }
@@ -131,7 +133,7 @@ class archivalProfile
      *
      * @return recordsManagement/archivalProfile The profile object
      */
-    public function getByReference($reference, $withRelatedProfiles = true)
+    public function getByReference($reference, $withRelatedProfiles = true, $withDetail = true)
     {
         if (is_null($reference)) {
             return null;
@@ -142,7 +144,9 @@ class archivalProfile
                 ['reference' => $reference]
             );
 
-            $this->readDetail($archivalProfile);
+            if ($withDetail) {
+                $this->readDetail($archivalProfile);
+            }
 
             if ($withRelatedProfiles) {
                 $archivalProfile->containedProfiles = $this->getContentsProfiles($archivalProfile->archivalProfileId);
@@ -207,12 +211,15 @@ class archivalProfile
             return $a->position > $b->position ? 1 : -1;
         });
 
-        $descriptionFields = $this->descriptionSchemeController->getDescriptionFields(
-            $archivalProfile->descriptionClass
-        );
+        if (!isset($this->descriptionFields[$archivalProfile->descriptionClass])) {
+            $this->descriptionFields[$archivalProfile->descriptionClass] = $this->descriptionSchemeController->getDescriptionFields(
+                $archivalProfile->descriptionClass
+            );
+        }
+
         foreach ($archivalProfile->archiveDescription as $archiveDescription) {
-            if (isset($descriptionFields[$archiveDescription->fieldName])) {
-                $archiveDescription->descriptionField = $descriptionFields[$archiveDescription->fieldName];
+            if (isset($this->descriptionFields[$archivalProfile->descriptionClass][$archiveDescription->fieldName])) {
+                $archiveDescription->descriptionField = $this->descriptionFields[$archivalProfile->descriptionClass][$archiveDescription->fieldName];
             }
         }
 
@@ -241,7 +248,6 @@ class archivalProfile
             'recordsManagement/archivalProfileContents',
             "parentProfileId ='$archivalProfileId'"
         );
-
         if (count($contents)) {
             foreach ($contents as $content) {
                 $containedProfile = $this->sdoFactory->read(
@@ -261,7 +267,6 @@ class archivalProfile
                 $containedProfiles[] = $containedProfile;
             }
         }
-
         return $containedProfiles;
     }
 

@@ -214,7 +214,9 @@ class archive
             if (!is_null($archive->archivalProfileReference)) {
                 $archivalProfile = \laabs::callService(
                     'recordsManagement/archivalProfile/readByreference_reference_',
-                    $archive->archivalProfileReference
+                    $archive->archivalProfileReference,
+                    false,
+                    false
                 );
                 $archive->archivalProfileName = $archivalProfile->name;
             }

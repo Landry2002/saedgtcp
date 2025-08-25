@@ -126,23 +126,26 @@ class welcome
         }
 
         $archivalProfiles = \laabs::callService('recordsManagement/archivalProfile/readIndex');
-        foreach ($archivalProfiles as $key => $archivalProfile) {
-            $archiveDescriptions = \laabs::callService('recordsManagement/archivalProfile/readByreference_reference_', $archivalProfile->reference)->archiveDescription;
-            $archivalProfiles[$key]->archiveDescription = $archiveDescriptions;
-            $archivalProfiles[$key]->searchFields = [];
-            foreach ($archivalProfile->archiveDescription as $k => $archiveDescription) {
-                $archivalProfiles[$key]->archiveDescription[$k]->readonly = $archiveDescription->isImmutable;
-                switch ($archiveDescription->descriptionField?->type) {
-                    case 'text':
-                    case 'name':
-                    case 'date':
-                    case 'number':
-                    case 'boolean':
-                        $archivalProfiles[$key]->searchFields[] = $archiveDescription->descriptionField;
-                        break;
-                }
-            }
-        }
+        // foreach ($archivalProfiles as $key => $archivalProfile) {
+        //     $archiveDescriptions = \laabs::callService(
+        //             'recordsManagement/archivalProfile/readByreference_reference_',
+        //             $archivalProfile->reference
+        //         )->archiveDescription;
+        //     $archivalProfiles[$key]->archiveDescription = $archiveDescriptions;
+        //     $archivalProfiles[$key]->searchFields = [];
+        //     foreach ($archivalProfile->archiveDescription as $k => $archiveDescription) {
+        //         $archivalProfiles[$key]->archiveDescription[$k]->readonly = $archiveDescription->isImmutable;
+        //         switch ($archiveDescription->descriptionField?->type) {
+        //             case 'text':
+        //             case 'name':
+        //             case 'date':
+        //             case 'number':
+        //             case 'boolean':
+        //                 $archivalProfiles[$key]->searchFields[] = $archiveDescription->descriptionField;
+        //                 break;
+        //         }
+        //     }
+        // }
 
         $depositPrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "archiveDeposit/deposit");
         $exportPrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "archiveManagement/export");
@@ -322,7 +325,6 @@ class welcome
     {
         $orgUnit->archivalProfiles = \laabs::callService('organization/organization/readOrgunitprofiles', $orgUnit->registrationNumber, true);
         // $index = \laabs::callService('recordsManagement/archivalProfile/readIndex');
-
         foreach ($orgUnit->archivalProfiles as $i => $archivalProfile) {
             if ($archivalProfile == "*") {
                 $orgUnit->acceptArchiveWithoutProfile = true;
