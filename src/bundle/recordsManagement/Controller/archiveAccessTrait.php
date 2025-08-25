@@ -1217,7 +1217,7 @@ trait archiveAccessTrait
             " *' OR userOrgRegNumbers = '* " . $currentService->registrationNumber . "')";
         //$queryParts['depositor'] = "depositorOrgRegNumber=['". implode("', '", $userServiceOrgRegNumbers) ."']";
 
-        $discoverableProfiles = $this->archivalProfileController->index(null, 'isDiscoverable=true');
+        $discoverableProfiles = $this->archivalProfileController->index(null, 'isDiscoverable=true', false);
 
 
         $discoverableProfilesIdentifiers =  array_map(

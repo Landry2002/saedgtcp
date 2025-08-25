@@ -77,7 +77,7 @@ interface archivalProfileInterface
      *
      * @action recordsManagement/archivalProfile/getByReference
      */
-    public function readByreference_reference_();
+    public function readByreference_reference_($withRelatedProfiles = true, $withDetail = true);
 
     /**
      * Read a profile description
