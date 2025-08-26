@@ -37,10 +37,22 @@ interface archivalProfileInterface
     /**
      * Get the archivalProfiles list
      *
-     * @return recordsManagement/archivalProfile/archivalProfileList
+     * @param integer $limit Maximal number of results to dispay
+     * @param string  $query The query filter
+     * @param bool    $withContainedProfiles Retrieve contained profiles of archival profiles
+     * @param bool    $withRecursivityOnContainedProfiles If contained profiles do we want them with their children or not
+     * @param bool    $withArchivalProfileDetails Retrieve or not detail of archival profile
+     *
      * @uses recordsManagement/archivalProfile/readIndex
+     * @return recordsManagement/archivalProfile/archivalProfileList
      */
-    public function readArchivalprofilesTodisplay();
+    public function readArchivalprofilesTodisplay(
+        $limit = null,
+        $query = null,
+        $withContainedProfiles = true,
+        $withRecursivityOnContainedProfiles = true,
+        $withArchivalProfileDetails = true
+    );
 
     /**
      * New empty archival profile with default values
@@ -63,11 +75,19 @@ interface archivalProfileInterface
 
     /**
      * Edit a archival profile
-     * 
-     * @return recordsManagement/archivalProfile/edit The profile object
+     *
+     * @param bool $withRelatedProfiles       Bring back the contents profiles
+     * @param bool $recursively               Get contained archival profiles children
+     * @param bool $withArchivalProfileDetail Retrieve or not detail of archival profile
+     *
      * @uses recordsManagement/archivalProfile/read_archivalProfileId_
+     * @return recordsManagement/archivalProfile/edit The profile object
      */
-    public function readArchivalprofile_archivalProfileId_();    
+    public function readArchivalprofile_archivalProfileId_(
+        $withRelatedProfiles = true,
+        $recursively = false,
+        $withArchivalProfileDetail = true
+    );    
 
     /**
      * update a archival profile

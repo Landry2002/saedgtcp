@@ -33,10 +33,18 @@ interface retrieveInterface
      *
      * @return recordsManagement/archive/searchForm
      *
+     * @param integer $limit Maximal number of results to dispay
+     * @param string  $query The query filter
+     * @param bool    $withContainedProfiles Retrieve contained profiles of archival profiles
+     * 
      * @throws records/exception/orgException organization/organization/noOriginatorException
      * @throws records/exception/defaultJson Exception
      */
-    public function readRecordsmanagementArchivesSearchform();
+    public function readRecordsmanagementArchivesSearchform(
+        $limit = null,
+        $query = null,
+        $withContainedProfiles = false
+    );
 
 
     /**

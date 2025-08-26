@@ -60,8 +60,12 @@ class archivalProfile
      */
     public function index()
     {
-        $archivalProfiles = \laabs::callService('recordsManagement/archivalProfile/readIndex');
-
+        $archivalProfiles = \laabs::callService(
+            'recordsManagement/archivalProfile/readIndex',
+            null,
+            null,
+            false
+        );
         $this->view->addContentFile('recordsManagement/archivalProfile/index.html');
 
         $dataTable = $this->view->getElementsByClass("dataTable")->item(0)->plugin['dataTable'];
@@ -96,8 +100,14 @@ class archivalProfile
         $this->view->addContentFile('recordsManagement/archivalProfile/edit.html');
 
         $profilesDirectory = \laabs::configuration('recordsManagement')['profilesDirectory'];
-        $profileList = \laabs::callService('recordsManagement/archivalProfile/readIndex');
-
+        $profileList = \laabs::callService(
+            'recordsManagement/archivalProfile/readIndex',
+            null,
+            null,
+            true,
+            false,
+            false
+        );
         foreach ($profileList as $key => $profile) {
             if (!empty($profile->containedProfiles)) {
                 foreach ($profile->containedProfiles as $containedProfile) {
