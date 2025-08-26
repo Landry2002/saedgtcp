@@ -72,11 +72,19 @@ class archivalProfile
      *
      * @param integer $limit Maximal number of results to dispay
      * @param string  $query The query filter
+     * @param bool    $withContainedProfiles Retrieve contained profiles of archival profiles
+     * @param bool    $withRecursivityOnContainedProfiles If contained profiles do we want them with their children or not
+     * @param bool    $withArchivalProfileDetails If contained profiles do we want them with their children or not
      *
      * @return recordsManagement/archivalProfile[] The list of archival profiles
      */
-    public function index($limit = null, $query = null, $withContainedProfiles = true)
-    {
+    public function index(
+        $limit = null,
+        $query = null,
+        $withContainedProfiles = true,
+        $withRecursivityOnContainedProfiles = true,
+        $withArchivalProfileDetails = true
+    ) {
         $archivalProfiles = $this->sdoFactory->find(
             'recordsManagement/archivalProfile',
             $query,
@@ -85,9 +93,14 @@ class archivalProfile
             null,
             $limit
         );
+
         if ($withContainedProfiles) {
             foreach ($archivalProfiles as $archivalProfile) {
-                $archivalProfile->containedProfiles = $this->getContentsProfiles($archivalProfile->archivalProfileId, true);
+                $archivalProfile->containedProfiles = $this->getContentsProfiles(
+                    $archivalProfile->archivalProfileId,
+                    $withRecursivityOnContainedProfiles,
+                    $withArchivalProfileDetails
+                );
             }
         }
         return $archivalProfiles;
@@ -107,20 +120,31 @@ class archivalProfile
 
     /**
      * Edit an archival profile
-     * @param string $archivalProfileId   The archival profile's identifier
-     * @param bool   $withRelatedProfiles Bring back the contents profiles
-     * @param bool   $recursively         Get contained archival profiles children
+     * @param string $archivalProfileId         The archival profile's identifier
+     * @param bool   $withRelatedProfiles       Bring back the contents profiles
+     * @param bool   $recursively               Get contained archival profiles children
+     * @param bool   $withArchivalProfileDetail Retrieve or not detail of archival profile
      *
      * @return recordsManagement/archivalProfile The profile object
      */
-    public function read($archivalProfileId, $withRelatedProfiles = true, $recursively = false)
-    {
+    public function read(
+        $archivalProfileId,
+        $withRelatedProfiles = true,
+        $recursively = false,
+        $withArchivalProfileDetail = true
+    ) {
         $archivalProfile = $this->sdoFactory->read('recordsManagement/archivalProfile', $archivalProfileId);
 
-        $this->readDetail($archivalProfile);
+        if ($withArchivalProfileDetail) {
+            $this->readDetail($archivalProfile);
+        }
 
         if ($withRelatedProfiles) {
-            $archivalProfile->containedProfiles = $this->getContentsProfiles($archivalProfileId, $recursively);
+            $archivalProfile->containedProfiles = $this->getContentsProfiles(
+                $archivalProfileId,
+                $recursively,
+                $withArchivalProfileDetail
+            );
         }
 
         return $archivalProfile;
@@ -238,29 +262,32 @@ class archivalProfile
      * Get the contents profiles list
      * @param string $archivalProfileId The parent profile identifier
      * @param bool   $recursively       Get contained archival profiles children
+     * @param bool   $withDetail        Retrieve or not detail of archival profile
      *
      * @return array The list of contents archival profile
      */
-    public function getContentsProfiles($archivalProfileId, $recursively = false)
+    public function getContentsProfiles($archivalProfileId, $recursively = false, $withDetail = true)
     {
         $containedProfiles = [];
         $contents = $this->sdoFactory->find(
             'recordsManagement/archivalProfileContents',
             "parentProfileId ='$archivalProfileId'"
         );
-        if (count($contents)) {
+        if (!empty($contents)) {
             foreach ($contents as $content) {
                 $containedProfile = $this->sdoFactory->read(
                     'recordsManagement/archivalProfile',
                     $content->containedProfileId
                 );
-
-                $this->readDetail($containedProfile);
+                if ($withDetail) {
+                    $this->readDetail($containedProfile);
+                }
 
                 if ($recursively) {
                     $containedProfile->containedProfiles = $this->getContentsProfiles(
                         $content->containedProfileId,
-                        $recursively
+                        $recursively,
+                        $withDetail
                     );
                 }
 

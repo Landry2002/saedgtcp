@@ -28,13 +28,23 @@ interface archivalProfileInterface
 {
     /**
      * List the profiles
+     *
      * @param integer $limit Maximal number of results to dispay
      * @param string  $query The query filter
+     * @param bool    $withContainedProfiles Retrieve contained profiles of archival profiles
+     * @param bool    $withRecursivityOnContainedProfiles If contained profiles do we want them with their children or not
+     * @param bool    $withArchivalProfileDetails Retrieve or not detail of archival profile
      *
      * @action recordsManagement/archivalProfile/index The list of profile
      *
      */
-    public function readIndex($limit = null, $query = null);
+    public function readIndex(
+        $limit = null,
+        $query = null,
+        $withContainedProfiles = true,
+        $withRecursivityOnContainedProfiles = true,
+        $withArchivalProfileDetails = true
+    );
 
     /**
      *  New profile
@@ -65,12 +75,19 @@ interface archivalProfileInterface
     public function createImport($data, $isReset);
 
     /**
-     * Edit a archival profile
-     * @param bool $withRelatedProfiles Bring back the children profiles
+     * Edit an archival profile
+     *
+     * @param bool $withRelatedProfiles       Bring back the contents profiles
+     * @param bool $recursively               Get contained archival profiles children
+     * @param bool $withArchivalProfileDetail Retrieve or not detail of archival profile
      *
      * @action recordsManagement/archivalProfile/read The profile object
      */
-    public function read_archivalProfileId_($withRelatedProfiles = true);
+    public function read_archivalProfileId_(
+        $withRelatedProfiles = true,
+        $recursively = false,
+        $withArchivalProfileDetail = true
+    );
 
     /**
      * Edit a archival profile
