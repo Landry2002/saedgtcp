@@ -1,3 +1,8 @@
+# Migration 3.1.6
+
+## Menu
+Ajout d'un query param sur la route du menu de recherche pour améliorer la vitesse d'affichage lorsque de nombreux profils d'archive sont présents
+
 # Migration 3.1
 
 ## Configuration
