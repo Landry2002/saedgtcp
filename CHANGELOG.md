@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Version 3.1.6
+ - `Changed` Amélioration des performances pour l'affichage des profils d'archive
+
 ## Version 3.1.5
  - `Fixed` Correction d'un bug lors de la création de dossier virtuel au moment du versement direct
 
