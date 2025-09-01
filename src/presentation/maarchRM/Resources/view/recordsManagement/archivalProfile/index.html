@@ -86,7 +86,7 @@ file that was distributed with this source code.
 <script type="text/javascript">
 
     $("#tableListArchivalprofile").on('click', '[data-edit-archivalProfile]', function () {
-        load('/archivalProfile/' + $(this).attr('data-edit-archivalProfile'));
+        load('/archivalProfile/' + $(this).attr('data-edit-archivalProfile') + '?withArchivalProfileDetail=false');
     })
 
     $("#addNewProfile").on('click', function () {
