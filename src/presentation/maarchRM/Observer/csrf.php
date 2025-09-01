@@ -62,7 +62,10 @@ class csrf
     public function check(&$userCommand, array &$args = null)
     {
         // Do not process base uri or whitelisted URIs
-        if (empty(\laabs::kernel()->request->uri) || in_array(\laabs::kernel()->request->uri, $this->whiteList)) {
+        if (
+            empty(\laabs::kernel()->request->uri)
+            || in_array(\laabs::kernel()->request->uri, $this->whiteList)
+        ) {
             return;
         }
 
@@ -120,7 +123,7 @@ class csrf
 
         // Get auth object from json, init data structures if necessary
         $this->getAccountAuth();
-
+        $this->discardExpiredTokens();
         // If a token was received, discard it and all the previous tokens
         if (isset($this->requestTokenTime)) {
             $this->discardUsedTokens();
