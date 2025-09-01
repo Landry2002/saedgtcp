@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Version 3.1.7
+ - `Fixed` Correction d'un bug lors de l'éxécution d'une commande PUT ou POST depuis la homepage suite au login
+
 ## Version 3.1.6
  - `Changed` Amélioration des performances pour l'affichage des profils d'archive
 

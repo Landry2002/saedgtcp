@@ -218,7 +218,7 @@ class authentication
         $this->getAccountAuth();
 
         // Check request session Id equals persisted session token id
-        if ($this->accountAuth->sessionId != $this->requestToken->sessionId) {
+        if ($this->accountAuth?->sessionId != $this->requestToken->sessionId) {
             $this->accountAuth->sessionId = null;
 
             $this->account->authentication = json_encode($this->accountAuth);
@@ -291,7 +291,6 @@ class authentication
         } else {
             $sessionTimeout = 86400;
         }
-
         $responseToken = new \StdClass();
         $responseToken->accountId = $this->accountId;
         $responseToken->sessionId = $this->accountAuth->sessionId;
