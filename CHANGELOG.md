@@ -2,6 +2,7 @@
 
 ## Version 3.1.7
  - `Fixed` Correction d'un bug lors de l'éxécution d'une commande PUT ou POST depuis la homepage suite au login
+ - `Fixed` Correctin d'un bug empêchant le versement dans des arborescences de dossiers virtuels non existants
 
 ## Version 3.1.6
  - `Changed` Amélioration des performances pour l'affichage des profils d'archive
@@ -10,7 +11,7 @@
  - `Fixed` Correction d'un bug lors de la création de dossier virtuel au moment du versement direct
 
 ## Version 3.1.4
- - `Fixed` Correction d'un bug lors de la création d'un évenement
+ - `Fixed` Correction d'un bug lors de la création d'un évènement
  - `Fixed` Ajout de l'affichage du message quand acceptation d'un bordereau de destruction en statut de dérogation
  - `Fixed` Correction d'une erreur dans la génération des certificats quand les contacts n'étaient pas renseignées
  
@@ -39,10 +40,10 @@
  - `Fixed` Correction de l'import des organisations  
  - `Fixed` Correction du non retour dans la recherche des archives sans profils  
  - `Fixed` Correction du mauvais affichage de l'ordre des organisations 
- - `Fixed` Correction de la non prise en charge des métadonées de type données sensibles
+ - `Fixed` Correction de la non prise en charge des métadonnées de type données sensibles
 
 ### Échanges transactionnels
- - `Added` Ajout de la possibilité de ne pas passer demander l'authorisation au service producteur lors d'un destruction d'archive si le demandeur est service d'archive
+ - `Added` Ajout de la possibilité de ne pas passer demander l'autorisation au service producteur lors d'une destruction d'archive si le demandeur est service d'archive
  - `Changed` Ajout de plus de choix pour déterminer l'affectation du service d'archive lors du versement :  
    * Attribution au service producteur s'il est service d'archive
    * Sinon, attribution au premier ancêtre du service producteur qui est service d'archive
@@ -50,7 +51,7 @@
    * Sinon, attribution au premier ancêtre du service versant qui est service d'archive
    * Sinon, attribution au propriétaire (owner)
  - `Added` Ajout de la possibilité d'envoyer une demande de destruction au propriétaire de l'archive et non au service d'archive via la nouvelle variable d'environnement **destructionRequestSentToOrganizationOwner**  
- - `Added` Ajout de la possibilité de modifier le circuit de destruction en envoyant une demande de confirmation (au service d'archive ou au propriétaire), ou de l'envoyer directement au service producteur ou au à l'autorité de controle
+ - `Added` Ajout de la possibilité de modifier le circuit de destruction en envoyant une demande de confirmation (au service d'archive ou au propriétaire), ou de l'envoyer directement au service producteur ou à l'autorité de contrôle
 
 ## Version 3.0
 
@@ -65,7 +66,7 @@
 
 ### Échanges transactionnels
  - `Added` Nouvelle fonctionnalité de création des demandes par lot sans sélection des unités d'archives dans les listes de résultat afin de traiter des volumes importants
- - `Added` Production d'attestations documentées au format PDF pour le versement, l'élimination et la restutition
+ - `Added` Production d'attestations documentées au format PDF pour le versement, l'élimination et la restitution
  - `Added` Contrôle d'intégrité lors de l'étape de traitement pour détecter les altérations éventuellement survenues depuis l'étape de validation
  - `Fixed` Prise en compte de la date de départ du calcul de la DUA renseignée dans le SIP MADES
  - `Fixed` Prise en compte du fuseau horaire dans l'affichage des listes des messages
@@ -82,7 +83,7 @@
 
 ### Traçabilité
  - `Changed` Production des journaux par périodes d'événements de 24h maximum
- - `Changed` Ajout du détail des modifications de métadonnées descriptives dans l'événement de modificaton du journal du cycle de vie
+ - `Changed` Ajout du détail des modifications de métadonnées descriptives dans l'événement de modification du journal du cycle de vie
  - `Added` Ajout de nouveaux événements du journal du cycle de vie pour les modifications des référentiels métier et sécurité
  - `Added` Nouvelle procédure de contrôle d'exhaustivité des journaux
  - `Fixed` Critère de plage de dates de la recherche de journaux non pris en compte
@@ -135,7 +136,7 @@
 ### Version 2.9.2
  - `Added` Composant et fonctions de transformations des métadonnées des SIP lors du versement à l'aide de règles liées au profil
  - `Added` Composant et fonctions de transformations des métadonnées des DIP lors des ressorties à l'aide de règles liées au profil
- - `Added` Indexation fulltext du nom de fichier d'origine  des ressources numériques
+ - `Added` Indexation fulltext du nom de fichier d'origine des ressources numériques
  - `Changed` Sélection de la nature d'événement simplifiée dans la recherche du journal de l'application
  - `Changed` Ajout de la description des règles de communicabilité dans la liste de sélection à la modification d'une archive
 
@@ -157,7 +158,7 @@
 - `Added` Possibilité d'effectuer un contrôle d'exhaustivité sur le fonds d'archives depuis le planificateur de tâches.
 - `Added` Nouveau référentiel de formats internes
 - `Changed` Données de référentiel des formats est basée sur le Référentiel Général d'Interopérabilité (RGI).
-- `Added` Affichage du dissuer virtuel dans les métadonnées de gestion du détail d'archive de l'écran de gestion
+- `Added` Affichage du dossier virtuel dans les métadonnées de gestion du détail d'archive de l'écran de gestion
 - `Changed` Possibilité de déposer directement des archives pour d'autres services producteurs dans l'écran principal
 - `Added` Transaction MEDONA de demande de versement (nécessite une implémentation de format de SIP - implémentée en SEDA 2 dans l'extension archivesPubliques)
 
@@ -366,7 +367,7 @@ _____
 - `Added` Possibilité de verser des archives compressées d'arborescence de dossiers sans nommage particulier (lien avec profil) pour le vrac numérique
 
 #### Traitement des binaires
-- `Changed` Réécriture complète des mécanismes de traitement des contenus binaires reçus et transmis, afin de permettre la gestion de documents numériques de grande taille (sup. à 1Go) sans dépassament de la mémoire
+- `Changed` Réécriture complète des mécanismes de traitement des contenus binaires reçus et transmis, afin de permettre la gestion de documents numériques de grande taille (sup. à 1Go) sans dépassement de la mémoire
 - `Changed` Dans l'adaptateur `FileSystem`, création des répertoires de stockage après résolution des parties variables et non plus récursivement pour améliorer les performances lors du stockage CEPH sur interface POSIX
 - `Changed` Suppression de fichiers temporaires utilisés lors de versements et ressorties, tous modes (à l'exclusion de la consultation)
 
@@ -555,7 +556,7 @@ automatique, notamment pour les connexions sans authentification
 - `Changed` Nouveau design de la modale de détails des informations de l'archive
 - `Changed` Modification du moteur de recherche : à présent insensible aux caractères spéciaux, ajout du symbole * qui permet de rechercher une archive débutant / finissant / contenant un terme spécifique (exemple* cherchera une archive débutant par le terme exemple, *exemple2* cherchera une archive contenant le terme exemple2)
 - `Fixed` Blocage des imports multiples lors de clics répétés sur le bouton Importer
-- `Fixed` Le bouton Annuler est également non cliquable durant l'execution d'un versement
+- `Fixed` Le bouton Annuler est également non cliquable durant l'exécution d'un versement
 - `Fixed` Le choix "sans profil" au versement d'une archive ne doit apparaître que si le dossier qui la réceptionne l'autorise
 
 #### Métadonnées
@@ -637,15 +638,15 @@ _____
 - `Fixed` Correction d'erreurs dans le calcul de la prochaine vacation après une en erreur
 
 #### Échéancier d'élimination
-- `Added` Sort final non défini au versement ou à la modification désormais interprété comme *A définir ultérieurement*
+- `Added` Sort final non défini au versement ou à la modification désormais interprété comme *À définir ultérieurement*
 - `Changed` Modification du statut final des unités d'archive en fonction de l'opération qui mène à leur ressortie : *Détruite*, *Restituée* et *Transférée*
 - `Fixed` Interdiction de toute demande sur les unités d'archive gelées : élimination, restitution, modification, transfert
 
 #### Élimination
-- `Changed` La demande n'est valide que si l'unité d'archive et toutes ses unités contenues sont éliminables (à terme de la DUA ou sans règle de conservation, sort final *Détuire* ou sans sort final
+- `Changed` La demande n'est valide que si l'unité d'archive et toutes ses unités contenues sont éliminables (à terme de la DUA ou sans règle de conservation, sort final *Détruire* ou sans sort final
 
 #### Versement
-- `Added` Ajout du choix d'un niveau de service dans la plan de classement, comme complément au couple producteur-profil, et pris en compte lors du versement
+- `Added` Ajout du choix d'un niveau de service dans le plan de classement, comme complément au couple producteur-profil, et pris en compte lors du versement
 
 #### Sécurité
 - `Added` Nouvelle fonction de verrouillage des rôles fonctionnels
@@ -695,10 +696,10 @@ _____
 #### Classement
 - `Added` Profils d'archive décrits par l'administrateur
 - `Added` Rattachement des profils autorisés aux services producteurs dans l'organigramme
-- `Changed` Modification du format autorisé pour les identifiant d'organisation et de services, autorisant les caractères spéciaux pour permettre l'emploi des barres obliques, points, tirets et soulignements notamment
+- `Changed` Modification du format autorisé pour les identifiants d'organisation et de services, autorisant les caractères spéciaux pour permettre l'emploi des barres obliques, points, tirets et soulignements notamment
 
 #### Intégrité
 - `Added` Stratégies de contrôle d'intégrité périodique définies dans les niveaux de service, avec fréquence de contrôle et taux d'échantillonnage
 
 #### Sécurité
-- `Changed` L'administrateur de la sécurité ne peut désormais plus choisir le mot de passe temporaire. En remplacement, l'intégration d'un client de messagerie électronique permet d'envoyer un courriel à l'utilisateur comportant un mot de passe temporaire généré par l'application
+- `Changed` L'administrateur de la sécurité ne peut désormais plus choisir le mot de passe temporaire. En remplacement, l'intégration d'un client de messagerie électronique permet d'envoyer un courriel à l'utilisateur comportant un mot de passe temporaire généré par l'application.
