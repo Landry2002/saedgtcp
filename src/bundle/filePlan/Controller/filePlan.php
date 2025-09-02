@@ -147,8 +147,14 @@ class filePlan
 
             try {
                 if ($recursive && !empty($items)) {
-                    $parentFolderId = $this->readByName($folder->name, $ownerOrgRegNumber, $parentFolderId)->folderId;
-                    continue;
+                    try {
+                        $parentFolderId = $this->readByName($folder->name, $ownerOrgRegNumber, $parentFolderId)->folderId;
+                        continue;
+                    } catch (\core\Exception\ConflictException $e) {
+                        $parentFolderId = $this->create($folder);
+                        continue;
+                    }
+
                 }
 
                 $parentFolderId = $this->create($folder);
