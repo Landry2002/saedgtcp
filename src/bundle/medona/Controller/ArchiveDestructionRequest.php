@@ -165,7 +165,7 @@ class ArchiveDestructionRequest extends abstractMessage
 
         $message->senderOrgRegNumber = $requesterOrgRegNumber;
         $message->recipientOrgRegNumber = $recipientOrgRegNumber;
-        $message->originatorOrgRegNumbers = json_encode([$originatorOrgRegNumber]);
+        $message->originatorOrgRegNumbers = \laabs::newTokenList($originatorOrgRegNumber);
         $this->readOrgs($message); // read org names, addresses, communications, contacts
 
         try {
