@@ -492,8 +492,11 @@ class ArchiveDestructionRequest extends abstractMessage
     {
         $this->changeStatus($messageId, "derogation");
         $message = $this->read($messageId);
-        $message = $this->dispatchDestructionMessage($message);
+        $certificateController = \laabs::newController("lifeCycle/Certificate");
+        $message->certificateArchiveId = $certificateController->createCertificate($message);
+        $this->update($message);
 
-        return $message;
+        $messageDispatched = $this->dispatchDestructionMessage($message);
+        return $messageDispatched;
     }
 }
