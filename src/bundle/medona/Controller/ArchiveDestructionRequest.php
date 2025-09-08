@@ -216,11 +216,11 @@ class ArchiveDestructionRequest extends abstractMessage
         $this->create($message);
 
         $recipientSuppressionValidation = \laabs::configuration("medona")["recipientSuppressionValidation"] ?? false;
-
         // Si le contrôle de la demande de destruction par le destinataire ($recipientSuppressionValidation)
         // est activé on attend une confirmation manuelle
         // sinon le workflow continue
         if ($recipientSuppressionValidation) {
+            $message->status = "waiting_derogation";
             $this->changeStatus($message->messageId, "waiting_derogation");
         } else {
             $message = $this->dispatchDestructionMessage($message);
