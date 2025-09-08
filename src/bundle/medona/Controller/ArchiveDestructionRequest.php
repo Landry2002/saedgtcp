@@ -235,7 +235,7 @@ class ArchiveDestructionRequest extends abstractMessage
         
         $originatorOrgRegNumbers = [];
         if (!is_null($message->originatorOrgRegNumbers)) {
-            $originatorOrgRegNumbers = json_decode($message->originatorOrgRegNumbers, true);
+            $originatorOrgRegNumbers = $message->originatorOrgRegNumbers->jsonSerialize();
         }
 
         foreach ($originatorOrgRegNumbers as $originatorOrgRegNumber) {
