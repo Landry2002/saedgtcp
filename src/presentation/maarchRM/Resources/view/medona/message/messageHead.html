@@ -30,7 +30,7 @@
         <?merge $message.validateButton.bool() ?>
         <button type="button" class="btn btn-success messageAction" data-action="[?merge $message.validateButton ?]" title="Validate" ><i class="fa fa-check">&nbsp;</i>Validate</button>
         <?merge $message.validationButton.bool() ?>
-        <button type="button" class="btn btn-danger messageActionValidation" data-action="[?merge $message.validationButton ?]" title="Destroy" ><i class="fa fa-trash">&nbsp;</i>Destroy</button>
+        <button type="button" class="btn btn-info messageActionValidation" data-action="[?merge $message.validationButton ?]" title="Destroy" ><i class="fa fa-trash">&nbsp;</i>Destroy</button>
         <?merge $message.sendRequestAuth.bool() ?>
         <button type="button" class="btn btn-warning messageAction" data-action="[?merge $message.sendRequestAuth ?]" title="Authorization"><i class="fa fa-level-up">&nbsp;</i>Authorization</button>
         <?merge $message.archived ?>
