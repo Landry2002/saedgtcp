@@ -768,8 +768,14 @@ class message
                     break;
 
                 case 'AuthorizationControlAuthorityRequest':
-                    $message->acceptButton = "/authorizationControlAuthorityRequest/" . (string) $message->messageId . "/Accept";
-                    $message->rejectButton = "/authorizationControlAuthorityRequest/" . (string) $message->messageId . "/Reject";
+                    switch ($message->status) {
+                        case 'sent':
+                            $message->acceptButton = "/authorizationControlAuthorityRequest/" . (string) $message->messageId . "/Accept";
+                            $message->rejectButton = "/authorizationControlAuthorityRequest/" . (string) $message->messageId . "/Reject";
+                            break;
+                        default:
+                            break;
+                    }
                     break;
 
                 case 'AuthorizationControlAuthorityRequestReply':
