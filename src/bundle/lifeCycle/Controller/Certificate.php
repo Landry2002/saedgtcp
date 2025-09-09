@@ -66,7 +66,7 @@ class Certificate implements archiveDescriptionInterface
     public function createCertificateTest()
     {
         $medonaController =  \laabs::newController('medona/message');
-        $message = $medonaController->read('maarchRM_smvybe-4dwm-qmzwhz');
+        $message = $medonaController->read('maarchRM_t2bwh9-h7yz-vpsjqn');
         return $this->createCertificate($message);
     }
 
@@ -234,16 +234,24 @@ class Certificate implements archiveDescriptionInterface
 
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
         $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'] ?? null;
-        $this->view->setSource('certificateLogo', $certificateLogo);
+
+        $logoDataUri = null;
+        if ($certificateLogo && file_exists($certificateLogo)) {
+            $imageData = file_get_contents($certificateLogo);
+            $mimeType = mime_content_type($certificateLogo);
+            $logoDataUri = 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
+        }
+
+        $this->view->setSource('certificateLogo', $logoDataUri);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
 
         $this->view->translate();
         $this->view->merge($fragment);
         $html = $this->view->saveHtml($fragment);
-
         $exportDirectory = \laabs\tempdir();
         $htmlFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.html';
+
         $pathToPdfFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.pdf';
         file_put_contents($htmlFile, $html);
 
