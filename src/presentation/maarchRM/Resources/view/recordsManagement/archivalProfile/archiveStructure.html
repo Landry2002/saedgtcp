@@ -56,7 +56,7 @@
 			var li = $('<li/>').addClass('list-group-item')
 							   .data('json', profile)
 							   .data('profileid', profile.archivalProfileId)
-							   .text(profile.reference + " : " + profile.name)
+							   .text(profile.name + " : " + profile.reference)
 							   .appendTo(this.list);
 
 			$('<span>/').addClass('pull-right')
