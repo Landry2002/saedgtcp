@@ -66,7 +66,7 @@ class Certificate implements archiveDescriptionInterface
     public function createCertificateTest()
     {
         $medonaController =  \laabs::newController('medona/message');
-        $message = $medonaController->read('maarchRM_t2bwh9-h7yz-vpsjqn');
+        $message = $medonaController->read('maarchRM_t2bxft-12b4-61grht');
         return $this->createCertificate($message);
     }
 
@@ -235,14 +235,7 @@ class Certificate implements archiveDescriptionInterface
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
         $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'] ?? null;
 
-        $logoDataUri = null;
-        if ($certificateLogo && file_exists($certificateLogo)) {
-            $imageData = file_get_contents($certificateLogo);
-            $mimeType = mime_content_type($certificateLogo);
-            $logoDataUri = 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
-        }
-
-        $this->view->setSource('certificateLogo', $logoDataUri);
+        $this->view->setSource('certificateLogo', $certificateLogo);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
 
@@ -258,9 +251,8 @@ class Certificate implements archiveDescriptionInterface
         $wkhtmltopdf->send(
             pathToHTML: $htmlFile,
             pathToPdf: $pathToPdfFile,
-            options: "--margin-top 0 --margin-bottom 0 --margin-left 0 --margin-right 0"
+            options: "--margin-top 0 --margin-bottom 0 --margin-left 0 --margin-right 0 --enable-local-file-access"
         );
-
         unlink($htmlFile);
 
         return $pathToPdfFile;
