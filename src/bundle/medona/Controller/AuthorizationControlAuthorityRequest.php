@@ -128,8 +128,15 @@ class AuthorizationControlAuthorityRequest extends AuthorizationRequest
         }
 
         $this->changeStatus($messageId, "accepted");
-
-        $requestMessage = $this->sdoFactory->read('medona/message', array('reference' => $message->authorizationReference, 'type' => $message->authorizationReason, 'senderOrgRegNumber' => $message->authorizationRequesterOrgRegNumber));
+        $message->status = "accepted";
+        $requestMessage = $this->sdoFactory->read(
+            'medona/message',
+            [
+                'reference' => $message->authorizationReference,
+                'type' => $message->authorizationReason,
+                'senderOrgRegNumber' => $message->authorizationRequesterOrgRegNumber
+            ]
+        );
 
         $requestMessageController = \laabs::newController('medona/'.$requestMessage->type);
         $requestMessageController->accept((string) $requestMessage->messageId);

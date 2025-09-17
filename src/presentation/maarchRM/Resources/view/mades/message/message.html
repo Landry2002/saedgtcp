@@ -16,8 +16,7 @@
                 <div class="dataObjects col-xs-12" id="[?merge .messageId ?]">
                     <div class="row" style="padding:20px">
                         <h4>
-                            <b>
-                                <span>Date</span> :</b>
+                            <b><span>Date</span> :</b>
                             <?merge .date ?>
                         </h4>
                         <h4>
@@ -39,12 +38,12 @@
                             <?merge .type.ifeq('ArchiveDeliveryRequestReply') ?><span><?merge .object.authorizationRequestReplyIdentifier ?></span>
                             <?merge .type.ifeq('ArchiveDestructionNotification') ?><span><?merge .object.authorizationRequestReplyIdentifier ?></span>
                         </h4>
-
-                        <?merge .object.comment.bool() ?>
+                        <?merge .comment.bool() ?>
                         <div>
                             <h4><b><span>Comment</span> : </b></h4>
                             <ul>
-                                <?merge .object.comment ?><li><?merge . ?></li>
+                                <?merge .comment ?>
+                                <li><?merge . ?></li>
                             </ul>
                         </div>
                     </div>

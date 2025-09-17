@@ -118,7 +118,7 @@ class archivalProfile
             }
             if ($profile->archivalProfileId == $archivalProfile->archivalProfileId) {
                 unset($profileList[$key]);
-            } 
+            }
         }
 
         $archivalProfile->containedProfiles = json_encode($archivalProfile->containedProfiles);
@@ -157,6 +157,12 @@ class archivalProfile
                 $this->view->setSource("transformationFileName", basename($archivalProfile->transformationFile));
                 $this->view->setSource("transformationFileFormat", "JavaScript Object Notation");
                 $this->view->setSource("transformationFileLastModified", \laabs::newDatetime(date("Y-m-d H:i:s", filemtime($archivalProfile->transformationFile))));
+            }
+
+            if (isset($archivalProfile->archiveDescription) && is_array($archivalProfile->archiveDescription)) {
+                usort($archivalProfile->archiveDescription, function($a, $b) {
+                    return strcmp($a->descriptionField->label, $b->descriptionField->label);
+                });
             }
 
             $this->view->setSource("dateFields", $dateFields);

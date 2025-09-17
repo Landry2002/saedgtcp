@@ -66,7 +66,7 @@ class Certificate implements archiveDescriptionInterface
     public function createCertificateTest()
     {
         $medonaController =  \laabs::newController('medona/message');
-        $message = $medonaController->read('maarchRM_smvybe-4dwm-qmzwhz');
+        $message = $medonaController->read('maarchRM_t2bxft-12b4-61grht');
         return $this->createCertificate($message);
     }
 
@@ -111,7 +111,8 @@ class Certificate implements archiveDescriptionInterface
                 (string) $message->messageId
             );
         }
-
+        $certificate->oldestRetentionStartDate = null;
+        $certificate->mostRecentDisposableDate = null;
         if (!empty($certificate->archives)) {
             $certificate->archiveTotalSize = 0;
             foreach ($certificate->archives as $archive) {
@@ -135,9 +136,25 @@ class Certificate implements archiveDescriptionInterface
                 $archive->totalSize = 0;
                 $archive->depositDateFormatted = $archive->depositDate->format('Y-m-d');
                 $archive->disposableDateFormatted = null;
+
+                if (
+                    is_null($certificate->oldestRetentionStartDate)
+                    || ($certificate->oldestRetentionStartDate > $archive->retentionStartDate)
+                ) {
+                    $certificate->oldestRetentionStartDate = $archive->retentionStartDate;
+                }
+
+
                 if (isset($archive->disposalDate)) {
+                    if (
+                        is_null($certificate->mostRecentDisposableDate)
+                        || ($certificate->mostRecentDisposableDate < $archive->disposalDate)
+                    ) {
+                        $certificate->mostRecentDisposableDate = $archive->disposalDate;
+                    }
                     $archive->disposableDateFormatted = $archive->disposalDate->format('Y-m-d');
                 }
+
                 foreach ($archive->digitalResources as $digitalResource) {
                     $archive->totalSize += $digitalResource->size;
                     $certificate->archiveTotalSize += $digitalResource->size;
@@ -145,6 +162,8 @@ class Certificate implements archiveDescriptionInterface
             }
         }
 
+        $certificate->oldestRetentionStartDate = $certificate->oldestRetentionStartDate->format('Y-m-d');
+        $certificate->mostRecentDisposableDate = $certificate->mostRecentDisposableDate->format('Y-m-d');
         $certificatePdfPath = $this->createCertificatePdf($certificate);
         $certificateArchive = $this->sendCertificate($message, $certificatePdfPath);
 
@@ -234,6 +253,7 @@ class Certificate implements archiveDescriptionInterface
 
         $certificate->certificateType = $this->translator->getText($certificate->certificateType);
         $certificateLogo = \laabs::configuration('lifeCycle')['certificateLogo'] ?? null;
+
         $this->view->setSource('certificateLogo', $certificateLogo);
         $this->view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
         $this->view->setSource("certificate", $certificate);
@@ -241,18 +261,17 @@ class Certificate implements archiveDescriptionInterface
         $this->view->translate();
         $this->view->merge($fragment);
         $html = $this->view->saveHtml($fragment);
-
         $exportDirectory = \laabs\tempdir();
         $htmlFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.html';
+
         $pathToPdfFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.pdf';
         file_put_contents($htmlFile, $html);
 
         $wkhtmltopdf->send(
             pathToHTML: $htmlFile,
             pathToPdf: $pathToPdfFile,
-            options: "--margin-top 0 --margin-bottom 0 --margin-left 0 --margin-right 0"
+            options: "--margin-top 0 --margin-bottom 0 --margin-left 0 --margin-right 0 --enable-local-file-access"
         );
-
         unlink($htmlFile);
 
         return $pathToPdfFile;
