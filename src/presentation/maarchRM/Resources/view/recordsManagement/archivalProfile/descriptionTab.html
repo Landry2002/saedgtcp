@@ -239,9 +239,6 @@
 
             var archiveDescription = JSON.parse(json);
             
-            archiveDescription.sort(function(a, b) {
-                return a.position - b.position;
-            });
             
             $.each(archiveDescription, function (key, value) {
                 PropertiesForm.hideInPropertyList(value.fieldName);

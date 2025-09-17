@@ -268,6 +268,7 @@ packageConnectors = "{
             }
         }
     }
+}"
 ;    'zippedFolder' : {
 ;        'label' : 'Dossiers compressés',
 ;        'service'  :'medona/Connectors/ZippedFolder',
@@ -320,7 +321,7 @@ packageConnectors = "{
 ;            }
 ;        }
 ;    }
-}"
+;}"
 
 ; Message exchange menu
 ; 'label' is the title of menu

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Version 3.1.8
+ - `Added` Ajout de la génération d'attestation à différents endroits du workflow en mode transactionnel
+ - `Changed` Affichage des champs de description par ordre alphabétique dans les profils d'archive
+ - `Changed` Affichage des champs de description par ordre alphabétique dans l'écran de gestion
+ - `Fixed ` Json défaillant dans le fichier de configuration 
+ - `Fixed` Correction d'un bug lors de l'éxécution du controle d'integrité par lots
+ - `Fixed` Sérialisation des tokenlist pour la propiété `userorgRegNumbers`
+
 ## Version 3.1.7
  - `Fixed` Correction d'un bug lors de l'éxécution d'une commande PUT ou POST depuis la homepage suite au login
  - `Fixed` Correctin d'un bug empêchant le versement dans des arborescences de dossiers virtuels non existants

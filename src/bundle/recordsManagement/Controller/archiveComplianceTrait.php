@@ -59,7 +59,7 @@ trait archiveComplianceTrait
 
         $totalNbArchivesToCheck = 0;
         $totalNbArchivesInSample = 0;
-        $totalarchivesChecked = 0;
+        $totalArchivesChecked = 0;
 
         foreach ($serviceLevels as $serviceLevel) {
             if (($serviceLevel->samplingFrequency <= 0) || ($serviceLevel->samplingRate <= 0)) {
@@ -74,36 +74,49 @@ trait archiveComplianceTrait
 
             if (!empty($lastEvent)) {
                 $diffWithLastEvent = \laabs::newTimestamp()->getTimestamp() - $lastEvent->timestamp->getTimestamp();
-                $remainder = $lastEvent->nbArchivesToCheck - $lastEvent->archivesChecked;
-                if ($remainder < 0) {
-                    $remainder = 0;
+                $reminder = $lastEvent->nbArchivesToCheck - $lastEvent->archivesChecked;
+                if ($reminder < 0) {
+                    $reminder = 0;
                 }
             } else {
                 $diffWithLastEvent = 3600 * 24;
-                $remainder = 0;
+                $reminder = 0;
             }
 
             $queryPart["serviceLevelReference"] = "serviceLevelReference='" . $serviceLevel->reference . "'";
             $nbArchives = $this->sdoFactory->count("recordsManagement/archive", \laabs\implode(" AND ", $queryPart));
-
+            // nb minutes dans journee divisé par fréquence d'échantillonage (nb de fois par jour à passer le sampling)
             $percentage = $diffWithLastEvent / ($serviceLevel->samplingFrequency * 3600 * 24);
 
             if ($percentage > 1) {
                 $percentage = 1;
             }
 
-            $nbArchivesToCheck = ($nbArchives * $percentage) + $remainder ;
+            $nbArchivesToCheck = ($nbArchives * $percentage) + $reminder ;
             $nbArchivesInSample = $nbArchivesToCheck * ($serviceLevel->samplingRate / 100);
 
             $nbArchivesToCheck = ceil($nbArchivesToCheck);
             $nbArchivesInSample = ceil($nbArchivesInSample);
 
-            $archives = $this->sdoFactory->find("recordsManagement/archive", \laabs\implode(" AND ", $queryPart), [], "<lastCheckDate, <depositDate", null, $nbArchivesToCheck);
+            $archives = $this->sdoFactory->find(
+                className: "recordsManagement/archive",
+                queryString: \laabs\implode(
+                    " AND ",
+                    $queryPart
+                ),
+                queryParams: [],
+                sortingString: "<lastCheckDate, <depositDate",
+                offset: null,
+                length: $nbArchivesToCheck
+            );
             shuffle($archives);
 
             $success = true;
             $archivesChecked = 0;
 
+            if (count($archives) < $nbArchivesInSample) {
+                $nbArchivesInSample = count($archives);
+            }
             for ($i = 0; $i < $nbArchivesInSample; $i++) {
                 $archive = array_pop($archives);
                 $success = $this->checkArchiveIntegrity($archive);
@@ -140,7 +153,7 @@ trait archiveComplianceTrait
 
             $totalNbArchivesToCheck += $nbArchivesToCheck;
             $totalNbArchivesInSample += $nbArchivesInSample;
-            $totalarchivesChecked += $archivesChecked;
+            $totalArchivesChecked += $archivesChecked;
         }
 
         $logMessage = ["message" => "%s archive(s) to check", "variables" => $totalNbArchivesToCheck];
@@ -149,7 +162,7 @@ trait archiveComplianceTrait
         $logMessage = ["message" => "%s archive(s) in sample", "variables" => $totalNbArchivesInSample];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
-        $logMessage = ["message" => "%s archive(s) checked", "variables" => $totalarchivesChecked];
+        $logMessage = ["message" => "%s archive(s) checked", "variables" => $totalArchivesChecked];
         \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);
 
         return true;

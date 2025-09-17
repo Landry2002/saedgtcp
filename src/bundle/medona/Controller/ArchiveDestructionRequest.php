@@ -165,7 +165,7 @@ class ArchiveDestructionRequest extends abstractMessage
 
         $message->senderOrgRegNumber = $requesterOrgRegNumber;
         $message->recipientOrgRegNumber = $recipientOrgRegNumber;
-        $message->originatorOrgRegNumbers = json_encode([$originatorOrgRegNumber]);
+        $message->originatorOrgRegNumbers = \laabs::newTokenList($originatorOrgRegNumber);
         $this->readOrgs($message); // read org names, addresses, communications, contacts
 
         try {
@@ -216,11 +216,11 @@ class ArchiveDestructionRequest extends abstractMessage
         $this->create($message);
 
         $recipientSuppressionValidation = \laabs::configuration("medona")["recipientSuppressionValidation"] ?? false;
-
         // Si le contrôle de la demande de destruction par le destinataire ($recipientSuppressionValidation)
         // est activé on attend une confirmation manuelle
         // sinon le workflow continue
         if ($recipientSuppressionValidation) {
+            $message->status = "waiting_derogation";
             $this->changeStatus($message->messageId, "waiting_derogation");
         } else {
             $message = $this->dispatchDestructionMessage($message);
@@ -235,7 +235,7 @@ class ArchiveDestructionRequest extends abstractMessage
         
         $originatorOrgRegNumbers = [];
         if (!is_null($message->originatorOrgRegNumbers)) {
-            $originatorOrgRegNumbers = json_decode($message->originatorOrgRegNumbers, true);
+            $originatorOrgRegNumbers = $message->originatorOrgRegNumbers->jsonSerialize();
         }
 
         foreach ($originatorOrgRegNumbers as $originatorOrgRegNumber) {
@@ -492,8 +492,11 @@ class ArchiveDestructionRequest extends abstractMessage
     {
         $this->changeStatus($messageId, "derogation");
         $message = $this->read($messageId);
-        $message = $this->dispatchDestructionMessage($message);
+        $certificateController = \laabs::newController("lifeCycle/Certificate");
+        $message->certificateArchiveId = $certificateController->createCertificate($message);
+        $this->update($message);
 
-        return $message;
+        $messageDispatched = $this->dispatchDestructionMessage($message);
+        return $messageDispatched;
     }
 }

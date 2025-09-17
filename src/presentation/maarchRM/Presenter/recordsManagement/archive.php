@@ -78,6 +78,10 @@ class archive
         }
 
         $descriptionSchemeNames = \laabs::callService('recordsManagement/descriptionScheme/read_name_Descriptionfields');
+        usort($descriptionSchemeNames, function($a, $b) {
+            return strcasecmp($a->label, $b->label);
+        });
+
         $retentionRuleController = \laabs::newController('recordsManagement/retentionRule');
         $retentionRules = $retentionRuleController->index();
 
