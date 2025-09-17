@@ -111,7 +111,8 @@ class Certificate implements archiveDescriptionInterface
                 (string) $message->messageId
             );
         }
-
+        $certificate->oldestRetentionStartDate = null;
+        $certificate->mostRecentDisposableDate = null;
         if (!empty($certificate->archives)) {
             $certificate->archiveTotalSize = 0;
             foreach ($certificate->archives as $archive) {
@@ -135,9 +136,25 @@ class Certificate implements archiveDescriptionInterface
                 $archive->totalSize = 0;
                 $archive->depositDateFormatted = $archive->depositDate->format('Y-m-d');
                 $archive->disposableDateFormatted = null;
+
+                if (
+                    is_null($certificate->oldestRetentionStartDate)
+                    || ($certificate->oldestRetentionStartDate > $archive->retentionStartDate)
+                ) {
+                    $certificate->oldestRetentionStartDate = $archive->retentionStartDate;
+                }
+
+
                 if (isset($archive->disposalDate)) {
+                    if (
+                        is_null($certificate->mostRecentDisposableDate)
+                        || ($certificate->mostRecentDisposableDate < $archive->disposalDate)
+                    ) {
+                        $certificate->mostRecentDisposableDate = $archive->disposalDate;
+                    }
                     $archive->disposableDateFormatted = $archive->disposalDate->format('Y-m-d');
                 }
+
                 foreach ($archive->digitalResources as $digitalResource) {
                     $archive->totalSize += $digitalResource->size;
                     $certificate->archiveTotalSize += $digitalResource->size;
@@ -145,6 +162,8 @@ class Certificate implements archiveDescriptionInterface
             }
         }
 
+        $certificate->oldestRetentionStartDate = $certificate->oldestRetentionStartDate->format('Y-m-d');
+        $certificate->mostRecentDisposableDate = $certificate->mostRecentDisposableDate->format('Y-m-d');
         $certificatePdfPath = $this->createCertificatePdf($certificate);
         $certificateArchive = $this->sendCertificate($message, $certificatePdfPath);
 
