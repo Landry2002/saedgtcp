@@ -834,7 +834,10 @@ trait archiveAccessTrait
         $accountController = \laabs::newController('auth/userAccount');
         $accountController->isAuthorized('user');
 
-        if (is_scalar($archiveId)) {
+        if (
+            is_scalar($archiveId)
+             || $archiveId instanceof \core\Type\Id 
+        ) {
             $archive = $this->sdoFactory->read('recordsManagement/archive', $archiveId);
         } else {
             $archive = $archiveId;
