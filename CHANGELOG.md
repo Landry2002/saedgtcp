@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Version 3.1.9
+ - `Fixed` Erreur lors du versement de sous-archives avec mise à jour de la date d'élimination
+
 ## Version 3.1.8
  - `Added` Ajout de la génération d'attestation à différents endroits du workflow en mode transactionnel
  - `Changed` Affichage des champs de description par ordre alphabétique dans les profils d'archive
