@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 3.1.10
+ - `Fixed` Mauvaise application d'un pluriel sur le mot mois dans l'affichage des dates du certificat
+ - `Fixed` Bouton ajouter une nouvelle archive grisé dans les sous-dossiers d'un plan de classement
+ 
 ## Version 3.1.9
  - `Fixed` Erreur lors du versement de sous-archives avec mise à jour de la date d'élimination
 
