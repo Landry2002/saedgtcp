@@ -218,13 +218,13 @@
                 $('#folderToolbarImport').removeClass('hide');
             }
 
-            if (locked) {
+            if (locked == true || locked == 'true') {
                 $('#folderToolbarImport').attr('disabled', 'disabled');
             } else {
                 $('#folderToolbarImport').removeAttr('disabled');
             }
 
-            if (disabled) {
+            if (disabled == true) {
                 $('#folderToolbarImport').attr('disabled', 'disabled');
             }
 
