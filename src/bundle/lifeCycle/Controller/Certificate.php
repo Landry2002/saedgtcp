@@ -184,9 +184,14 @@ class Certificate implements archiveDescriptionInterface
         foreach ($units as $prop => $spec) {
             if ($number = $interval->$prop) {
                 $specString .= $number . " " . $spec;
-                $specString .= $number > 1 ? "s " : " ";
+                if ($number > 1 && $spec !== "mois") {
+                    $specString .= "s ";
+                } else {
+                    $specString .= " ";
+                }
             }
         }
+
         return trim($specString);
     }
 
