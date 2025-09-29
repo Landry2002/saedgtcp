@@ -241,6 +241,10 @@
 
 <script type="text/javascript">
 
+    $(document).ready(function() {
+        TaskList.formatAllDates();
+    });
+
     var d = new Date();
 
     // Task list delete button
@@ -507,8 +511,8 @@
                 success     : function (response) {
                     gritter.show(response.message, response.status, response.errors);
                     if (response.status == true) {
-                        a.find('.nextExecution').text(response.object.nextExecution);
-                        a.find('.lastExecution').text(response.object.lastExecution);
+                        a.find('.nextExecution').text(TaskList.formatToLocalTime(response.object.nextExecution));
+                        a.find('.lastExecution').text(TaskList.formatToLocalTime(response.object.lastExecution));
                         a.find("[name=displayError]").hide();
                         a.find('.status').bootstrapToggle('on');
                     } else {
@@ -520,6 +524,55 @@
                     gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
                 }
             });
+        },
+
+        formatAllDates: function() {
+            var self = this;
+            
+            // Formater les dates lastExecution
+            $('.lastExecution').each(function() {
+                var $this = $(this);
+                var originalDate = $this.text();
+                var formattedDate = self.formatToLocalTime(originalDate);
+                $this.text(formattedDate);
+            });
+
+            // Formater les dates nextExecution
+            $('.nextExecution').each(function() {
+                var $this = $(this);
+                var originalDate = $this.text();
+                var formattedDate = self.formatToLocalTime(originalDate);
+                $this.text(formattedDate);
+            });
+        },
+
+        formatToLocalTime(utcDateString) {
+            if (!utcDateString) return '';
+
+            // Créer un objet Date à partir de la chaîne UTC
+            let utcDate = new Date(utcDateString);
+
+            // Obtenir le décalage de timezone en minutes
+            let timezoneOffset = utcDate.getTimezoneOffset();
+
+            // Convertir en heure locale
+            let localDate = new Date(utcDate.getTime() - (timezoneOffset * 60000));
+
+            // Formater la date
+            let year = localDate.getFullYear();
+            let month = ('0' + (localDate.getMonth() + 1)).slice(-2);
+            let day = ('0' + localDate.getDate()).slice(-2);
+            let hours = ('0' + localDate.getHours()).slice(-2);
+            let minutes = ('0' + localDate.getMinutes()).slice(-2);
+            let seconds = ('0' + localDate.getSeconds()).slice(-2);
+
+            // Calculer le décalage UTC pour l'affichage
+            let offsetHours = Math.floor(Math.abs(timezoneOffset) / 60);
+            let offsetMinutes = Math.abs(timezoneOffset) % 60;
+            let offsetSign = timezoneOffset <= 0 ? '+' : '-';
+            let offsetString = offsetSign + ('0' + offsetHours).slice(-2) + ('0' + offsetMinutes).slice(-2);
+
+            return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes + ':' + seconds + ' ' + offsetString;
         },
 
         disable : function(a) {
