@@ -98,6 +98,9 @@ class scheduling
             $scheduledTask->endMinutes = $frequency[7];
             $scheduledTask->endHours = $frequency[8];
 
+            $scheduledTask->lastExecution = $scheduledTask->lastExecution?->format('Y-m-d H:i:s P');
+            $scheduledTask->nextExecution = $scheduledTask->nextExecution?->format('Y-m-d H:i:s P');
+
             $scheduledTask->json = json_encode($scheduledTask);
         }
 

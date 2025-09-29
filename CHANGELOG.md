@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 3.1.10
+ - `Fixed` Affichage des heures dans le retour du planificateur des tâches selon la locale du navigateur
+ - `Fixed` Affichage correct du pluriel dans la génération des certificats
+
 ## Version 3.1.9
  - `Fixed` Erreur lors du versement de sous-archives avec mise à jour de la date d'élimination
 
