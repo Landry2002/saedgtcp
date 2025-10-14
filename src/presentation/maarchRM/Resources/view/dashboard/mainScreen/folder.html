@@ -448,14 +448,30 @@
 
     // Import new archive
     NewArchive = {
-        loadImportForm: function(e, profileMetadata) {
+        loadImportForm: function(e) {
             $('#folderContents').addClass('hide');
             if (!e) {
-                trigger('newArchiveForm.recordsManagement', [profileMetadata, ArchiveFolderList.orgRegNumber, ArchiveFolderList.folderId, null, null])
+                trigger(
+                    'newArchiveForm.recordsManagement',
+                    [
+                        ArchiveFolderList.orgRegNumber,
+                        ArchiveFolderList.folderId,
+                        null,
+                        null
+                    ]
+                )
             } else {
-                var archiveId = e.closest(".archive").attr("id");
-                var archiveName = e.closest(".archive").find(".archiveName").first().text();
-                trigger('newArchiveForm.recordsManagement', [profileMetadata, ArchiveFolderList.orgRegNumber, ArchiveFolderList.folderId, archiveId, archiveName]);
+                var parentArchiveId = e.closest(".archive").attr("id");
+                var parentArchiveName = e.closest(".archive").find(".archiveName").first().text();
+                trigger(
+                    'newArchiveForm.recordsManagement',
+                    [
+                        ArchiveFolderList.orgRegNumber,
+                        ArchiveFolderList.folderId,
+                        parentArchiveId,
+                        parentArchiveName
+                    ]
+                );
             }
         }
     }

@@ -310,7 +310,7 @@ class ArchiveTransfer extends abstractMessage
     {
         if ($messageFile instanceof \core\Type\StringFile) {
             $data = $messageFile->getData();
-        } elseif ($messageFile instanceof \ore\Type\StreamFile) {
+        } elseif ($messageFile instanceof \core\Type\StreamFile) {
             $data = stream_get_contents($messageFile->getStream());
         }
         $this->receiveFiles($message, $data, $attachments, $messageFile->getName(), $mediatype);

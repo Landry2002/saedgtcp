@@ -286,11 +286,19 @@ interface organizationInterface
      *
      * @param string $orgRegNumber
      * @param string $originatorAccess
+     * @param bool $withRelatedOrgUnitArchivalProfiles
+     * @param bool $withOrgUnitArchivalProfilesDetail
      *
      * @return array
      * @action organization/organization/getOrgUnitArchivalProfiles
      */
-    public function readOrgunitprofiles($orgRegNumber, $originatorAccess=null);
+    public function readOrgunitprofiles(
+        $orgRegNumber,
+        $originatorAccess = null,
+        $withRelatedOrgUnitArchivalProfiles = true,
+        $withOrgUnitArchivalProfilesDetail = true,
+        $withTruncatedInformations = false
+    );
 
     /**
      * Get the user postions by accountId

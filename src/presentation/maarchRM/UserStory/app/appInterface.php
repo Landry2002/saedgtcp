@@ -214,4 +214,12 @@ interface appInterface
      * @uses  recordsManagement/archive/readMetadata_archiveId_
      */
     public function readRecordsmanagementArchiveinformation_archiveId_();
+
+    /**
+     * @param string $reference
+     *
+     * @uses recordsManagement/archivalProfile/readByreference_reference_
+     * @return recordsManagement/welcome/advancedSearchPanelContents
+     */
+    public function readRecordsmanagementArchivalprofileAdvancedsearch_reference_();
 }

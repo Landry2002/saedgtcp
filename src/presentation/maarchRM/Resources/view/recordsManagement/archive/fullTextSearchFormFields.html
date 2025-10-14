@@ -1,0 +1,71 @@
+<?merge searchFields ?>
+<div>
+    <?merge .type.ifeq('name') ?>
+    <div>
+        <?merge .enumeration.ifne('') ?>
+        <div class="form-group col-md-6">
+            <label class="col-md-6 control-label text-primary"><small><?merge .label ?></small></label>
+            <div class="col-md-6">
+                <select class="advancedSearchField form-control input-sm descriptionInput" name="[?merge .name ?]" data-type="select">
+                    <option value=""></option>
+                     <?merge .enumeration ?>
+                    <option value="[?merge . ?]"><?merge . ?></option>
+                </select>
+            </div>
+        </div>
+        <?merge .enumeration.ifeq('') ?>
+        <div class="form-group col-md-6">
+            <label class="col-md-6 control-label text-primary"><small><?merge .label ?></small></label>
+            <div class="col-md-6">
+                <?merge .ref.bool() ?>
+                <input type="text" class="advancedSearchField externalRefField form-control input-xs descriptionInput" name="[?merge .name ?]" />
+                <?merge .ref.bool().not() ?>
+                <input type="text" class="advancedSearchField form-control input-xs descriptionInput" name="[?merge .name ?]" />
+            </div>
+        </div>
+    </div>
+    <?merge .type.ifeq('boolean') ?>
+    <div class="form-group col-md-6">
+        <label class="col-md-6 control-label text-primary"><small><?merge .label ?></small></label>
+        <div class="col-md-6">
+            <div class="btn-group" data-toggle="buttons">
+                <label class="btn btn-default">
+                    <input type="radio" class="advancedSearchField descriptionInput" name="[?merge .name ?]" value="0"><i class="fa fa-times"></i>
+                </label>
+                <label class="btn btn-default active">
+                    <input type="radio" class="advancedSearchField descriptionInput" name="[?merge .name ?]" value="" checked>&nbsp;
+                </label>
+                <label class="btn btn-default">
+                    <input type="radio" class="advancedSearchField descriptionInput" name="[?merge .name ?]" value="1"><i class="fa fa-check"></i>
+                </label>
+            </div>
+        </div>
+    </div>
+    <?merge .type.ifeq('number') ?>
+    <div class="form-group col-md-12">
+        <label class="col-md-3 control-label text-primary"><small><?merge .label ?></small></label>
+        <div class="input-group input-group-sm col-md-4">
+            <input type="number" step="0.01" data-range="start" class="advancedSearchField amount form-control input-sm col-md-6 descriptionInput" name="[?merge .name ?]" />
+            <span class="input-group-addon xsmall"><i class=" fa fa-arrow-right"></i></span>
+            <input type="number" step="0.01" data-range="end" class="advancedSearchField amount form-control input-sm col-md-6 descriptionInput" name="[?merge .name ?]" />
+        </div>
+        <div class="col-md-5"> </div>
+    </div>
+    <?merge .type.ifeq('date') ?>
+    <div class="form-group col-md-12">
+            <label class="col-md-3 control-label text-primary"><small><?merge .label ?></small></label>
+        <?merge .format.ifeq('datetime') ?>
+            <div class="input-group input-group-sm input-daterange col-md-4">
+                <input type="text" data-range='start' class="advancedSearchField form-control input-sm dateTimePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
+                <span class="input-group-addon xsmall"><i class=" fa fa-arrow-right"></i></span>
+                <input type="text" data-range='end' class="advancedSearchField form-control input-sm dateTimePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
+            </div>
+        <?merge .format.ifne('datetime') ?>
+            <div class="input-group input-group-sm input-daterange col-md-4">
+                <input type="text" data-range='start' class="advancedSearchField form-control input-sm datePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
+                <span class="input-group-addon xsmall"><i class=" fa fa-arrow-right"></i></span>
+                <input type="text" data-range='end' class="advancedSearchField form-control input-sm datePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
+            </div>
+        <div class="col-md-5"> </div>
+    </div>
+</div>
