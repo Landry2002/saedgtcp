@@ -82,7 +82,7 @@
         }
     }
 
-    $("#importPanel").onEvent('newArchiveForm.recordsManagement', function(orgRegNumber, folderId, parentArchiveId, parentArchiveName) {
+    $("#importPanel").onEvent('newArchiveForm.recordsManagement', function(e, orgRegNumber, folderId, parentArchiveId, parentArchiveName) {
         ImportPanel.load(orgRegNumber, folderId, parentArchiveId, parentArchiveName);
     });
 
