@@ -125,27 +125,6 @@ class welcome
             }
         }
 
-        $archivalProfiles = \laabs::callService('recordsManagement/archivalProfile/readIndex');
-        // foreach ($archivalProfiles as $key => $archivalProfile) {
-        //     $archiveDescriptions = \laabs::callService(
-        //             'recordsManagement/archivalProfile/readByreference_reference_',
-        //             $archivalProfile->reference
-        //         )->archiveDescription;
-        //     $archivalProfiles[$key]->archiveDescription = $archiveDescriptions;
-        //     $archivalProfiles[$key]->searchFields = [];
-        //     foreach ($archivalProfile->archiveDescription as $k => $archiveDescription) {
-        //         $archivalProfiles[$key]->archiveDescription[$k]->readonly = $archiveDescription->isImmutable;
-        //         switch ($archiveDescription->descriptionField?->type) {
-        //             case 'text':
-        //             case 'name':
-        //             case 'date':
-        //             case 'number':
-        //             case 'boolean':
-        //                 $archivalProfiles[$key]->searchFields[] = $archiveDescription->descriptionField;
-        //                 break;
-        //         }
-        //     }
-        // }
 
         $depositPrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "archiveDeposit/deposit");
         $exportPrivilege = \laabs::callService('auth/userAccount/readHasprivilege', "archiveManagement/export");
@@ -155,7 +134,6 @@ class welcome
             $maxResults = \laabs::configuration('presentation.maarchRM')['maxResults'];
         }
 
-        $this->view->setSource("archivalProfiles", $archivalProfiles);
         $this->view->setSource("userArchivalProfiles", $this->userArchivalProfiles);
         $this->view->setSource("depositPrivilege", $depositPrivilege);
         $this->view->setSource("exportPrivilege", $exportPrivilege);
@@ -323,8 +301,15 @@ class welcome
 
     protected function getOrgUnitArchivalProfiles($orgUnit)
     {
-        $orgUnit->archivalProfiles = \laabs::callService('organization/organization/readOrgunitprofiles', $orgUnit->registrationNumber, true);
-        // $index = \laabs::callService('recordsManagement/archivalProfile/readIndex');
+        $orgUnit->archivalProfiles = \laabs::callService(
+            'organization/organization/readOrgunitprofiles',
+            $orgUnit->registrationNumber,
+            true,
+            false,
+            false,
+            true
+        );
+
         foreach ($orgUnit->archivalProfiles as $i => $archivalProfile) {
             if ($archivalProfile == "*") {
                 $orgUnit->acceptArchiveWithoutProfile = true;
@@ -335,22 +320,6 @@ class welcome
         }
 
         $orgUnit->archivalProfiles = array_values($orgUnit->archivalProfiles);
-
-        // Get scheme for array of objects, limit to one level for scheme recusions
-        foreach ($orgUnit->archivalProfiles as $archivalProfile) {
-            foreach ($archivalProfile->archiveDescription as $archiveDescription) {
-                if (isset($archiveDescription->descriptionField)) {
-                    $archiveDescription->descriptionField->required = $archiveDescription->required;
-                    $archiveDescription->descriptionField->readonly = $archiveDescription->isImmutable;
-                    $this->loadScheme($archiveDescription->descriptionField);
-                }
-            }
-        }
-        if (!empty($orgUnit->organization)) {
-            foreach ($orgUnit->organization as $subOrgUnit) {
-                $this->getOrgUnitArchivalProfiles($subOrgUnit);
-            }
-        }
     }
 
     protected function loadScheme($descriptionField)
@@ -372,5 +341,30 @@ class welcome
                 $this->loadScheme($property);
             }
         }
+    }
+
+    public function advancedSearchPanelContents($archivalProfile)
+    {
+        $searchFields = [];
+        foreach ($archivalProfile->archiveDescription as $k => $archiveDescription) {
+            switch ($archiveDescription->descriptionField?->type) {
+                case 'text':
+                case 'name':
+                case 'date':
+                case 'number':
+                case 'boolean':
+                    $searchFields[] = $archiveDescription->descriptionField;
+                    break;
+            }
+        }
+
+        $this->view->addContentFile("recordsManagement/archive/fullTextSearchFormFields.html");
+        $this->view->translate();
+
+        $this->view->setSource('searchFields', $searchFields);
+        $this->view->merge();
+
+        return $this->view->saveHtml();
+
     }
 }

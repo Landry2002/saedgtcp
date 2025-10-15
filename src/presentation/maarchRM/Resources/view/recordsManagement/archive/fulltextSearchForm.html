@@ -11,7 +11,7 @@
     <div class="form-group">
         <div class="input-group">
             <div id="profileSelection" class="input-group-btn">
-                <button id="searchByProfile" type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-archivalProfiles="[?merge archivalProfiles.json() ?]">
+                <button id="searchByProfile" type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-archivalProfiles="[?merge userArchivalProfiles.json() ?]">
                     <span>All</span> <i class="fa fa-caret-down"/>
                 </button>
                 <ul class="dropdown-menu">
@@ -54,79 +54,7 @@
                     <input type="text" data-range='end' class="form-control input-sm datePicker col-md-6" name="originatingDateMax" />
                 </div>
             </div>
-            <?merge userArchivalProfiles ?>
-            <div class="profileAdvanceSearch [?merge .reference ?] hide">
-                <?merge .searchFields ?>
-                <div>
-                    <?merge .type.ifeq('name') ?>
-                    <div>
-                        <?merge .enumeration.ifne('') ?>
-                        <div class="form-group col-md-6">
-                            <label class="col-md-6 control-label text-primary"><small><?merge .label ?></small></label>
-                            <div class="col-md-6">
-                                <select class="advancedSearchField form-control input-sm descriptionInput" name="[?merge .name ?]" data-type="select">
-                                    <option value=""></option>
-                                     <?merge .enumeration ?>
-                                    <option value="[?merge . ?]"><?merge . ?></option>
-                                </select>
-                            </div>
-                        </div>
-                        <?merge .enumeration.ifeq('') ?>
-                        <div class="form-group col-md-6">
-                            <label class="col-md-6 control-label text-primary"><small><?merge .label ?></small></label>
-                            <div class="col-md-6">
-                                <?merge .ref.bool() ?>
-                                <input type="text" class="advancedSearchField externalRefField form-control input-xs descriptionInput" name="[?merge .name ?]" />
-                                <?merge .ref.bool().not() ?>
-                                <input type="text" class="advancedSearchField form-control input-xs descriptionInput" name="[?merge .name ?]" />
-                            </div>
-                        </div>
-                    </div>
-                    <?merge .type.ifeq('boolean') ?>
-                    <div class="form-group col-md-6">
-                        <label class="col-md-6 control-label text-primary"><small><?merge .label ?></small></label>
-                        <div class="col-md-6">
-                            <div class="btn-group" data-toggle="buttons">
-                                <label class="btn btn-default">
-                                    <input type="radio" class="advancedSearchField descriptionInput" name="[?merge .name ?]" value="0"><i class="fa fa-times"></i>
-                                </label>
-                                <label class="btn btn-default active">
-                                    <input type="radio" class="advancedSearchField descriptionInput" name="[?merge .name ?]" value="" checked>&nbsp;
-                                </label>
-                                <label class="btn btn-default">
-                                    <input type="radio" class="advancedSearchField descriptionInput" name="[?merge .name ?]" value="1"><i class="fa fa-check"></i>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    <?merge .type.ifeq('number') ?>
-                    <div class="form-group col-md-12">
-                        <label class="col-md-3 control-label text-primary"><small><?merge .label ?></small></label>
-                        <div class="input-group input-group-sm col-md-4">
-                            <input type="number" step="0.01" data-range="start" class="advancedSearchField amount form-control input-sm col-md-6 descriptionInput" name="[?merge .name ?]" />
-                            <span class="input-group-addon xsmall"><i class=" fa fa-arrow-right"></i></span>
-                            <input type="number" step="0.01" data-range="end" class="advancedSearchField amount form-control input-sm col-md-6 descriptionInput" name="[?merge .name ?]" />
-                        </div>
-                        <div class="col-md-5"> </div>
-                    </div>
-                    <?merge .type.ifeq('date') ?>
-                    <div class="form-group col-md-12">
-                            <label class="col-md-3 control-label text-primary"><small><?merge .label ?></small></label>
-                        <?merge .format.ifeq('datetime') ?>
-                            <div class="input-group input-group-sm input-daterange col-md-4">
-                                <input type="text" data-range='start' class="advancedSearchField form-control input-sm dateTimePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
-                                <span class="input-group-addon xsmall"><i class=" fa fa-arrow-right"></i></span>
-                                <input type="text" data-range='end' class="advancedSearchField form-control input-sm dateTimePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
-                            </div>
-                        <?merge .format.ifne('datetime') ?>
-                            <div class="input-group input-group-sm input-daterange col-md-4">
-                                <input type="text" data-range='start' class="advancedSearchField form-control input-sm datePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
-                                <span class="input-group-addon xsmall"><i class=" fa fa-arrow-right"></i></span>
-                                <input type="text" data-range='end' class="advancedSearchField form-control input-sm datePicker col-md-6 descriptionInput" name="[?merge .name ?]" />
-                            </div>
-                        <div class="col-md-5"> </div>
-                    </div>
-                </div>
+            <div class="profileAdvanceSearch">
             </div>
             <br/>
             <br/>
@@ -173,11 +101,6 @@ FulltextSearchForm = {
         this.form.data('orgregnumber', orgRegNumber).data('folderid', folderId);
         $('#profileSelection .allProfiles > a').click();
         this.clearForm();
-    },
-
-    loadAdvancedForm : function(archivalProfileReference) {
-        this.advancedSearchForm.find('.profileAdvanceSearch').addClass('hide');
-        this.advancedSearchForm.find('.'+archivalProfileReference).removeClass('hide')
     },
 
     search : function() {
@@ -413,7 +336,7 @@ FulltextSearchForm = {
     FulltextSearchForm.getTypeahead();
 
     $('#app_maarchRM_main').keypress(function (e) {
-        if (e.which != 13 || document.getElementById("searchForm_inputSearchBtn").disabled == true) {
+        if (e.which != 13 || document.getElementById("searchForm_inputSearchBtn").disabled == true) {
             return;
         }
 
@@ -424,8 +347,21 @@ FulltextSearchForm = {
     $('#profileSelection').on('click', 'a', function() {
         var profileSelection = $('#profileSelection');
         profileSelection.find('span').text($(this).text());
-        profileSelection.data('profileReference', $(this).data('reference'));
-        FulltextSearchForm.loadAdvancedForm($(this).data('reference'));
+        
+        var archivalProfileReference = $(this).data('reference');
+        if (archivalProfileReference != 'all') {
+            $.ajax({
+                url: "/recordsmanagement/archivalprofile/advancedsearch/" + archivalProfileReference,
+                type: "GET",
+                dataType: 'html',
+                success: function (response) {
+                    $('.profileAdvanceSearch').empty();
+                    $('.profileAdvanceSearch').append(response);
+                }
+            });            
+        } else {
+            $('.profileAdvanceSearch').empty();
+        }
     });
 
     $('#searchForm_inputSearchBtn').on("click", function() {
