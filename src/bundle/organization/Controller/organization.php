@@ -1503,13 +1503,19 @@ class organization
     /**
      * Get the archival profile descriptions for the given org unit
      * @param string $orgRegNumber
+     * @param string $originatorAccess
+     * @param bool $withRelatedOrgUnitArchivalProfiles
+     * @param bool $withOrgUnitArchivalProfilesDetail
      *
      * @return recordsManagement/archivalProfile[] Array of recordsManagement/archivalProfile object
      */
-    public function getOrgUnitArchivalProfiles($orgRegNumber, $originatorAccess = null)
-    {
-        $orgUnitArchivalProfiles = [];
-
+    public function getOrgUnitArchivalProfiles(
+        $orgRegNumber,
+        $originatorAccess = null,
+        $withRelatedOrgUnitArchivalProfiles = true,
+        $withOrgUnitArchivalProfilesDetail = true,
+        $withTruncatedInformations = false
+    ) {
         $organization = $this->sdoFactory->read(
             "organization/organization",
             array('registrationNumber' => $orgRegNumber)
@@ -1526,17 +1532,34 @@ class organization
                 "orgId='" . $organization->orgId . "'"
             );
         }
+
         $archivalProfileController = \laabs::newController("recordsManagement/archivalProfile");
 
+        $orgUnitArchivalProfiles = [];
         foreach ($archivalProfileAccesses as $archivalProfileAccess) {
             if ($archivalProfileAccess->archivalProfileReference == "*") {
                 $orgUnitArchivalProfiles[] = '*';
                 continue;
             }
-            $orgUnitArchivalProfiles[] = $archivalProfileController->getByReference(
-                $archivalProfileAccess->archivalProfileReference,
-                true
-            );
+
+            if ($withTruncatedInformations) {
+                $orgUnitArchivalProfiles[] = $archivalProfileController->indexByReference(
+                    $archivalProfileAccess->archivalProfileReference,
+                    [
+                        'archivalProfileId',
+                        'reference',
+                        'name',
+                        'descriptionClass'
+                    ]
+                );
+            } else {
+                $orgUnitArchivalProfiles[] = $archivalProfileController->getByReference(
+                    $archivalProfileAccess->archivalProfileReference,
+                    true,
+                    $withRelatedOrgUnitArchivalProfiles,
+                    $withOrgUnitArchivalProfilesDetail
+                );                
+            }
         }
 
         return $orgUnitArchivalProfiles;

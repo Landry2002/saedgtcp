@@ -108,7 +108,7 @@
         ColumnOrganizer.closeDetailScreen();
     });
 
-    $("#rightColumn").onEvent('newArchiveForm.recordsManagement', function(e, archivalProfile, orgRegNumber, folderId, parentArchiveId, parentArchiveName) {
+    $("#rightColumn").onEvent('newArchiveForm.recordsManagement', function(archivalProfile, orgRegNumber, folderId, parentArchiveId, parentArchiveName) {
         if (!parentArchiveId) {
             ColumnOrganizer.closeDetailScreen();
         }

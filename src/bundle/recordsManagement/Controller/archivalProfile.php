@@ -162,6 +162,7 @@ class archivalProfile
         if (is_null($reference)) {
             return null;
         }
+
         try {
             $archivalProfile = $this->sdoFactory->read(
                 'recordsManagement/archivalProfile',
@@ -178,6 +179,30 @@ class archivalProfile
         } catch (\Exception $exception) {
             throw new \core\Exception\BadRequestException("Profile %s not found", 404, null, (array) $reference);
         }
+
+        return $archivalProfile;
+    }
+
+    public function indexByReference(string $reference, array $properties)
+    {
+        if (is_null($reference)) {
+            return null;
+        }
+        try {
+           $archivalProfile = $this->sdoFactory->index(
+                'recordsManagement/archivalProfile',
+                $properties,
+                "reference='" . $reference . "'"
+            );
+        } catch (\Exception $exception) {
+            throw new \core\Exception\BadRequestException("Profile %s not found", 404, null, (array) $reference);
+        }
+
+        // We only retrieve one archivalProfile because we're indexing by reference, so e don't need
+        // multiple levels arrays
+        $archivalProfile =  current($archivalProfile);
+
+        $this->readDetail($archivalProfile);
 
         return $archivalProfile;
     }
@@ -209,7 +234,7 @@ class archivalProfile
     public function readDetail($archivalProfile)
     {
         // Read retention rule
-        if ($archivalProfile->retentionRuleCode) {
+        if (isset($archivalProfile->retentionRuleCode)) {
             $archivalProfile->retentionRule = $this->sdoFactory->read(
                 'recordsManagement/retentionRule',
                 $archivalProfile->retentionRuleCode

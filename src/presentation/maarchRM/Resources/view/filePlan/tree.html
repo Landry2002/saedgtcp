@@ -156,7 +156,9 @@
                 locked = e.data('closed');
             }
 
-            if (e.data('enabled') === undefined) {
+            if (
+                $('.rootNodeOrganization').data('enabled') === undefined
+            ) {
                 disabled = true;
             }
             var orgs = $('#filePlanTree').find('.organization');

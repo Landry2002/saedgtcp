@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Version 3.1.10
+ - `Fixed` Bouton ajouter une nouvelle archive grisé dans les sous-dossiers d'un plan de classement
+ - `Fixed` Affichage des heures dans le retour du planificateur des tâches selon la locale du navigateur
+ - `Fixed` Affichage correct du pluriel dans la génération des certificats
+ - `Changed` Amélioration des performances de l'affichage lors de l'arrivée sur l'écran d'accueil
+
 ## Version 3.1.9
  - `Fixed` Erreur lors du versement de sous-archives avec mise à jour de la date d'élimination
 
