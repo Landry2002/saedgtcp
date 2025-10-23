@@ -112,7 +112,7 @@ class ZippedFolder extends Zip
                     $mades->transferringAgency->identifier = $paramValue;
                     break;
                 case 'ArchivalProfile' : 
-                    $this->managementMetadata->archivalProfile = $paramValue;
+                    $this->profile = $paramValue;
                     break;
                 
                 // Données répétées sur chaque archive racine
@@ -131,13 +131,13 @@ class ZippedFolder extends Zip
         }
 
         $mades->dataObjectPackage = new \stdClass();
-        $mades->dataObjectPackage->descriptiveMetadata = $this->iterateOnFiles($this->messageDirectory);
+        $mades->dataObjectPackage->descriptiveMetadata = $this->iterateOnFiles($this->messageDirectory, true);
         $mades->dataObjectPackage->binaryDataObjects = $this->binaryDataObjects;
 
         return $mades;
     }
 
-    protected function iterateOnFiles($dir)
+    protected function iterateOnFiles($dir, $applyProfile = false)
     {
         $contents = [];
 
@@ -158,14 +158,16 @@ class ZippedFolder extends Zip
             $archiveUnit->displayName = $basename;
             $archiveUnit->filing = new \stdClass();
             $archiveUnit->filing->activity = $this->originatingAgencyIdentifier;
-            $archiveUnit->managementMetadata = $this->managementMetadata;            
+            $archiveUnit->management = $this->managementMetadata;
+            if ($applyProfile) {
+                $archiveUnit->profile = $this->profile;
+            }
             $archiveUnit->descriptionClass = $this->descriptionClass;
             $archiveUnit->description = new \stdClass();
             foreach ($this->description as $key => $value) {
                 $archiveUnit->description->$key = $value;
             }            
             $archiveUnit->dataObjectReferences = [];
-
             // For a folder, iterate on contents
             if ($fileInfo->isDir()) {
                 $archiveUnit->archiveUnits = $this->iterateOnFiles($pathname);

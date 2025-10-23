@@ -67,6 +67,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
         if (isset($archiveTransfer->comment)) {
             $message->comment = $archiveTransfer->comment;
         }
+
         $message->date = $archiveTransfer->date;
 
         $message->senderOrgRegNumber = $archiveTransfer->transferringAgency->identifier;
@@ -528,12 +529,12 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
 
             foreach ($archiveUnit->archiveUnits as $containedArchiveUnit) {
                 if (empty($containedArchiveUnit->profile)) {
-                    if (!$archivalprofile->acceptArchiveWithoutProfile) {
+                    if (!$archivalProfile->acceptArchiveWithoutProfile) {
                         throw new \core\Exception\BadRequestException(
                             "Invalid contained archiveUnit profile %s",
                             400,
                             null,
-                            $containedArchiveUnit->profile
+                            [$containedArchiveUnit?->profile]
                         );
                     }
                 } elseif (!in_array($containedArchiveUnit->profile, $containedProfiles)) {
@@ -541,7 +542,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                         "Invalid contained archiveUnit profile %s",
                         400,
                         null,
-                        $containedArchiveUnit->profile
+                        [$containedArchiveUnit->profile]
                     );
                 }
             }
@@ -558,7 +559,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                     "The retention rule %s not found",
                     400,
                     null,
-                    $administration->appraisalRule->code
+                    [$administration->appraisalRule->code]
                 );
             }
         }
@@ -571,7 +572,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                     "The access rule %s not found",
                     400,
                     null,
-                    $administration->accessRule->code
+                    [$administration->accessRule->code]
                 );
             }
         }
@@ -809,7 +810,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                         "Calculated hash does for %s does not match with file provided",
                         207,
                         null,
-                        $digitalResource->fileName ?? ""
+                        [$digitalResource->fileName ?? ""]
                     );
                 }
                 $digitalResource->hash = $binaryDataObject->messageDigest->content;

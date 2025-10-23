@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 3.1.11
+ - `Added` Ajout de l'affichage des champs de description lors de versement mades
+ - `Fixed` Correction de l'affichage des binary situés dans des sous-dossiers
+ - `Fixed` Construction du bordereau mades pour la prise en compte des profils d'archive
+
 ## Version 3.1.10
  - `Fixed` Bouton ajouter une nouvelle archive grisé dans les sous-dossiers d'un plan de classement
  - `Fixed` Affichage des heures dans le retour du planificateur des tâches selon la locale du navigateur

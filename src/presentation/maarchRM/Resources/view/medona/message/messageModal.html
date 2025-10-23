@@ -69,7 +69,10 @@
         }
 
         var regEx = new RegExp('[ .]', 'gi');
-        window.open("/medona/message/" + messageId + "/attachment/" + $(this).data('id') + "/" + filename.replace(regEx, "_"));
+        filename = filename.replace(regEx, "_");
+        var parts = filename.split('/');
+        var fileName = parts.pop() || parts.pop();
+        window.open("/medona/message/" + messageId + "/attachment/" + $(this).data('id') + "/" + fileName);
     })
 
     $('#messageModal').on('click','.showResource', function() {
