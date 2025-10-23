@@ -47,7 +47,6 @@
                             </ul>
                         </div>
                     </div>
-
                     <div class="row" data-translate-catalog="organization/messages" >
                         <?merge .object.archivalAgency.bool() ?>
                         <span>
@@ -123,12 +122,13 @@
                                     </dd>
                                 </dl>
                                 <dl class="dl-horizontal"data-translate-catalog="medona/messages">
+                                    <?merge profile.bool() ?>
                                     <dt>Archival profile</dt>
                                     <dd><?merge .profile ?></dd>
+                                    <?merge .management.serviceLevel.bool() ?>
                                     <dt>Service level</dt>
                                     <dd><?merge .management.serviceLevel ?></dd>
                                 </dl>
-
                                 <?merge .description.bool() ?>
                                 <div class="panel panel-warning">
                                     <div class="panel-heading" role="tab">
@@ -138,13 +138,14 @@
                                             </a>
                                         </h4>
                                     </div>
-                                    <div id="description[?merge messages.current().object.dataObjectPackage.descriptiveMetadata.key() ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne">
+                                    <div id="description[?merge messages.current().object.dataObjectPackage.descriptiveMetadata.key() ?]" class="panel-collapse collapse description" role="tabpanel" aria-labelledby="headingOne">
                                         <div class="panel-body" id="description">
-                                            <?merge .descriptionHTML ?>
+                                            <?merge .description.json() ?>
                                         </div>
                                     </div>
                                 </div>
 
+                                <?merge .management.bool() ?>
                                 <div class="panel panel-warning">
                                     <div class="panel-heading" role="tab">
                                         <h4 class="panel-title">
@@ -207,6 +208,8 @@
                                         </div>
                                     </div>
                                 </div>
+                                <br>
+                                <?merge .archiveUnits /mades/message/archiveUnit.html ?>
                             </div>
                         </div>
                     </div>
@@ -237,3 +240,133 @@
         </div>
     </div>
 </div>
+<script>
+    function createNode(key, value) {
+        const li = document.createElement("li");
+        if (typeof value === "object" && value !== null) {
+            const span = document.createElement("span");
+            span.textContent = key + ": ";
+            span.className = "key";
+            const toggle = document.createElement("span");
+            toggle.textContent = "[–]";
+            toggle.className = "toggle";
+            toggle.onclick = () => {
+                ul.style.display = ul.style.display === "none" ? "block" : "none";
+                toggle.textContent = ul.style.display === "none" ? "[+]" : "[–]";
+            };
+            li.appendChild(toggle);
+            li.appendChild(span);
+            const ul = document.createElement("ul");
+            for (let k in value) {
+                ul.appendChild(createNode(k, value[k]));
+            }
+            li.appendChild(ul);
+        } else {
+            li.innerHTML = `<span class="key">${key}:</span> ${JSON.stringify(value)}`;
+        }
+        return li;
+    }
+
+    function renderDescriptionJson(descriptionElement) {
+        // Vérifier si le contenu n'a pas déjà été généré
+        if (!descriptionElement || descriptionElement.dataset.generated) {
+            return;
+        }
+
+        // Récupérer le contenu texte complet
+        const content = descriptionElement.textContent.trim();
+
+        if (content && (content.startsWith('{') || content.startsWith('['))) {
+            try {
+                const jsonData = JSON.parse(content);
+
+                // Vider complètement l'élément
+                descriptionElement.innerHTML = '';
+
+                // Créer la structure
+                const root = document.createElement("ul");
+                for (let k in jsonData) {
+                    root.appendChild(createNode(k, jsonData[k]));
+                }
+
+                // Insérer dans l'élément description
+                descriptionElement.appendChild(root);
+                descriptionElement.dataset.generated = 'true';
+            } catch (e) {
+                console.error('Erreur parsing JSON:', e);
+            }
+        }
+    }
+
+    function processAllDescriptions(container) {
+        // Traiter tous les éléments avec classe .description
+        const descriptions = container.querySelectorAll('.description');
+        descriptions.forEach(function(desc) {
+            renderDescriptionJson(desc);
+        });
+    }
+
+    // Attendre que jQuery et Bootstrap soient chargés
+    if (typeof jQuery !== 'undefined') {
+        $(document).ready(function() {
+            // Pour les collapses avec classe .description
+            $(document).on('shown.bs.collapse', '.description', function() {
+                renderDescriptionJson(this);
+            });
+
+            // Pour tous les collapses qui contiennent des .description
+            $(document).on('shown.bs.collapse', function(e) {
+                const target = e.target;
+                // Traiter tous les .description dans le collapse ouvert
+                processAllDescriptions(target);
+            });
+
+            // Traiter immédiatement tous les éléments .description visibles
+            // (y compris ceux qui ne sont pas dans des collapses)
+            function checkAndProcessDescriptions() {
+                $('.description').each(function() {
+                    // Vérifier si l'élément est visible et son parent aussi
+                    if ($(this).is(':visible') && !this.dataset.generated) {
+                        renderDescriptionJson(this);
+                    }
+                });
+            }
+
+            // Exécuter au chargement initial
+            setTimeout(checkAndProcessDescriptions, 100);
+
+            // Exécuter aussi après un délai plus long pour les éléments chargés dynamiquement
+            setTimeout(checkAndProcessDescriptions, 1000);
+
+            // Observer les mutations du DOM pour traiter les nouveaux éléments .description
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.addedNodes.length) {
+                        mutation.addedNodes.forEach(function(node) {
+                            if (node.nodeType === 1) { // Element node
+                                // Vérifier si le nœud ajouté est .description
+                                if ($(node).hasClass('description')) {
+                                    setTimeout(() => renderDescriptionJson(node), 50);
+                                }
+                                // Ou s'il contient des .description
+                                $(node).find('.description').each(function() {
+                                    setTimeout(() => renderDescriptionJson(this), 50);
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Observer le document entier
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        });
+    }
+</script>
+
+
+
+

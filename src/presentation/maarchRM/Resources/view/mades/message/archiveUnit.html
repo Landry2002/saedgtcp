@@ -1,0 +1,392 @@
+
+<div class="panel-group" role="tablist" aria-multiselectable="true">
+    <?merge .newId() $archiveCollapsId ?>
+    <div class="panel panel-default">
+        <div class="panel-heading" role="tab">
+            <h4 class="panel-title">
+                <a role="button" data-toggle="collapse" href="#archive[?merge $archiveCollapsId ?]" aria-expanded="true" aria-controls="collapseOne" class="collapsed">
+                    Archive : <?merge .displayName ?>
+                </a>
+            </h4>
+        </div>
+        <div id="archive[?merge $archiveCollapsId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne" style="height: 0px;">
+            <div class="panel-body">
+                <div class="panel panel-warning">
+                    <?merge .newId() $managementCollapsId ?>
+                    <div class="panel-heading" role="tab">
+                        <h4 class="panel-title">
+                            <a role="button" data-toggle="collapse" href="#descriptiveMetadata[?merge $managementCollapsId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">
+                                Description du contenu <?merge .content.title.bool() ?><span>: <?merge .content.title[0] ?></span>
+                            </a>
+                        </h4>
+                    </div>
+                    <div id="descriptiveMetadata[?merge $managementCollapsId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne">
+                        <div class="panel-body">
+                            <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                <?merge .identifier.bool() ?>
+                                <span>
+                                    <dt title="Identifiant métier">Identifiant métier</dt>
+                                    <dd translate="no">
+                                        <?merge .identifier ?>
+                                    </dd>
+                                </span>
+                                <?merge .displayName.bool() ?>
+                                <span>
+                                    <dt title="Nom d'affichage">Nom d'affichage</dt>
+                                    <dd translate="no">
+                                        <?merge .displayName ?>
+                                    </dd>
+                                </span>
+                                <?merge .refDate.bool() ?>
+                                <span>
+                                    <dt title="Date de reference">Date de référence</dt>
+                                    <dd translate="no">
+                                        <?merge .refDate ?>
+                                    </dd>
+                                </span>
+                                <?merge .profile.bool() ?>
+                                <span>
+                                    <dt title="archivalProfile">Référence du profile d'archive</dt>
+                                    <dd translate="no">
+                                        <?merge .profile ?>
+                                    </dd>
+                                </span>
+                            </dl>
+
+                            <?merge .description.bool() ?>
+                            <div class="panel-body description">
+                                <?merge .description.json() ?>
+                            </div>
+                            <?merge .filing.bool() ?>
+                            <div class="panel panel-warning">
+                                <?merge .newId() $filingId ?>
+                                <div class="panel-heading" role="tab">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" href="#filing-[?merge $filingId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Information de classement</a>
+                                    </h4>
+                                </div>
+                                <div id ="filing-[?merge $filingId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body">
+                                        <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                            <?merge .filing.level.bool() ?>
+                                            <span>
+                                                <dt>Niveau</dt>
+                                                <dd><?merge .filing.level ?></dd>
+                                            </span>
+                                            <?merge .filing.originator.bool() ?>
+                                            <span>
+                                                <dt>identifiant service producteur</dt>
+                                                <dd><?merge .filing.originator ?></dd>
+                                            </span>
+                                            <?merge .filing.activity.bool() ?>
+                                            <span>
+                                                <dt>Identificant d'activité de rattachement</dt>
+                                                <dd><?merge .filing.activity ?></dd>
+                                            </span>
+                                            <?merge .filing.folder.bool() ?>
+                                            <span>
+                                                <dt>Idntifiant de dossier</dt>
+                                                <dd><?merge .filing.folder ?></dd>
+                                            </span>
+                                            <?merge .filing.container.bool() ?>
+                                            <span>
+                                                <dt>Identifiant d'archive container</dt>
+                                                <dd><?merge .filing.container ?></dd>
+                                            </span>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                            <?merge .management.bool() ?>
+                            <div class="panel panel-warning">
+                                <?merge .newId() $managementId ?>
+                                <div class="panel-heading" role="tab">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" href="#management-[?merge $managementId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Information de gestion</a>
+                                    </h4>
+                                </div>
+                                <div id ="management-[?merge $managementId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body">
+                                        <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                            <?merge .management.preservationStatus.bool() ?>
+                                            <span>
+                                                <dt>Statut de conservation</dt>
+                                                <dd><?merge .management.preservationStatus ?></dd>
+                                            </span>
+                                            <?merge .management.processingStatus.bool() ?>
+                                            <span>
+                                                <dt>Statut de traitement métier</dt>
+                                                <dd><?merge .management.processingStatus ?></dd>
+                                            </span>
+                                            <?merge .management.serviceLevel.bool() ?>
+                                            <span>
+                                                <dt>Identificant du niveau de service</dt>
+                                                <dd><?merge .management.serviceLevel ?></dd>
+                                            </span>
+                                        </dl>
+                                        <?merge .management.appraisalRule.bool() ?>
+                                        <div class="panel panel-warning">
+                                            <?merge .newId() $appraisalRuleId ?>
+                                            <div class="panel-heading" role="tab">
+                                                <h4 class="panel-title">
+                                                    <a role="button" data-toggle="collapse" href="#appraisalRule-[?merge $appraisalRuleId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Règle de sort finale</a>
+                                                </h4>
+                                            </div>
+                                            <div id ="appraisalRule-[?merge $appraisalRuleId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                                <div class="panel-body">
+                                                    <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                                        <?merge .management.appraisalRule.code.bool() ?>
+                                                        <span>
+                                                            <dt>Code</dt>
+                                                            <dd><?merge .management.appraisalRule.code ?></dd>
+                                                        </span>
+                                                        <?merge .management.appraisalRule.startDate.bool() ?>
+                                                        <span>
+                                                            <dt>Date de départ d'application</dt>
+                                                            <dd><?merge .management.appraisalRule.startDate ?></dd>
+                                                        </span>
+                                                        <?merge .management.appraisalRule.finalDisposition.bool() ?>
+                                                        <span>
+                                                            <dt>Sort final</dt>
+                                                            <dd><?merge .management.appraisalRule.finalDisposition ?></dd>
+                                                        </span>
+                                                        <?merge .management.appraisalRule.duration.bool() ?>
+                                                        <span>
+                                                            <dt>Durée d'utilité administrative</dt>
+                                                            <dd><?merge .management.appraisalRule.duration ?></dd>
+                                                        </span>
+                                                        <?merge .management.appraisalRule.status.bool() ?>
+                                                        <span>
+                                                            <dt>Statut</dt>
+                                                            <dd><?merge .management.appraisalRule.status ?></dd>
+                                                        </span>
+                                                        <?merge .management.appraisalRule.disposalDueDate.bool() ?>
+                                                        <span>
+                                                            <dt>Date prévue pour l'application du sort final</dt>
+                                                            <dd><?merge .management.appraisalRule.disposalDueDate ?></dd>
+                                                        </span>
+                                                    </dl>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <?merge .management.accessRule.bool() ?>
+                                        <div class="panel panel-warning">
+                                            <?merge .newId() $accessRuleId ?>
+                                            <div class="panel-heading" role="tab">
+                                                <h4 class="panel-title">
+                                                    <a role="button" data-toggle="collapse" href="#accessRule-[?merge $accessRuleId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Règle de communicabilité</a>
+                                                </h4>
+                                            </div>
+                                            <div id ="accessRule-[?merge $accessRuleId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                                <div class="panel-body">
+                                                    <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                                        <?merge .management.accessRule.code.bool() ?>
+                                                        <span>
+                                                            <dt>Code</dt>
+                                                            <dd><?merge .management.accessRule.code ?></dd>
+                                                        </span>
+                                                        <?merge .management.accessRule.startDate.bool() ?>
+                                                        <span>
+                                                            <dt>Date de départ d'application</dt>
+                                                            <dd><?merge .management.accessRule.startDate ?></dd>
+                                                        </span>
+                                                        <?merge .management.accessRule.duration.bool() ?>
+                                                        <span>
+                                                            <dt>Durée d'utilité administrative</dt>
+                                                            <dd><?merge .management.accessRule.duration ?></dd>
+                                                        </span>
+                                                        <?merge .management.accessRule.status.bool() ?>
+                                                        <span>
+                                                            <dt>Statut</dt>
+                                                            <dd><?merge .management.accessRule.status ?></dd>
+                                                        </span>
+                                                        <?merge .management.accessRule.disclosureDueDate.bool() ?>
+                                                        <span>
+                                                            <dt>Date prévue pour la communicabilité</dt>
+                                                            <dd><?merge .management.accessRule.disclosureDueDate ?></dd>
+                                                        </span>
+                                                    </dl>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <?merge .management.classificationRule.bool() ?>
+                                        <div class="panel panel-warning">
+                                            <?merge .newId() $classificationRuleId ?>
+                                            <div class="panel-heading" role="tab">
+                                                <h4 class="panel-title">
+                                                    <a role="button" data-toggle="collapse" href="#classificationRule-[?merge $classificationRuleId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Règle de confidentialité</a>
+                                                </h4>
+                                            </div>
+                                            <div id ="classificationRule-[?merge $classificationRuleId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                                <div class="panel-body">
+                                                    <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                                        <?merge .management.classificationRule.code.bool() ?>
+                                                        <span>
+                                                            <dt>Code</dt>
+                                                            <dd><?merge .management.classificationRule.code ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.startDate.bool() ?>
+                                                        <span>
+                                                            <dt>Date de départ d'application</dt>
+                                                            <dd><?merge .management.classificationRule.startDate ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.duration.bool() ?>
+                                                        <span>
+                                                            <dt>Durée d'utilité administrative</dt>
+                                                            <dd><?merge .management.classificationRule.duration ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.level.bool() ?>
+                                                        <span>
+                                                            <dt>Niveau de classification</dt>
+                                                            <dd><?merge .management.classificationRule.level ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.owner.bool() ?>
+                                                        <span>
+                                                            <dt>Organisme responsable de la classification</dt>
+                                                            <dd><?merge .management.classificationRule.owner.displayName ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.audience.bool() ?>
+                                                        <span>
+                                                            <dt>Public ayant accès à l'information</dt>
+                                                            <dd><?merge .management.classificationRule.audience ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.status.bool() ?>
+                                                        <span>
+                                                            <dt>Statut</dt>
+                                                            <dd><?merge .management.classificationRule.status ?></dd>
+                                                        </span>
+                                                        <?merge .management.classificationRule.reassessingDate.bool() ?>
+                                                        <span>
+                                                            <dt>Date prévue pour la réévaluation de la classification</dt>
+                                                            <dd><?merge .management.classificationRule.reassessingDate ?></dd>
+                                                        </span>
+                                                    </dl>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </dl>
+                                </div>
+                            </div>
+                            <?merge .relationships.bool() ?>
+                            <div class="panel panel-warning">
+                                <?merge .newId() $relationshipsId ?>
+                                <div class="panel-heading" role="tab">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" href="#relationships-[?merge $relationshipsId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Relations</a>
+                                    </h4>
+                                </div>
+                                <div id ="relationships-[?merge $relationshipsId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body">
+                                        <?merge .relationships ?>
+                                            <div class="panel panel-warning">
+                                                <?merge .newId() $relationshipId ?>
+                                                <div class="panel-heading" role="tab">
+                                                    <h4 class="panel-title">
+                                                        <a role="button" data-toggle="collapse" href="#relationships-[?merge $relationshipId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Relations <?merge .displayName ?></a>
+                                                    </h4>
+                                                </div>
+                                                <div id ="relationships-[?merge $relationshipId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                                    <div class="panel-body">
+                                                        <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                                            <?merge .type.bool() ?>
+                                                            <span>
+                                                                <dt>Type de relations</dt>
+                                                                <dd><?merge .type ?></dd>
+                                                            </span>
+                                                            <?merge .refId.bool() ?>
+                                                            <span>
+                                                                <dt>Identifiant de l'archive associée</dt>
+                                                                <dd><?merge .refId ?></dd>
+                                                            </span>
+                                                            <?merge .displayName.bool() ?>
+                                                            <span>
+                                                                <dt>Nom de l'association</dt>
+                                                                <dd><?merge .displayName ?></dd>
+                                                            </span>
+                                                            <?merge .description.bool() ?>
+                                                            <span>
+                                                                <dt>Description</dt>
+                                                                <dd><?merge .description ?></dd>
+                                                            </span>
+                                                        </dl>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?merge .dataObjectReferences.bool() ?>
+                            <div class="panel panel-warning">
+                                <?merge .newId() $dataObjectReferencesId ?>
+                                <div class="panel-heading" role="tab">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" href="#dataObjectReferences-[?merge $dataObjectReferencesId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Relations avec des objets-données internes au message</a>
+                                    </h4>
+                                </div>
+                                <div id ="dataObjectReferences-[?merge $dataObjectReferencesId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body">
+                                        <?merge .dataObjectReferences ?>
+                                            <p><?merge . ?></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <?merge .archiveUnits.bool() ?>
+                            <div class="panel panel-warning">
+                                <?merge .newId() $archiveUnitsId ?>
+                                <div class="panel-heading" role="tab">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" href="#archiveUnits-[?merge $archiveUnitsId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Unités d'archives contenues</a>
+                                    </h4>
+                                </div>
+                                <div id ="archiveUnits-[?merge $archiveUnitsId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body">
+                                        <?merge .archiveUnits.bool() ?>
+                                        <span>
+                                            <?merge .archiveUnits /mades/message/archiveUnit.html ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <?merge .security.bool() ?>
+                            <div class="panel panel-warning">
+                                <?merge .newId() $securityId ?>
+                                <div class="panel-heading" role="tab">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" href="#security-[?merge $securityId ?]" aria-expanded="true" aria-controls="collapseOne" data-translate-catalog="medona/messages">Sécurité</a>
+                                    </h4>
+                                </div>
+                                <div id ="security-[?merge $securityId ?]" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body">
+                                        <dl class="dl-horizontal" data-translate-catalog="recordsManagement/messages">
+                                            <?merge .user.bool() ?>
+                                            <span>
+                                                <dt>Identifiant utilisateur propriétaire</dt>
+                                                <dd><?merge .user ?></dd>
+                                            </span>
+                                            <?merge .group.bool() ?>
+                                            <span>
+                                                <dt>Identifiant du groupe propriétaire</dt>
+                                                <dd><?merge .group ?></dd>
+                                            </span>
+                                            <?merge .org.bool() ?>
+                                            <span>
+                                                <dt>Identifiant d'un organisme propriétaire</dt>
+                                                <dd><?merge .org ?></dd>
+                                            </span>
+                                            <?merge .accessControlList.bool() ?>
+                                            <span>
+                                                <dt>Description</dt>
+                                                <dd><?merge .description ?></dd>
+                                            </span>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

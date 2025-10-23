@@ -172,16 +172,29 @@ class message
                             $archiveUnit->management->accessRule->durationToDisplay = $this->translator->getText($toDisplay);
                         }
                     }
+                    $message->object->dataObjectPackage->descriptiveMetadata[$key]->archiveUnits = $this->processArchiveUnitsRecursive(
+                        $message->object->dataObjectPackage->descriptiveMetadata[$key]->archiveUnits
+                    );
                     $archivePresenter = \laabs::newPresenter('recordsManagement/archive');
                     if (isset($archiveUnit->profile)) {
                         $archivalProfile = $this->loadArchivalprofile($archiveUnit->profile);
+                        if ($archivalProfile) {
+                            $presenter = $archivePresenter->getDescriptionPresenter($archivalProfile->descriptionClass);
+                            $descriptionHtml = $presenter->read(
+                                $archiveUnit->description,
+                                $archivalProfile
+                            );
+
+                            $fragment = $this->view->createDocumentFragment();
+                            $fragment->appendHTML($descriptionHtml);
+                            $archiveUnit->descriptionHTML = $fragment;
+                        }
                     }
                 }
             } else {
                 $message->object->dataObjectPackage = new \stdClass();
                 $message->object->dataObjectPackage->descriptiveMetadata = [];
             }
-
             if (isset($message->object->dataObjectPackage->binaryDataObjects)) {
                 $message->object->dataObjectPackage->binaryDataObjects =
                 get_object_vars($message->object->dataObjectPackage->binaryDataObjects);
@@ -196,12 +209,28 @@ class message
         }
 
         $this->view->translate();
-
         $this->view->setSource("messages", $messages);
         $this->view->merge();
 
         return $this->view->saveHtml();
     }
+
+    protected function processArchiveUnitsRecursive($archiveUnits)
+    {
+        $archiveUnitsArray = $archiveUnits;
+        if (!is_array($archiveUnits)) {
+            $archiveUnitsArray = get_object_vars($archiveUnits);
+        }
+
+        foreach ($archiveUnitsArray as $key => $archiveUnit) {
+            if (isset($archiveUnit->archiveUnits) && is_object($archiveUnit->archiveUnits)) {
+                $archiveUnitsArray[$key]->archiveUnits = $this->processArchiveUnitsRecursive($archiveUnit->archiveUnits);
+            }
+        }
+
+        return $archiveUnitsArray;
+    }
+
 
     protected function loadArchivalProfile($reference)
     {
