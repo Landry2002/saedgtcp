@@ -85,6 +85,7 @@ class descriptionScheme
                 $descriptionSchemeExtension = $this->descriptionSchemes['extension'];
             }
         } else {
+            $descriptionSchemeConfig = null;
             if (isset($this->descriptionSchemes[$name])) {
                 $descriptionSchemeConfig = $this->descriptionSchemes[$name];
                 if (isset($descriptionSchemeConfig->extension)) {
@@ -95,7 +96,7 @@ class descriptionScheme
                 $descriptionSchemeConfig->type = 'php';
                 $descriptionSchemeConfig->uri = $name;
             }
-            switch ($descriptionSchemeConfig->type) {
+            switch ($descriptionSchemeConfig?->type) {
                 case 'php':
                     $fields = $this->getDescriptionFieldsFromPhpClass($descriptionSchemeConfig->uri);
                     break;
