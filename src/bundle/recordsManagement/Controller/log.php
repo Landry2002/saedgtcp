@@ -530,7 +530,7 @@ class log implements archiveDescriptionInterface
         $journalResource->archiveId = $archive->archiveId;
         $digitalResourceController->getHash(
             $journalResource,
-             \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'SHA256'
+             \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256'
         );
 
         $archive->digitalResources[] = $journalResource;
@@ -540,7 +540,7 @@ class log implements archiveDescriptionInterface
             $timestampResource = $digitalResourceController->createFromFile($timestampFileName);
             $digitalResourceController->getHash(
                 $timestampResource,
-                \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'SHA25S6'
+                \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256'
             );
 
             $logMessage = ["message" => "Timestamp file generated"];

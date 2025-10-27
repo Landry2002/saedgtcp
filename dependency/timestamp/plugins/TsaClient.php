@@ -81,7 +81,7 @@ class TsaClient implements \dependency\timestamp\TimestampInterface
      */
     public function getTimestamp($journalFile)
     {
-        $hash = hash_file('SHA1', $journalFile);
+        $hash = hash_file('sha256', $journalFile);
 
         $timestamp = $this->sign($hash);
 
