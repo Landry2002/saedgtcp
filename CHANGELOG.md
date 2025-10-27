@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 3.1.12
+ - `Added` Ajout de la possibilité de générer des journaux en pdf en plus de la génération en csv
+
 ## Version 3.1.11
  - `Added` Ajout de l'affichage des champs de description lors de versement mades
  - `Fixed` Correction de l'affichage des binary situés dans des sous-dossiers

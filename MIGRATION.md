@@ -1,3 +1,22 @@
+# Migration 3.1.12
+Ajout de nouveaux paramètres dans le fichier de configuration pour prendre en charge la génération de journaux au format pdf  
+
+**Vous devez adapter vos fichiers de configuration dans la section [lifeCycle] afin de prendre en compte la génération de pdf.**  
+
+~~~ini
+; While chaining journals in csv format, will also generate journals in pdf format
+generateJournalPdf = true;
+
+; Path to journalPdfTemplate in html format. It will then be converted to pdf
+; If left uncommented and generateJournalPdf is true,
+; default template will be used (under src/bundle/lifeCycle/Resources/html/journalPdfTemplate.html)
+journalPdfTemplate = 'path/to/html/template/for/journal/pdf/generation.html';
+
+; Path to image used to be placed in logo unto journalPdf
+; If not filled, no logo will be displayed
+journalPdfLogo = "/path/to/image.png"
+~~~
+
 # Migration 3.1.6
 
 ## Menu

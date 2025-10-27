@@ -528,14 +528,20 @@ class log implements archiveDescriptionInterface
         $journalResource->puid = "x-fmt/18";
         $journalResource->mimetype = "text/csv";
         $journalResource->archiveId = $archive->archiveId;
-        $digitalResourceController->getHash($journalResource, "SHA256");
+        $digitalResourceController->getHash(
+            $journalResource,
+             \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'SHA256'
+        );
 
         $archive->digitalResources[] = $journalResource;
 
         if ($timestampFileName) {
             // Create timestamp resource
             $timestampResource = $digitalResourceController->createFromFile($timestampFileName);
-            $digitalResourceController->getHash($timestampResource, "SHA256");
+            $digitalResourceController->getHash(
+                $timestampResource,
+                \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'SHA25S6'
+            );
 
             $logMessage = ["message" => "Timestamp file generated"];
             \laabs::notify(\bundle\audit\AUDIT_ENTRY_OUTPUT, $logMessage);

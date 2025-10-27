@@ -960,7 +960,10 @@ class journal
     {
         $journalArray = [];
 
-        if (isset(\laabs::configuration('lifeCycle')['chainJournalByOrganization']) && \laabs::configuration('lifeCycle')['chainJournalByOrganization']) {
+        if (
+            isset(\laabs::configuration('lifeCycle')['chainJournalByOrganization'])
+            && \laabs::configuration('lifeCycle')['chainJournalByOrganization']
+        ) {
             $orgController = \laabs::newController('organization/organization');
 
             $organizations = $orgController->index(null, "isOrgUnit=false");
@@ -971,6 +974,13 @@ class journal
         }
 
         $journalArray = array_merge($journalArray, $this->processChaining());
+
+        if (
+            isset(\laabs::configuration('lifeCycle')['generateJournalPdf'])
+            && \laabs::configuration('lifeCycle')['generateJournalPdf']
+        ) {
+            $this->generateJournalPdf($journalArray);
+        }
 
         return $journalArray;
     }
@@ -1286,5 +1296,88 @@ class journal
 
         $notificationController = \laabs::newController('batchProcessing/notification');
         $notificationController->create($subject, $body, array());
+    }
+
+    public function generateJournalPdf(array $journals): void
+    {
+        foreach($journals as $journal) {
+            $journalArchiveId = (string) $journal->archiveId;
+            $archiveController = \laabs::newController('recordsManagement/archive');
+            $archiveFilePlanPositionController = \laabs::newController('recordsManagement/archiveFilePlanPosition');
+            $resId = $archiveFilePlanPositionController->listArchiveContents($journalArchiveId)?->digitalResources[0]->resId;
+            $recordsManagementLogController = \laabs::newController('recordsManagement/log');
+            $journalRes = $recordsManagementLogController->contents('lifeCycle', $journalArchiveId, $resId);
+            $journal = str_getcsv($journalRes, "\n");
+            $journalId = str_getcsv($journal[1]);
+            $head = str_getcsv($journal[2]);
+
+            $events = [];
+            for ($i = 3; $i < count($journal) - 1; $i++) {
+                if (!empty($journal[$i])) {
+                    $events[] = str_getcsv($journal[$i]);
+                }
+            }
+
+            $pathToJournalPdfFile = $this->createJournalPdfFile($head, $events);
+            $archiveController->addResource(
+                $journalArchiveId,
+                $pathToJournalPdfFile,
+                basename($pathToJournalPdfFile)
+            );
+        }
+    }
+
+    protected function createJournalPdfFile(
+        $journalInfo,
+        $events
+    ): string {
+        $wkhtmltopdf = \laabs::newService('dependency/fileSystem/plugins/wkhtmltopdf');
+        $pathToJournalPdfTemplate = '/var/www/laabs/src/bundle/lifeCycle/Resources/html/journalPdfTemplate.html';
+        if (
+            isset(\laabs::configuration('lifeCycle')['journalPdfTemplate'])
+            && !empty(\laabs::configuration('lifeCycle')['journalPdfTemplate'])
+        ) {
+            $pathToJournalPdfTemplate = \laabs::configuration('lifeCycle')['journalPdfTemplate'];
+        }
+
+        $pathToJournalPdfLogo = null;
+        if (
+            isset(\laabs::configuration('lifeCycle')['journalPdfLogo'])
+            && !empty(\laabs::configuration('lifeCycle')['journalPdfLogo'])
+        ) {
+            $pathToJournalPdfLogo = \laabs::configuration('lifeCycle')['journalPdfLogo'];
+        }
+        $view = new \dependency\html\Document('');
+        $fragment = $view->createDocumentFragment();
+        $source = file_get_contents($pathToJournalPdfTemplate);
+        $fragment->appendHtml($source);
+
+        $journalEvents = [];
+        foreach ($events as $event) {
+            $journalEvents = array_merge($journalEvents, $this->getEvents($event[5]));
+        }
+
+        $view->setSource('pathToJournalPdfLogo', $pathToJournalPdfLogo);
+        // $view->setSource('title', \laabs::configuration('presentation.maarchRM')['title']);
+        $view->setSource("journal", $journalInfo);
+        $view->setSource("journalEvents", $journalEvents);
+
+        $view->translate();
+        $view->merge($fragment);
+        $html = $view->saveHtml($fragment);
+        $exportDirectory = \laabs\tempdir();
+        $htmlFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.html';
+
+        $pathToPdfFile = $exportDirectory . DIRECTORY_SEPARATOR . \laabs\uniqid() . '.pdf';
+        file_put_contents($htmlFile, $html);
+
+        $wkhtmltopdf->send(
+            pathToHTML: $htmlFile,
+            pathToPdf: $pathToPdfFile,
+            options: "--margin-top 0 --margin-bottom 0 --margin-left 0 --margin-right 0 --enable-local-file-access"
+        );
+        // unlink($htmlFile);
+
+        return $pathToPdfFile;
     }
 }
