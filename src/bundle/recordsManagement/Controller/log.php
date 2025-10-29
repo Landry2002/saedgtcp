@@ -530,7 +530,7 @@ class log implements archiveDescriptionInterface
         $journalResource->archiveId = $archive->archiveId;
         $digitalResourceController->getHash(
             $journalResource,
-             \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256'
+            \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256'
         );
 
         $archive->digitalResources[] = $journalResource;
