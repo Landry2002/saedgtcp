@@ -741,9 +741,10 @@ chainWithTimestamp = false;
 ;    },
 ;    {
 ;        'filter': {
-;            'eventType': 'recordsManagement/integrityCheck'
+;            'eventType': 'medona/sending',
+;            'eventInfo[0]': 'DestructionRequest'
 ;        },
-;        'title': 'Integrity check',
+;        'title': 'Destruction request',
 ;        'recipients': '../data/maarchRM/notifications/simple_recipients.php',
 ;        'message' : {
 ;            'template': '../data/maarchRM/notifications/simple.html',
