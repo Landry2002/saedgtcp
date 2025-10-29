@@ -1107,11 +1107,11 @@ class journal
         // create timestamp file
         $timestampFileName = null;
         if (
-            isset(\laabs::configuration('audit')['chainWithTimestamp'])
-            && \laabs::configuration('audit')['chainWithTimestamp'] == true
+            isset(\laabs::configuration('lifeCycle')['chainWithTimestamp'])
+            && \laabs::configuration('lifeCycle')['chainWithTimestamp'] == true
         ) {
             try {
-                $timestampServiceUri = \laabs::configuration('audit')['timestampService'];
+                $timestampServiceUri = \laabs::configuration('lifeCycle')['timestampService'];
                 $timestampService = \laabs::newService($timestampServiceUri);
                 $timestampFileName = $timestampService->getTimestamp($journalFilename);
             } catch (\Exception $e) {
