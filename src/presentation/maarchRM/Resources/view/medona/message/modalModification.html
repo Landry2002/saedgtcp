@@ -71,4 +71,19 @@
         $("#addComment").show();
         modal.modal();
     }
+
+    $(document).on('shown.bs.modal', '.modal', function() {
+        $(this).find('form').on('keypress', function(e) {
+            if (e.which === 13 && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        $(this).find('textarea').on('keydown keypress', function(e) {
+            if (e.which === 13) {
+                e.stopPropagation();
+            }
+        });
+    });
 </script>
