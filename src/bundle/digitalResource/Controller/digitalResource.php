@@ -1145,4 +1145,15 @@ class digitalResource
 
         return $resources;
     }
+
+    public function findResourcesByhHash($hash)
+    {
+        $resources = $this->sdoFactory->find(
+            "digitalResource/digitalResource",
+            "hash = :hash",
+            ['hash' => $hash]
+        );
+
+        return $resources;
+    }
 }

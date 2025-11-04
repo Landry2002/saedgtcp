@@ -56,7 +56,7 @@ refDirectory = "%laabsDirectory%/data/maarchRM/ref"
 
 ; The hash algorithm used to generate the fingerprint of binary objects during the deposit.
 ; If you want to use another hash algorithm, you can find every possibles values to https://www.php.net/manual/fr/function.hash-algos.php
-; hashAlgorithm=SHA1
+; hashAlgorithm=sha256
 
 ; Type of archival profile
 ; 2 = descriptionClass/properties + management rules
@@ -174,6 +174,11 @@ batchSize = 500
 ; will be send to the unit organization with owner role instead
 ; of parent archive archiver
 destructionRequestSentToOrganizationOwner = false
+
+; If false, when deposing an archive, a check will be done in database
+; to check if a resource with the same hash has already been deposit and
+; raise an exception if one is found
+;allowMultipleIdenticDocumentsByOrganizationUnits = false
 
 [audit]
 ; Send notifications on audit event
@@ -508,8 +513,8 @@ samlLibrariesDir = /var/www/simplesamlphp
 ; Path of the claims returned by the adfs (by default http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name)
 samlIdentityClaims = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
 
-; Encryption algorithm (MD5, SHA256, SHA512...)
-passwordEncryption = SHA256
+; Encryption algorithm (md5, sha256, sha512...)
+passwordEncryption = sha256
 
 ; Admin user account name
 adminUsers = "['superadmin']"

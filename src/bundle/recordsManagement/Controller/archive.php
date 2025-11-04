@@ -193,7 +193,7 @@ class archive
      */
     public function __construct(
         \dependency\sdo\Factory $sdoFactory,
-        $hashAlgorithm = 'SHA256',
+        $hashAlgorithm = 'sha256',
         $deleteDescription = true,
         $conversionError = false,
         $storePath = null

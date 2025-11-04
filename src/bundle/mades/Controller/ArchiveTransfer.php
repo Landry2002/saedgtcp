@@ -42,14 +42,16 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
     protected $archivalProfileController;
     protected $retentionRuleController;
     protected $accessRuleController;
+    protected $sdoFactory;
 
-    public function __construct()
+    public function __construct(\dependency\sdo\Factory $sdoFactory)
     {
         $this->orgController = \laabs::newController('organization/organization');
         $this->archiveController = \laabs::newController('recordsManagement/archive');
         $this->archivalProfileController = \laabs::newController('recordsManagement/archivalProfile');
         $this->retentionRuleController = \laabs::newController('recordsManagement/retentionRule');
         $this->accessRuleController = \laabs::newController('recordsManagement/accessRule');
+        $this->sdoFactory = $sdoFactory;
     }
 
     /**
@@ -82,6 +84,7 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
         $binaryDataObjects = $physicalDataObjects = [];
         $message->dataObjectCount = 0;
 
+        $this->receiveOriginators($message);
         if (isset($archiveTransfer->dataObjectPackage->binaryDataObjects)) {
             $message->dataObjectCount += count(
                 get_object_vars($archiveTransfer->dataObjectPackage->binaryDataObjects)
@@ -94,7 +97,6 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
             );
         }
 
-        $this->receiveOriginators($message);
 
         return $message;
     }
@@ -199,6 +201,29 @@ class ArchiveTransfer extends abstractMessage implements \bundle\medona\Controll
                     "207",
                     "L'empreinte numérique du document '" . basename($filename) . "' ne correspond pas à celle transmise."
                 );
+            }
+
+            if (
+                isset(\laabs::configuration('recordsManagement')['allowMultipleIdenticDocumentsByOrganizationUnits'])
+                && \laabs::configuration('recordsManagement')['allowMultipleIdenticDocumentsByOrganizationUnits'] === ''
+            ) {
+                $hashAlgorithm = \laabs::configuration('recordsManagement')['hashAlgorithm'] ?? 'sha256';
+                $hash = hash($hashAlgorithm, $contents);
+                $digitalResourceController = \laabs::newController("digitalResource/digitalResource");
+                $resources = $digitalResourceController->findResourcesByhHash($hash);
+                if (!empty($resources)) {
+                    foreach ($resources as $resource) {
+                        $archive = $this->sdoFactory->read('recordsManagement/archive', $resource->archiveId);
+                        if ($message->originatorOrgRegNumbers->contains($archive->originatorOrgRegNumber)) {
+                            $this->sendError(
+                                "400",
+                                'A document named %s with same hash already exists.',
+                                [$resource->fileName]
+                            );
+                            break;
+                        }
+                    }
+                }
             }
         }
 

@@ -204,7 +204,7 @@ class Certificate implements archiveDescriptionInterface
         $digitalResourceController = \laabs::newController("digitalResource/digitalResource");
         $messageResource = $digitalResourceController->createFromFile($certificatePdfPath);
         $messageResource->archiveId = $archive->archiveId;
-        $messageResource->hashAlgorithm = "SHA256";
+        $messageResource->hashAlgorithm = "sha256";
         $messageResource->hash = \laabs\hash_stream($messageResource->hashAlgorithm, $messageResource->gethandler());
 
         $archive->digitalResources[] = $messageResource;

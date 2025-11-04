@@ -173,7 +173,7 @@ class message
                         }
                     }
                     $message->object->dataObjectPackage->descriptiveMetadata[$key]->archiveUnits = $this->processArchiveUnitsRecursive(
-                        $message->object->dataObjectPackage->descriptiveMetadata[$key]->archiveUnits
+                        $message->object->dataObjectPackage->descriptiveMetadata[$key]
                     );
                     $archivePresenter = \laabs::newPresenter('recordsManagement/archive');
                     if (isset($archiveUnit->profile)) {

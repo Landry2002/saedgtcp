@@ -1068,7 +1068,7 @@ class message
         $messageResource->archiveId = $archive->archiveId;
         $messageResource->puid = "fmt/101";
         $messageResource->mimetype = "text/xml";
-        $this->digitalResourceController->getHash($messageResource, "SHA256");
+        $this->digitalResourceController->getHash($messageResource, "sha256");
 
         $archive->digitalResources[] = $messageResource;
 

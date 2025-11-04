@@ -836,7 +836,7 @@ trait archiveAccessTrait
 
         if (
             is_scalar($archiveId)
-             || $archiveId instanceof \core\Type\Id 
+            || $archiveId instanceof \core\Type\Id 
         ) {
             $archive = $this->sdoFactory->read('recordsManagement/archive', $archiveId);
         } else {

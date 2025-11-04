@@ -575,6 +575,9 @@ msgstr "Message envoyé en dérogation"
 msgid "Invalid message"
 msgstr "Message invalide"
 
+msgid "A document named %s with same hash already exists."
+msgstr "Un document nommé %s avec le même hash existe déjà."
+
 msgid "Name of zip and his content files doesn't match"
 msgstr "Le nom du zip et de ses fichiers ne correspondent pas"
 
