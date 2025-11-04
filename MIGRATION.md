@@ -20,6 +20,7 @@ Ajout de nouveaux paramètres dans le fichier de configuration pour prendre en c
 **Vous devez adapter vos fichiers de configuration dans la section [lifeCycle] afin de prendre en compte la génération de pdf.**  
 
 ~~~ini
+[lifeCycle]
 ; While chaining journals in csv format, will also generate journals in pdf format
 generateJournalPdf = true;
 
