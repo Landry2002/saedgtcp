@@ -1,3 +1,39 @@
+# Migration 3.1.12
+
+## Configuration
+
+### Contrôle des doublons
+Ajout d'un nouveau paramètre pour contrôler la présence lors du versement d'un fichier binaire si le même fichier a déja été versé lors d'un versement précédent dans la même unité organisationelle
+
+~~~ini
+[recordsManagement]
+; If false, when deposing an archive, a check will be done in database
+; to check if a resource with the same hash has already been deposit and
+; raise an exception if one is found
+;allowMultipleIdenticDocumentsByOrganizationUnits = false
+
+~~~
+
+### Génération de journaux pdf
+Ajout de nouveaux paramètres dans le fichier de configuration pour prendre en charge la génération de journaux au format pdf  
+
+**Vous devez adapter vos fichiers de configuration dans la section [lifeCycle] afin de prendre en compte la génération de pdf.**  
+
+~~~ini
+[lifeCycle]
+; While chaining journals in csv format, will also generate journals in pdf format
+generateJournalPdf = true;
+
+; Path to journalPdfTemplate in html format. It will then be converted to pdf
+; If left uncommented and generateJournalPdf is true,
+; default template will be used (under src/bundle/lifeCycle/Resources/html/journalPdfTemplate.html)
+journalPdfTemplate = 'path/to/html/template/for/journal/pdf/generation.html';
+
+; Path to image used to be placed in logo unto journalPdf
+; If not filled, no logo will be displayed
+journalPdfLogo = "/path/to/image.png"
+~~~
+
 # Migration 3.1.6
 
 ## Menu

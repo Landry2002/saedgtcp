@@ -119,7 +119,7 @@ class package {
 
         $packageResource = $this->digitalResourceController->createFromFile($zipfile);
         $packageResource->resId = $package->packageId;
-        $this->digitalResourceController->getHash($packageResource, 'MD5');
+        $this->digitalResourceController->getHash($packageResource, 'md5');
 
         $package->resource = $packageResource;
 

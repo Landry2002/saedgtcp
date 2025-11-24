@@ -31,8 +31,9 @@
             <li class="divider"></li>
             <?merge hasDestructionCancelPrivilege.bool() ?>
             <li class="cancelDestructionBatch" data-type="cancelDestructionBatch"><a href="#"><i class="fa fa-undo">&nbsp;</i>&nbsp;Cancel destruction request</a></li>
+            <?merge hasDeliveryPrivilege.bool() ?>
+            <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
         </span>
-        <li class="requestDelivery" data-type="requestCommunication"><a href="#"><i class="fa fa-upload">&nbsp;</i>&nbsp;Request of communication</a></li>
     </span>
     <span id="resultListHtmlAuthorizedMenuBatch">
             <?merge hasDestructionPrivilege.bool() ?>

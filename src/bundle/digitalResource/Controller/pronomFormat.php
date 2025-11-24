@@ -217,9 +217,9 @@ class pronomFormat
 
         $fileInformation = \laabs::newMessage("digitalResource/fileInformation");
 
-        $fileInformation->hashMD5 = hash("MD5", $contents);
-        $fileInformation->hashSHA256 = hash("SHA256", $contents);
-        $fileInformation->hashSHA512 = hash("SHA512", $contents);
+        $fileInformation->hashMD5 = hash("md5", $contents);
+        $fileInformation->hashSHA256 = hash("sha256", $contents);
+        $fileInformation->hashSHA512 = hash("sha512", $contents);
         $fileInformation->mimetype = $mimetype;
         $fileInformation->puid = $format->puid;
         $fileInformation->valid = $valid;

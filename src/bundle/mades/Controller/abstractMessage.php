@@ -53,12 +53,12 @@ abstract class abstractMessage
         return $madesMessage;
     }
 
-    protected function sendError($code, $message = false)
+    protected function sendError($code, $message = false, $variables = [])
     {
         if ($message) {
-            array_push($this->errors, new \core\Error($message, null, $code));
+            array_push($this->errors, new \core\Error($message, $variables, $code));
         } else {
-            array_push($this->errors, new \core\Error($this->getReplyMessage($code), null, $code));
+            array_push($this->errors, new \core\Error($this->getReplyMessage($code), $variables, $code));
         }
 
         if ($this->replyCode == null) {

@@ -517,3 +517,6 @@ msgstr "L'utilisateur a un niveau de sécurité non renseigné dans la configura
 
 msgid "User unknown"
 msgstr "Utilisateur inconnu du système"
+
+msgid "A document named %s with same hash already exists."
+msgstr "Un document nommé %s avec le même hash existe déjà."

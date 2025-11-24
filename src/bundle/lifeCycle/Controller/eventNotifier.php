@@ -66,7 +66,7 @@ class eventNotifier
                 continue;
             }
 
-            if (!$this->matchFilter($notification['filter'], $event)) {
+            if (!$this->matchFilters($notification['filter'], $event)) {
                 continue;
             }
 
@@ -76,10 +76,10 @@ class eventNotifier
         return $notifications;
     }
 
-    protected function matchFilter($filter, $event)
+    protected function matchFilters($filters, $event)
     {
-        foreach ($filter as $name => $value) {
-            if (!$this->matchAssert($event, $name, $value)) {
+        foreach ($filters as $name => $filter) {
+            if (!$this->matchAssert($event, $name, $filter)) {
                 return;
             }
         }
@@ -89,9 +89,28 @@ class eventNotifier
 
     protected function matchAssert($event, $name, $value)
     {
-        if (is_scalar($value)) {
-            return ($event->{$name} == $value);
+        if (property_exists($event, $name)) {
+            if (is_scalar($value)) {
+                return ($event->{$name} == $value);
+            }
         }
+
+        // regex match on `eventInfo[anyNumber]` string 
+        if (
+            preg_match('/^eventInfo\[(\d+)\]$/', $name, $matches)
+            && property_exists($event, 'eventInfo') 
+            && is_string($event->eventInfo)
+        ) {
+            $eventInfo = json_decode($event->eventInfo, true);
+            $index = (int)$matches[1];
+            
+            if (isset($eventInfo[$index])) {
+                return ($eventInfo[$index] == $value);
+            }
+            
+            return false;
+        }
+
     }
 
     protected function sendNotification($notification, $event)
