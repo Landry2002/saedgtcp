@@ -56,7 +56,7 @@ refDirectory = "%laabsDirectory%/data/maarchRM/ref"
 
 ; The hash algorithm used to generate the fingerprint of binary objects during the deposit.
 ; If you want to use another hash algorithm, you can find every possibles values to https://www.php.net/manual/fr/function.hash-algos.php
-; hashAlgorithm=SHA1
+; hashAlgorithm=sha256
 
 ; Type of archival profile
 ; 2 = descriptionClass/properties + management rules
@@ -174,6 +174,11 @@ batchSize = 500
 ; will be send to the unit organization with owner role instead
 ; of parent archive archiver
 destructionRequestSentToOrganizationOwner = false
+
+; If false, when deposing an archive, a check will be done in database
+; to check if a resource with the same hash has already been deposit and
+; raise an exception if one is found
+;allowMultipleIdenticDocumentsByOrganizationUnits = false
 
 [audit]
 ; Send notifications on audit event
@@ -508,8 +513,8 @@ samlLibrariesDir = /var/www/simplesamlphp
 ; Path of the claims returned by the adfs (by default http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name)
 samlIdentityClaims = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
 
-; Encryption algorithm (MD5, SHA256, SHA512...)
-passwordEncryption = SHA256
+; Encryption algorithm (md5, sha256, sha512...)
+passwordEncryption = sha256
 
 ; Admin user account name
 adminUsers = "['superadmin']"
@@ -741,9 +746,10 @@ chainWithTimestamp = false;
 ;    },
 ;    {
 ;        'filter': {
-;            'eventType': 'recordsManagement/integrityCheck'
+;            'eventType': 'medona/sending',
+;            'eventInfo[0]': 'DestructionRequest'
 ;        },
-;        'title': 'Integrity check',
+;        'title': 'Destruction request',
 ;        'recipients': '../data/maarchRM/notifications/simple_recipients.php',
 ;        'message' : {
 ;            'template': '../data/maarchRM/notifications/simple.html',
@@ -754,8 +760,21 @@ chainWithTimestamp = false;
 
 ; Path to html template used to generate certificatehtml (default standard file provided)
 certificateHtmlTemplate = "%laabsDirectory%/src/bundle/lifeCycle/Resources/html/automaticCertificate.html"
+
 ; Path to certificate logo (if required)
 ;certificateLogo = "/"path/to/logo"
+
+; While chaining journals in csv format, will also generate journals in pdf format
+;generateJournalPdf = true;
+
+; Path to journalPdfTemplate in html format. It will then be converted to pdf
+; If left uncommented and generateJournalPdf is true,
+; default template will be used (under src/bundle/lifeCycle/Resources/html/journalPdfTemplate.html)
+;journalPdfTemplate = 'path/to/html/template/for/journal/pdf/generation.html';
+
+; Path to image used to be placed in logo unto journalPdf
+; If not filled, no logo will be displayed
+;journalPdfLogo = "/path/to/image.png"
 
 [organization]
 

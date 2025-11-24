@@ -1,0 +1,109 @@
+<html>
+	<head>
+		<style>
+			table, tr, td {
+				border-collapse: collapse;
+				padding-left: 2px;
+			}
+			dl {
+			  margin-top: 0;
+			}
+			dt,
+			dd {
+			  line-height: 1.42857143;
+			}
+			dt {
+			  font-weight: bold;
+			}
+			dd {
+			  margin-left: 0;
+			}
+			.dl-horizontal dd:before,
+			.dl-horizontal dd:after {
+			 	content: " ";
+			 	display: table;
+			}
+			.dl-horizontal dd:after {
+				clear: both;
+			}
+			.dl-horizontal dt {
+			    float: left;
+			    /*width: 160px;*/
+			    clear: left;
+			    text-align: right;
+			    overflow: hidden;
+			    text-overflow: ellipsis;
+			    white-space: nowrap;
+			}
+			.dl-horizontal dd {
+			    margin-left: 180px;
+			}
+		</style>
+	</head>
+	<div>
+		<img src="[?merge pathToJournalPdfLogo ?]" alt="" style="display:inline-block; max-width: 20%; border-left: 2%;">
+		<h2 style="display:inline-block; max-width: 60%;">Journal du cycle de vie</h2>
+	</div>
+	<div>
+		<p><b>Période</b> du <?merge journal[2] ?> au  <?merge journal[3] ?></p>
+	</div>
+	<table style="border: 2px solid black; margin-right: 2px;">
+		<?merge journalEvents ?>
+		<tbody>
+			<tr style="border-bottom: 1px solid black;">
+				<td style="border-right: 1px solid black;"><p><?merge .timestamp..format('d-m-Y H:i:s e') ?></p></td>
+				<td style="border-right: 1px solid black;"><p><?merge .description ?></p></td>
+				<td><p><?merge .operationResult ?></p></td>
+			</tr>
+			<tr style="border-bottom: 1px solid black;">
+				<td style="border-right: 1px solid black;"><p><?merge .instanceName ?></p></td>
+				<td style="border-right: 1px solid black;"><p><?merge .objectClass ?> : <?merge .objectId ?></p></td>
+				<td><p>récupérer identifier <?merge .accountId ?></p></td>
+			</tr>
+			<tr>
+				<td colspan="3">
+					<?merge .resId.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Identifiant de ressource : </dt>
+						<dd><?merge .resId ?></dd>
+					</dl>
+					<?merge .hashAlgorithm.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Algorithme de hachage : </dt>
+						<dd><?merge .hashAlgorithm ?></dd>
+					</dl>
+					<?merge .hash.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>hachage : </dt>
+						<dd><?merge .hash ?></dd>
+					</dl>
+					<?merge .address.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Adresse de stockage : </dt>
+						<dd>/<?merge .address ?></dd>
+					</dl>
+					<?merge .originatorOrgRegNumber.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Identifiant du service producteur : </dt>
+						<dd>/<?merge .originatorOrgRegNumber ?></dd>
+					</dl>
+					<?merge .depositorOrgRegNumber.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Identifiant du service versant : </dt>
+						<dd>/<?merge .depositorOrgRegNumber ?></dd>
+					</dl>
+					<?merge .archiverOrgRegNumber.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Identifiant du service d'archive : </dt>
+						<dd>/<?merge .archiverOrgRegNumber ?></dd>
+					</dl>
+					<?merge .archivalProileReference.bool() ?>
+					<dl class="dl-horizontal">
+						<dt>Identifiant du profil d'archive : </dt>
+						<dd>/<?merge .archivalProileReference ?></dd>
+					</dl>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</html>

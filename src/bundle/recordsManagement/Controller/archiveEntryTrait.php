@@ -117,6 +117,9 @@ trait archiveEntryTrait
             // Generate PDI + package
             $this->generateAIP($archive);
 
+            // Verification if hash already exists in db
+            $this->checkDuplicate($archive);
+
             // Deposit
             $this->deposit($archive);
 
@@ -428,6 +431,36 @@ trait archiveEntryTrait
                 $newHash = hash_stream($confHashAlgorithm, $resource->gethandler());
                 $resource->hash = $newHash;
                 $resource->hashAlgorithm = $confHashAlgorithm;
+            }
+        }
+    }
+
+    protected function checkDuplicate($archive)
+    {
+        if (!isset($archive->digitalResources)) {
+            return;
+        }
+
+        if (
+            isset(\laabs::configuration('recordsManagement')['allowMultipleIdenticDocumentsByOrganizationUnits'])
+            && \laabs::configuration('recordsManagement')['allowMultipleIdenticDocumentsByOrganizationUnits'] === ''
+        ) {
+            foreach($archive->digitalResources as $resource) {
+                $findInDbResources = $this->digitalResourceController->findResourcesByhHash($resource->hash);
+                if (!empty($findInDbResources)) {
+                    foreach ($findInDbResources as $findInDbResource) {
+                        $archiveInDb = $this->sdoFactory->read('recordsManagement/archive', $findInDbResource->archiveId);
+                        if ($archive->originatorOrgRegNumber == $archiveInDb->originatorOrgRegNumber) {
+                            throw new \core\Exception\BadRequestException(
+                                'A document named %s with same hash already exists.',
+                                400,
+                                null,
+                                [$findInDbResource->fileName]
+                            );
+                            break;
+                        }
+                    }
+                }
             }
         }
     }

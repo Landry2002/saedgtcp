@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 3.1.12
+ - `Added` Ajout de la possibilité de générer des journaux en pdf en plus de la génération en csv
+ - `Added` Ajout de la signification des champs obligatoires
+ - `Added` Ajout de la possibilité d'envoyer des notifications du cycle de vie en fonction du type d'évenement
+ - `Added` Ajout de le possibilité de contrôler les binary deja présent dans le système lors du versement afin d'empêcher des doublons
+ - `Fixed` Correction de l'algorithme d'encodage lors du chainage avec envoi vers un tiers horodateur
+ - `Fixed` Affichage de la possibilité de demander la communication d'une archive alors que les droits n'étaient pas attribués
+ - `Fixed` Retour à la ligne dans un champ de type textarea avec la touche entrée dans les écrans de modification des métadonnées
+
 ## Version 3.1.11
  - `Added` Ajout de l'affichage des champs de description lors de versement mades
  - `Fixed` Correction de l'affichage des binary situés dans des sous-dossiers
