@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 3.1.13
+ - `Fixed` Correction de la recherche LIKE comportant des apostrophes
+
 ## 3.1.12
  - `Added` Ajout de la possibilité de générer des journaux en pdf en plus de la génération en csv
  - `Added` Ajout de la signification des champs obligatoires
