@@ -1016,7 +1016,7 @@ trait archiveAccessTrait
 
         $queryParts = [];
         if (!empty($args['archiveName'])) {
-            $queryParts[] = "archiveName='*" . $args['archiveName'] . "*'";
+            $queryParts[] = "archiveName='*" . addslashes($args['archiveName']) . "*'";
         }
         if (!empty($args['profileReference'])) {
             $queryParts['archivalProfileReference'] = "archivalProfileReference = :archivalProfileReference";

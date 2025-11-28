@@ -165,10 +165,10 @@ class organization
         }
 
         if ($term) {
-            $queryParts['term'] = "(registrationNumber ='*" . $term . "*'
-            OR orgName = '*" . $term . "*'
-            OR displayName = '*" . $term . "*'
-            OR parentOrgId = '*" . $term . "*')";
+            $queryParts['term'] = "(registrationNumber ='*" . addslashes($term) . "*'
+            OR orgName = '*" . addslashes($term) . "*'
+            OR displayName = '*" . addslashes($term) . "*'
+            OR parentOrgId = '*" . addslashes($term) . "*')";
         }
 
         if ($enabled !== 'all') {
@@ -1675,10 +1675,10 @@ class organization
 
         $filter = "";
         if ($term) {
-            $filter = "(registrationNumber ~ '*" . $term . "*'
-            OR orgName ~ '*" . $term . "*'
-            OR displayName ~ '*" . $term . "*'
-            OR parentOrgId ~ '*" . $term . "*')";
+            $filter = "(registrationNumber ~ '*" . addslashes($term) . "*'
+            OR orgName ~ '*" . addslashes($term) . "*'
+            OR displayName ~ '*" . addslashes($term) . "*'
+            OR parentOrgId ~ '*" . addslashes($term) . "*')";
         }
 
         $organizationController = \laabs::newController('organization/organization');
