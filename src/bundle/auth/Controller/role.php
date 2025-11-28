@@ -322,7 +322,7 @@ class role
         $queryPredicats = array();
         foreach ($queryProperties as $queryProperty) {
             foreach ($queryTokens as $queryToken) {
-                $queryPredicats[] = $queryProperty . "=" . "'*" . $queryToken . "*'";
+                $queryPredicats[] = $queryProperty . "=" . "'*" . addslashes($queryToken) . "*'";
             }
         }
         $queryString = implode(" OR ", $queryPredicats);

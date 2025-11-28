@@ -798,7 +798,7 @@ class userAccount
         $userAccountQueryPredicats = array();
         foreach ($userAccountQueryProperties as $userAccountQueryProperty) {
             foreach ($queryTokens as $queryToken) {
-                $userAccountQueryPredicats[] = $userAccountQueryProperty."="."'*".$queryToken."*'";
+                $userAccountQueryPredicats[] = $userAccountQueryProperty . "=" . "'*" . addslashes($queryToken) . "*'";
             }
         }
         $userAccountQueryString = implode(" OR ", $userAccountQueryPredicats);

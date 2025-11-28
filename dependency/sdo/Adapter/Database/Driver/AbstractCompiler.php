@@ -1005,7 +1005,8 @@ abstract class AbstractCompiler
                 }
                 $left = "LOWER(" . $left . ")";
                 $operator = " LIKE ";
-                $right = str_replace("*", "%", "LOWER(" . $right . ")");
+                $right = str_replace("*", "%", "LOWER(" . str_replace("\\'", "''", $right) . ")");
+                // $right = str_replace("*", "%", "LOWER('%' || " . $right . " || '%')");
                 break;
 
             case LAABS_T_NOT_CONTAINS:
@@ -1014,7 +1015,7 @@ abstract class AbstractCompiler
                 }
                 $left = "LOWER(" . $left . ")";
                 $operator = " NOT LIKE ";
-                $right = str_replace("*", "%", "LOWER(" . $right . ")");
+                $right = str_replace("*", "%", "LOWER(" . str_replace("\\'", "''", $right) . ")");
                 break;
 
             case LAABS_T_BETWEEN:

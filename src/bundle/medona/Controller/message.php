@@ -388,8 +388,8 @@ class message
             . "OR senderOrgRegNumber= :currentServiceOrgRegNumber "
             . "OR originatorOrgRegNumbers = '" . $currentServiceOrgRegNumber . "' "
             . "OR originatorOrgRegNumbers = '" . $currentServiceOrgRegNumber . "*' "
-            . "OR originatorOrgRegNumbers = '*" . $currentServiceOrgRegNumber . "*' "
-            . "OR originatorOrgRegNumbers = '*" . $currentServiceOrgRegNumber . "'"
+            . "OR originatorOrgRegNumbers = '*" . addslashes($currentServiceOrgRegNumber) . "*' "
+            . "OR originatorOrgRegNumbers = '*" . addslashes($currentServiceOrgRegNumber) . "'"
         . ")";
         $queryParams['currentServiceOrgRegNumber'] = $currentServiceOrgRegNumber;
 

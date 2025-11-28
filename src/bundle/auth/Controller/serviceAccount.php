@@ -515,7 +515,7 @@ class serviceAccount
         $serviceAccountQueryPredicats = array();
         foreach ($serviceAccountQueryProperties as $serviceAccountQueryProperty) {
             foreach ($queryTokens as $queryToken) {
-                $serviceAccountQueryPredicats[] = $serviceAccountQueryProperty."="."'*".$queryToken."*'";
+                $serviceAccountQueryPredicats[] = $serviceAccountQueryProperty."="."'*" . addslashes($queryToken) . "*'";
             }
         }
         $serviceAccountQueryString = implode(" OR ", $serviceAccountQueryPredicats);
