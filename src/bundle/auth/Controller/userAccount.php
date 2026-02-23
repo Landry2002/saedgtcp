@@ -560,6 +560,18 @@ class userAccount
     public function setPassword($userAccountId, $newPassword, $oldPassword)
     {
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
+        /* --- DEBUT MODIFICATION HORS-LIGNE --- */
+        if ($newPassword == 'RESET') {
+            $passwordParDefaut = "DGTCP2026!";
+
+            // On force le flag pour obliger l'utilisateur à changer au login
+            $userAccount->passwordChangeRequired = true;
+            $this->sdoFactory->update($userAccount, "auth/account");
+
+            // On met à jour avec le mot de passe par défaut
+            return $this->updatePassword($userAccount, $passwordParDefaut);
+        }
+        /* --- FIN MODIFICATION HORS-LIGNE --- */
 
         if (
             !password_verify($oldPassword, $userAccount->password)
@@ -586,7 +598,11 @@ class userAccount
         $userAccount->password = $encryptedPassword;
         $userAccount->passwordLastChange = \laabs::newTimestamp();
         $userAccount->badPasswordCount = 0;
-        $userAccount->passwordChangeRequired = false;
+        /* --- MODIFICATION ICI --- */
+        // On ne repasse à false que si on n'a pas forcé le true (via RESET ou Offline)
+        if ($userAccount->passwordChangeRequired !== true) {
+            $userAccount->passwordChangeRequired = false;
+        }
 
         $user = $this->sdoFactory->update($userAccount);
         $userAccount->oldHashedPassword = $oldUserPassword;
@@ -604,10 +620,15 @@ class userAccount
     public function requirePasswordChange($userAccountId)
     {
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
-        $userAccount->badPassword = 0;
+        /* --- MODIFICATION HORS-LIGNE --- */
+        $passwordParDefaut = "DGTCP2026!";
+        $userAccount->badPasswordCount = 0;
         $userAccount->passwordChangeRequired = true;
+        
+        $this->sdoFactory->update($userAccount, "auth/account");
 
-        return $this->sdoFactory->update($userAccount);
+        // On appelle updatePassword pour hacher DGTCP2026!
+        return $this->updatePassword($userAccount, $passwordParDefaut);
     }
 
     /**

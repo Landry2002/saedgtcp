@@ -25,6 +25,9 @@
             </td>
             <td>
                 <div id="actionButtons" class="btn-group pull-right">
+                    <button type="button" class="resetOfflineUser btn btn-warning" data-accountid="[?merge .accountId ?]" title="Réinitialisation Offline">
+                        <span class="fa fa-fw fa-plug"></span>
+                    </button>
                     <?merge manageUserRights.bool().not().then('disabled') @disabled ?>
                     <button type="button" class="editUser btn btn-info" data-accountid="[?merge .accountId ?]" title="Edit">
                         <span class="fa fa-fw fa-edit"></span>
@@ -50,3 +53,33 @@
         </tr>
     </tbody>
 </table>
+
+<script>
+    // Gère le clic sur le nouveau bouton "Réinitialisation Offline"
+    $(document).on('click', '.resetOfflineUser', function () {
+        let userAccountId = $(this).data('accountid');
+
+        // Demande confirmation à l'administrateur
+        if (!confirm("Confirmez-vous la réinitialisation hors-ligne ? L'utilisateur utilisera 'DGTCP2026!'.")) {
+            return;
+        }
+
+        // Appel AJAX vers la méthode setPassword dans le contrôleur PHP
+        // qui va intercepter 'RESET' et forcer le flag passwordChangeRequired
+        ajax($(this), {
+            url         : '/userAccount/setPassword/' + userAccountId,
+            type        : "PUT",
+            // oldPassword doit être envoyé, mais sa valeur n'importe pas car le PHP l'ignore si newPassword est 'RESET'
+            data        : JSON.stringify({newPassword : 'RESET', oldPassword : 'fakePassword'}), 
+            contentType : 'application/json',
+            dataType    : 'json',
+            success: function (response) {
+                // Utilise la notification Maarch RM (gritter)
+                gritter.show("Réinitialisation Offline effectuée.", true);
+            },
+            error: function (response) {
+                gritter.show(response.responseJSON.message, false);
+            }
+        });
+    });
+</script>
