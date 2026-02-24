@@ -562,7 +562,7 @@ class userAccount
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
         /* --- DEBUT MODIFICATION HORS-LIGNE --- */
         if ($newPassword == 'RESET') {
-            $passwordParDefaut = "DGTCP2026!";
+            $passwordParDefaut = "Dgtcp2026!";
 
             // On force le flag pour obliger l'utilisateur à changer au login
             $userAccount->passwordChangeRequired = true;
@@ -621,13 +621,13 @@ class userAccount
     {
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
         /* --- MODIFICATION HORS-LIGNE --- */
-        $passwordParDefaut = "DGTCP2026!";
+        $passwordParDefaut = "Dgtcp2026!";
         $userAccount->badPasswordCount = 0;
         $userAccount->passwordChangeRequired = true;
         
         $this->sdoFactory->update($userAccount, "auth/account");
 
-        // On appelle updatePassword pour hacher DGTCP2026!
+        // On appelle updatePassword pour hacher Dgtcp2026!
         return $this->updatePassword($userAccount, $passwordParDefaut);
     }
 
