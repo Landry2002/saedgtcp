@@ -176,26 +176,33 @@
 
     // generate a new password
     $("#user_resetPassword").on('click', function () {
-        let username = $.trim($('#accountName').val());
-        let email = $.trim($('#emailAddress').val());
+    	let userAccountId = $(this).data('useraccountid');
 
-        if (username == "" || username == undefined || email == "" || email == undefined) {
+        
+    	// Demande le mot de passe personnalisé
+    	let customPassword = prompt("Saisissez le mot de passe temporaire (Mode Offline) :");
+
+    	if (customPassword === null || customPassword.trim() === "") {
             return;
         }
 
-        ajax($(this), {
-            url         : "/user/generateResetToken",
-            data        : JSON.stringify({username : username, email : email}),
-            contentType : 'application/json',
+	ajax($(this), {
+            url         : '/userAccount/setPassword/' + userAccountId,
             type        : "PUT",
-            dataType    :'json',
+            data        : JSON.stringify({
+            	newPassword : customPassword, 
+            	oldPassword : 'ADMIN_RESET' 
+            }),
+
+	    contentType : 'application/json',
+            dataType    : 'json',
             success: function (response) {
-                gritter.show(response.message, response.status, response.errors);
+            	gritter.show("Le mot de passe temporaire a été défini. L'utilisateur devra le changer au login.", true);
             },
-            error    : function(response) {
-                gritter.show(response.responseJSON.message, response.responseJSON.status, response.responseJSON.errors);
+            error: function (response) {            
+                gritter.show("Erreur lors de la réinitialisation.", false);
             }
-        })
+        });
     });
 
 // New password

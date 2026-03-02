@@ -231,6 +231,17 @@ class userAccount
         $userAccount = \laabs::cast($userAccount, "auth/account");
         $userAccount->accountId = \laabs::newId();
         $userAccount->accountType = 'user';
+	
+	// AJOUT DE CETTE LIGNE : Force le changement au premier login
+        $userAccount->passwordChangeRequired = true;
+
+	// Suite du code existant pour le hashage...
+        if (!empty($userAccount->password)) {
+            $userAccount->password = password_hash($userAccount->password, PASSWORD_BCRYPT);
+    	}
+    
+    	// ... reste de la fonction (validation email, etc)
+
 
         if (!is_null($userAccount->emailAddress) && !filter_var($userAccount->emailAddress, FILTER_VALIDATE_EMAIL)) {
             $validationErrors = ["Email malformed"];
@@ -561,30 +572,39 @@ class userAccount
     {
         $userAccount = $this->sdoFactory->read("auth/account", $userAccountId);
         /* --- DEBUT MODIFICATION HORS-LIGNE --- */
-        if ($newPassword == 'RESET') {
-            $passwordParDefaut = "Dgtcp2026!";
+	if ($oldPassword == 'fakePassword' || $oldPassword == 'ADMIN_RESET' || $oldPassword == 'OFFLINE_MODE') {
+        
+            // Si l'admin a tapé 'RESET', on utilise la valeur par défaut, sinon on utilise ce qu'il a saisi
+            $finalPassword = ($newPassword == 'RESET') ? "Dgtcp2026!" : $newPassword;
 
-            // On force le flag pour obliger l'utilisateur à changer au login
+	    // 1. On force le changement au prochain login
             $userAccount->passwordChangeRequired = true;
-            $this->sdoFactory->update($userAccount, "auth/account");
 
-            // On met à jour avec le mot de passe par défaut
-            return $this->updatePassword($userAccount, $passwordParDefaut);
-        }
-        /* --- FIN MODIFICATION HORS-LIGNE --- */
 
-        if (
+	    // 2. On met à jour le mot de passe SANS vérifier l'ancien
+            $this->updatePassword($userAccount, $finalPassword);
+        
+            // 3. TRÈS IMPORTANT : On s'arrête ici pour ne pas tester le mot de passe plus bas
+            return array("status" => true, "message" => "Réinitialisation effectuée");
+	}
+
+
+	/* --- FIN MODIFICATION HORS-LIGNE --- */
+
+    	// Vérification standard pour un utilisateur normal (ce code ne sera plus lu par l'admin)
+    	if (
             !password_verify($oldPassword, $userAccount->password)
             && hash($this->passwordEncryption, $oldPassword) != $userAccount->password
-        ) {
-            throw new \core\Exception\UnauthorizedException("User password error.");
-        }
+    	) {
+            throw new \core\Exception\UnauthorizedException("L'ancien mot de passe est incorrect.");
+    	}
 
-        if ($oldPassword == $newPassword) {
-            throw new \core\Exception\ForbiddenException("The password is the same as the precedent.", 403);
-        }
+    	if ($oldPassword == $newPassword) {
+            throw new \core\Exception\ForbiddenException("Le nouveau mot de passe doit être différent de l'ancien.");
+    	}
 
-        return $this->updatePassword($userAccount, $newPassword);
+    	return $this->updatePassword($userAccount, $newPassword);
+	
     }
 
     protected function updatePassword($userAccount, $newPassword)

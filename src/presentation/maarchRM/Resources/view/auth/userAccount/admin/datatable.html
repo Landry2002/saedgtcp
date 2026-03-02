@@ -55,30 +55,38 @@
 </table>
 
 <script>
-    // Gère le clic sur le nouveau bouton "Réinitialisation Offline"
+    // Gère le clic sur le bouton "Réinitialisation Offline" avec saisie manuelle
     $(document).on('click', '.resetOfflineUser', function () {
         let userAccountId = $(this).data('accountid');
 
-        // Demande confirmation à l'administrateur
-        if (!confirm("Confirmez-vous la réinitialisation hors-ligne ? L'utilisateur utilisera 'Dgtcp2026!'.")) {
+        // 1. Demande le mot de passe à l'administrateur via une boîte de dialogue
+        let customPassword = prompt("Saisissez le mot de passe temporaire pour cet utilisateur :");
+
+        // Vérification si l'admin a annulé ou laissé vide
+        if (customPassword === null || customPassword.trim() === "") {
             return;
         }
 
-        // Appel AJAX vers la méthode setPassword dans le contrôleur PHP
-        // qui va intercepter 'RESET' et forcer le flag passwordChangeRequired
+        // 2. Appel AJAX vers votre méthode setPassword
         ajax($(this), {
             url         : '/userAccount/setPassword/' + userAccountId,
             type        : "PUT",
-            // oldPassword doit être envoyé, mais sa valeur n'importe pas car le PHP l'ignore si newPassword est 'RESET'
-            data        : JSON.stringify({newPassword : 'RESET', oldPassword : 'fakePassword'}), 
+            // On envoie le mot de passe saisi dans 'newPassword'
+            // Votre PHP devra détecter une valeur différente de 'RESET' pour l'utiliser directement
+            data        : JSON.stringify({
+                newPassword : customPassword, 
+                oldPassword : 'OFFLINE_MODE' 
+            }),
             contentType : 'application/json',
             dataType    : 'json',
             success: function (response) {
-                // Utilise la notification Maarch RM (gritter)
-                gritter.show("Réinitialisation Offline effectuée.", true);
+                // Notification de succès
+                gritter.show("Le mot de passe temporaire a été configuré.", true);
             },
             error: function (response) {
-                gritter.show(response.responseJSON.message, false);
+                // Affiche l'erreur retournée par le serveur
+                let errorMsg = (response.responseJSON && response.responseJSON.message) ? response.responseJSON.message : "Erreur lors de la réinitialisation.";
+                gritter.show(errorMsg, false);
             }
         });
     });
